@@ -1,6 +1,6 @@
 # Framework requirements
 
-What the technology choice has to satisfy. The tech stack is decided last, in its own ADR, against this list. Each entry says what is needed, never how.
+What the technology choice has to satisfy. Each entry says what is needed, never how. The stack was decided against this list in [ADR-0003](adr/0003-kotlin-everywhere.md), and the online sync model in [ADR-0004](adr/0004-clients-send-intents-server-decides.md).
 
 Status: **decided** = settled by Paul; **to confirm** = taken from the old project's notes and not yet confirmed for the rebuild.
 
@@ -42,12 +42,20 @@ Status: **decided** = settled by Paul; **to confirm** = taken from the old proje
 - **R15 · Maintainable by one developer working with agents** (decided). Spec-driven with OpenSpec. Built in small steps toward the first release.
 - **R16 · Languages: German, English, Spanish** (decided). All three from the first release.
 
-## Open points for the tech stack ADR
+## How the open points were resolved
 
-The current leaning is Kotlin everywhere (a shared rules core, a native Android app, a server that also delivers the browser client), driven by R22. The stack ADR still has to answer:
+The stack ADR had five open points. Here is where each was resolved (2026-12-06):
 
-1. **Browser client vs R18.** A PC scorer at a tournament must survive Wi-Fi drops, so even an "online only" browser client needs to keep entering Darts locally and catch up later.
-2. **GDO X data.** The real, unrecoverable data from the old server (the GDO X tournament and its Darts): does it move to the new server? This affects the server database choice and the migration effort.
-3. **Browser UI technology.** It has to be settled, ideally by a small spike, whether the browser client can share Android's UI (still beta for the web) or should be a separate small client that only shares the rules core.
-4. **Check against every requirement**, especially R12 (version handshake), R16 (one set of translations for Android and browser), R17 (local link later), R19 (open export format), R20 (model contract on Android) and R21 (server-supplied packs on both clients).
-5. **Learning curve.** Kotlin, Compose and Gradle are new to Paul, and agents are slightly weaker in Kotlin than in TypeScript; R15 has to weigh that.
+1. **Browser client vs R18.** Unsent intents and the running Match are stored in IndexedDB, so a Wi-Fi drop, a reload or a crash loses nothing. The client does not start without its server. See [ADR-0003](adr/0003-kotlin-everywhere.md) and [ADR-0004](adr/0004-clients-send-intents-server-decides.md).
+2. **GDO X data.** It moves to the new server once online play exists, through a one-off import from the verified dump. Email addresses are dropped, and dart positions are converted to the new coordinate system. The new core recomputes all statistics, and they must match the old ones; every difference is explained as a bug or a deliberate rule change. The import is therefore an acceptance test for the core. It does not affect the database choice (SQLite).
+3. **Browser UI technology.** The target is the shared Compose UI on the web, and a small Kotlin/JS DOM client is the fallback. A spike before the first online change decides between them, using the criteria in [ADR-0003](adr/0003-kotlin-everywhere.md).
+4. **Check against every requirement.** Done in [ADR-0003](adr/0003-kotlin-everywhere.md):
+   - R16: one set of string resources, and the server sends codes only.
+   - R17: the intent stream does not depend on the transport.
+   - R20: the runtime is chosen in model contract v1, and the build works without a model.
+
+   Three contracts become OpenSpec specs:
+   - **R12:** the protocol has a major version, and the app supports the current and the previous one.
+   - **R19:** ZIP of UTF-8 CSV files plus a manifest; import only adds and is all-or-nothing.
+   - **R21:** ZIP with a manifest and MP3 audio.
+5. **Learning curve.** Accepted on purpose. Kotlin was chosen for R7, R1 and R6, not for R22, which TypeScript would meet just as well.

@@ -90,6 +90,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Roles in an online Tournament: Organizer (one or more), Scorer, Spectator. People join through a link that grants Scorer or Spectator; an Organizer can change roles.
 - Everyone who joins anything on a server needs an Account there. Players in a Match may still be Guests.
 - The Operator resets passwords and sets registration to open or invite-only (by invite link).
+- A password reset creates a one-time password that is shown only once. The user must set their own password at the next login, and all sessions of that Account end immediately. A command on the server does the same for the Operator, and also creates the first Operator.
 - If the connection drops, the scoring device keeps scoring and catches the server up when it is back; Spectators just see a delay.
 - Running Online Matches and Tournaments on a server are listed for anyone with an Account there, and also reachable by link.
 - An Organizer can reopen a finished Tournament Match and continue it with Undo, as long as no Match depending on its result has started. Standalone Matches stay final.
