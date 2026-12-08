@@ -1,16 +1,14 @@
 # Domain decisions
 
-Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them.
+Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity).
 
 ## Match setup
 
 - A Match has 1–12 Sides; each Side has 1–4 Players. Sides may differ in size (2v1 is allowed). Default is 1v1; common setups are 1v1, 1v1v1v1 and 2v2.
 - A Match is X01 only. Practice games are a separate concept (see GLOSSARY).
-- In Rule and Out Rule each support Straight, Double and Master from the start.
 - The In Rule applies to the Side: once any Player of the Side meets it, the whole Side is in.
-- Darts thrown before the Side meets the In Rule count as Darts with 0 points, including for the 3-Dart Average.
 - No handicaps for now: every Side has the same Start score and rules.
-- Match length is stored as Legs to win (and optionally Sets to win). Best of N must be odd and converts to ⌈N/2⌉. No draws.
+- Best of N must be odd and converts to ⌈N/2⌉ Legs (or Sets) to win. No draws.
 
 ## Throwing order
 
@@ -22,7 +20,6 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 
 ## Entering Darts
 
-- Darts are entered one at a time; there is no Visit-total entry.
 - Three ways to enter a Dart:
   - **Board input** (default): tapping a drawn board records value and exact position.
   - **Keypad input**: buttons for number and ring record the value only, with no position.
@@ -31,14 +28,11 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Camera input: each Dart is entered as soon as it is detected; the Player corrects a wrong one by tapping it. A Takeout starts the next Visit. No confirmation per Visit; the Match-winning Checkout is still confirmed.
 - The camera setup is built into the app. The detection model lives in a self-contained `model/` folder of this repository and plugs in only through a versioned model contract (ADR-0002). The app works fully without it.
 - Photo submission (users contributing board photos): not designed. Later, maybe; an open option only.
-- The Checkout that wins the Match must be confirmed before the Match is finished, to catch mis-taps and misread darts.
 
 ## Undo, interruption, end
 
-- Undo steps back one Dart at a time, across Legs and Sets, until the Match is finished. A finished Match is final.
 - Undo during Afterplay takes back only Afterplay Darts.
 - A stopped Match can be resumed until it is explicitly abandoned. Abandoned Matches count toward no statistics but stay in the Match history, marked as abandoned, and can be deleted.
-- Bust: a busted Visit counts as three Darts thrown for the 3-Dart Average, however many Darts were actually thrown before it busted.
 
 ## Afterplay and Standings
 
@@ -55,7 +49,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
   - Straight-Out: 1–20, even up to 40, multiples of 3 up to 60, 25, or 50.
 - A Dart that busts still counts as a Checkout attempt. Accepted trade-off: a set-up Dart at 50 (e.g. Single 10, then Double 20) counts as an attempt.
 - Best Leg counts the Side's Darts in a Leg the Side won, so doubles Best Legs only compare with other doubles Legs.
-- A Player's statistics come only from their own Darts. A Side's combined figures are shown in the Match but are nobody's personal statistics.
+- A Side's combined figures are shown in the Match but are nobody's personal statistics.
 - Bed and Breakfast is labelled "Idiot" / "Idioten" in the German UI.
 - Trebleless Visits are not tracked.
 - Filters: time period, Match kind (Solo / standalone / Tournament, and which Tournament), Start score, Out Rule, opponent (head-to-head).
