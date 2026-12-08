@@ -1,0 +1,25 @@
+name: iOS
+
+# While the repository is private, macOS minutes count tenfold, so the iOS tests run nightly and
+# on demand. Once the repository is public, switch the trigger to `push` and `pull_request`
+# (ADR-0003, rules-parity spec).
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-tests:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Common tests and golden cases on the iOS simulator
+        run: ./gradlew :core:iosSimulatorArm64Test
