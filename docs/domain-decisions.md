@@ -8,6 +8,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - A Match is X01 only. Practice games are a separate concept (see GLOSSARY).
 - In Rule and Out Rule each support Straight, Double and Master from the start.
 - The In Rule applies to the Side: once any Player of the Side meets it, the whole Side is in.
+- Darts thrown before the Side meets the In Rule count as Darts with 0 points, including for the 3-Dart Average.
 - No handicaps for now: every Side has the same Start score and rules.
 - Match length is stored as Legs to win (and optionally Sets to win). Best of N must be odd and converts to ⌈N/2⌉. No draws.
 
