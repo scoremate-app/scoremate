@@ -1,0 +1,135 @@
+package scoremate.core
+
+/*
+ * Golden cases (rules-parity spec, design.md decision 8).
+ *
+ * A case is plain text: a name, a setup, intent lines with their expected result, then the
+ * expected final state. Running a case re-renders every line from the real rules; the case
+ * passes only if the rendered text equals the written text character for character.
+ *
+ *   case: <name>
+ *   setup: <start score> legs=<n> sets=<n|-> in=<straight|double|master> out=<…> starter=<A|B>
+ *   dart <D> -> ok | rejected <Reason>
+ *   darts <D> <D> … -> ok            (several Darts, each accepted)
+ *   undo -> ok | rejected <Reason>
+ *   confirm -> ok | rejected <Reason>
+ *   expect:
+ *   phase <…> | set <n|-> | leg <n> | starter <A|B> | turn <A|B|-> | visit <Darts|-> | winner <A|B|->
+ *   A remaining <n> legs <n> sets <n> in <yes|no> | avg <de … en … es …|->
+ *   B …
+ *
+ * Darts: M (Miss), S1–S20, D1–D20, T1–T20, SB (Single Bull), DB (Bullseye); TB etc. parse
+ * but are rejected by the rules. Blank lines and lines starting with # are ignored.
+ * Sides are always A and B, with Players a and b.
+ */
+
+/** Runs a golden case; returns `null` if it matches, otherwise the case name and first differing line. */
+fun checkGoldenCase(text: String): String? {
+    val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+    val name = lines.first().removePrefix("case:").trim()
+    val actual = try {
+        renderGoldenCase(lines)
+    } catch (e: IllegalArgumentException) {
+        return "golden case '$name': ${e.message}"
+    }
+    for (i in 0 until maxOf(lines.size, actual.size)) {
+        val expected = lines.getOrNull(i)
+        val got = actual.getOrNull(i)
+        if (expected != got) {
+            return "golden case '$name', line ${i + 1}:\n  expected: ${expected ?: "<nothing>"}\n  actual:   ${got ?: "<nothing>"}"
+        }
+    }
+    return null
+}
+
+private fun renderGoldenCase(lines: List<String>): List<String> {
+    require(lines.size >= 3 && lines[0].startsWith("case:") && lines[1].startsWith("setup:")) {
+        "a case starts with 'case:' and 'setup:'"
+    }
+    val expectAt = lines.indexOf("expect:")
+    require(expectAt > 1) { "missing 'expect:'" }
+    var match = when (val started = Match.start(parseSetup(lines[1].removePrefix("setup:").trim()))) {
+        is StartResult.Started -> started.match
+        is StartResult.Rejected -> throw IllegalArgumentException("setup rejected: ${started.reasons}")
+    }
+    val out = mutableListOf(lines[0], lines[1])
+    for (line in lines.subList(2, expectAt)) {
+        val command = line.substringBefore("->").trim()
+        val (next, result) = runCommand(match, command)
+        match = next
+        out += "$command -> $result"
+    }
+    out += "expect:"
+    out += renderState(match.state)
+    return out
+}
+
+private fun runCommand(match: Match, command: String): Pair<Match, String> {
+    val words = command.split(Regex("\\s+"))
+    val intents = when (words[0]) {
+        "dart" -> listOf(Intent.ThrowDart(parseDart(words.single { it != "dart" })))
+        "darts" -> words.drop(1).map { Intent.ThrowDart(parseDart(it)) }
+        "undo" -> listOf(Intent.Undo)
+        "confirm" -> listOf(Intent.ConfirmCheckout)
+        else -> throw IllegalArgumentException("unknown command '$command'")
+    }
+    var current = match
+    for ((i, intent) in intents.withIndex()) {
+        when (val result = current.apply(intent)) {
+            is ApplyResult.Accepted -> current = result.match
+            is ApplyResult.Rejected -> {
+                val where = if (intents.size > 1) " at ${i + 1}" else ""
+                return current to "rejected ${result.reason}$where"
+            }
+        }
+    }
+    return current to "ok"
+}
+
+private fun parseSetup(text: String): MatchSetup {
+    val parts = text.split(Regex("\\s+"))
+    val options = parts.drop(1).associate { it.substringBefore("=") to it.substringAfter("=") }
+    fun option(key: String) = options[key] ?: throw IllegalArgumentException("setup needs '$key='")
+    return MatchSetup(
+        startScore = parts[0].toInt(),
+        legsToWin = option("legs").toInt(),
+        setsToWin = option("sets").let { if (it == "-") null else it.toInt() },
+        inRule = InRule.entries.single { it.name.lowercase() == option("in") },
+        outRule = OutRule.entries.single { it.name.lowercase() == option("out") },
+        sides = listOf(Side("A", "a"), Side("B", "b")),
+        starter = option("starter"),
+    )
+}
+
+private fun parseDart(text: String): Dart {
+    if (text == "M") return Dart.MISS
+    val ring = when (text.first()) {
+        'S' -> Ring.Single
+        'D' -> Ring.Double
+        'T' -> Ring.Treble
+        else -> throw IllegalArgumentException("unknown Dart '$text'")
+    }
+    val segment = text.drop(1).let { if (it == "B") 25 else it.toIntOrNull() ?: throw IllegalArgumentException("unknown Dart '$text'") }
+    return Dart(segment, ring)
+}
+
+private fun renderDart(dart: Dart): String = when {
+    dart.isMiss -> "M"
+    else -> dart.ring.name.first() + if (dart.segment == 25) "B" else dart.segment.toString()
+}
+
+private fun renderState(state: MatchState): List<String> {
+    val phase = when (state.phase) {
+        Phase.InProgress -> "in-progress"
+        Phase.AwaitingConfirmation -> "awaiting-confirmation"
+        Phase.Finished -> "finished"
+    }
+    val visit = state.currentVisit.joinToString(" ") { renderDart(it) }.ifEmpty { "-" }
+    val header = "phase $phase | set ${state.setNumber ?: "-"} | leg ${state.legNumber} | starter ${state.legStarter}" +
+        " | turn ${state.sideToThrow ?: "-"} | visit $visit | winner ${state.winner ?: "-"}"
+    return listOf(header) + state.sides.map { side ->
+        val average = state.player(side.playerId).threeDartAverage
+        val avg = if (average == null) "-" else Language.entries.joinToString(" ") { "${it.name.lowercase()} ${average.format(it)}" }
+        "${side.sideId} remaining ${side.remaining} legs ${side.legsWon} sets ${side.setsWon} in ${if (side.isIn) "yes" else "no"} | avg $avg"
+    }
+}
