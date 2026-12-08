@@ -1,11 +1,10 @@
 name: iOS
 
-# While the repository is private, macOS minutes count tenfold, so the iOS tests run nightly and
-# on demand. Once the repository is public, switch the trigger to `push` and `pull_request`
-# (ADR-0003, rules-parity spec).
+# The repository is public, so macOS minutes are free: the iOS tests run on every push and pull
+# request, like the other targets, and can also be started by hand (ADR-0003, rules-parity spec).
 on:
-  schedule:
-    - cron: "0 3 * * *"
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
