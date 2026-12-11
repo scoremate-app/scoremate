@@ -1,0 +1,45 @@
+# Navigation
+
+## Spaces
+
+The app shows one [Space](../../GLOSSARY.md#identity) at a time: the offline Space on this device, or a server Space. A switcher in the top right, like the account avatar in Google apps, picks it. The rules are in [domain-decisions.md](../domain-decisions.md#spaces-offline-and-servers); in short:
+
+- Every tab shows only the selected Space's content, never mixed.
+- The same menu holds the settings. Colour and Caller apply to the whole device; logging in and out applies per server; Operator screens appear only for an Operator.
+- The app remembers the last Space. An unreachable server shows a notice with a button back to Offline, but never on the Match screen.
+- The browser client is a server Space without the switcher.
+
+## Tabs
+
+A floating pill bar at the bottom with three tabs, hidden on the Match screen:
+
+| Tab | Holds |
+|---|---|
+| **Play** (Spielen) | Open Matches, quick start, new Match, Practice games (offline Space only) |
+| **Tournaments** (Turniere) | Tournaments of the selected Space |
+| **Stats** (Statistik) | Figures per Profile (offline) or Account (server), and the Match history. Opens on the last selected Profile. |
+
+There is no drawer and no Profile tab: a Profile's page is its statistics.
+
+## Play
+
+From top to bottom, each part shown only when it has content:
+
+1. **Continue playing** (Fortsetzen): the most recently played open Match. Several Matches can be open; the others are in the Match history.
+2. **Like last time** (Wie zuletzt): the last Match's Players and format, started with one tap.
+3. **New Match** (Neues Match): one page of pre-filled chips ([match-screen.md](match-screen.md#setup)).
+4. **Practice games**, in the offline Space only.
+
+The list of recent Matches lives in Stats, not on Play.
+
+## Back and leaving
+
+- The back gesture on the Match screen returns to Play without a dialog. Every Dart is already saved, so the Match is simply open.
+- Abandoning a Match is in the Match screen's ⋯ menu and asks for confirmation.
+
+## What exists when
+
+- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty for the switcher.
+- **Step 3:** the top-right menu arrives, holding only Settings (colour theme, light and dark).
+- **Step 4:** the tab bar with Stats (statistics, Match history, Profile management, export).
+- **Later:** Tournaments, Practice games, and the Space switcher with the first online change.
