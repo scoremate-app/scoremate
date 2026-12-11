@@ -17,6 +17,8 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Each following Leg, the first Side moves to the back. This rotation continues across Set boundaries.
 - Within a Side, Players alternate Visits. The Player who opens for the Side also rotates Leg by Leg, so no Player always throws the Side's first Visit (fairness for First 9).
 - A Solo Match has no Bull-off; its only Side is always the Starter, and Hold/Break do not apply.
+- The Bull-off is thrown at the real board; the app only takes its result: the winning Side (with 3+ Sides, the order). The app trusts the players and does not check it. A random draw needs no input. The setup remembers which of the two was used last.
+- A Rematch has no Bull-off and no draw. Its first Leg takes the previous Match's first-Leg Throwing order with the first Side moved to the back (A B C D becomes B C D A; in 1v1 the other Side starts).
 
 ## Entering Darts
 
@@ -25,6 +27,11 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
   - **Keypad input**: buttons for number and ring record the value only, with no position.
   - **Camera input**: records value and exact position.
 - Heatmaps use only Darts that have a position.
+- Misses count in heatmaps, at the spot where they were entered. For a bounce-out or a Dart not thrown, the player taps any spot beside the board; that these positions are made up is accepted.
+- Positions are stored as integer coordinates on a regulation board, never as screen positions ([ADR-0005](adr/0005-dart-positions-on-a-real-board.md)). Board input draws a stylised board with widened rings, so the app converts each tap to the matching spot on a real board. The core receives integers only.
+- One function in the core turns a position into a value, and every input that has positions derives the value through it. The core rejects a Dart whose position does not give its value.
+- Converting and rounding a tap must never move it into another segment or ring than the one the player tapped.
+- Every Dart also records when it was entered and its input method (Board, Keypad or Camera input).
 - Camera input: each Dart is entered as soon as it is detected; the Player corrects a wrong one by tapping it. A Takeout starts the next Visit. No confirmation per Visit; the Match-winning Checkout is still confirmed.
 - The camera setup is built into the app. The detection model lives in a self-contained `model/` folder of this repository and plugs in only through a versioned model contract (ADR-0002). The app works fully without it.
 - Photo submission (users contributing board photos): not designed. Later, maybe; an open option only.
@@ -33,6 +40,8 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 
 - Undo during Afterplay takes back only Afterplay Darts.
 - A stopped Match can be resumed until it is explicitly abandoned. Abandoned Matches count toward no statistics but stay in the Match history, marked as abandoned, and can be deleted.
+- Every accepted intent is saved at once, so leaving the Match screen (for example with the back gesture) needs no confirmation and loses nothing.
+- Several Matches can be open at the same time. Abandoning one asks for confirmation.
 
 ## Afterplay and Standings
 
@@ -54,9 +63,17 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Trebleless Visits are not tracked.
 - Filters: time period, Match kind (Solo / standalone / Tournament, and which Tournament), Start score, Out Rule, opponent (head-to-head).
 
+## Checkout routes
+
+- A Checkout route is shown to the Side to throw only when it has met the In Rule and its remaining score can be finished, under the Out Rule, with the Darts left in the Visit. Otherwise nothing is shown.
+- Routes come from one fixed list in the core (R22), by Out Rule, remaining score and Darts left. Paul reviews the full list before it is implemented.
+
 ## Profiles and data
 
 - A device holds any number of Profiles, with no password; a Profile is picked when setting up a Match.
+- Profile names are unique on a device, ignoring case.
+- A Guest's typed name is saved with the Match, so it shows in the Match history. It creates no Profile and is not suggested again. Without a typed name, a Guest is shown as "Guest 1", "Guest 2".
+- Setting up a Match starts from the last Match's setup: Players, Start score, format, In and Out Rule, and draw or Bull-off. The fixed defaults (501, First to 3 Legs, Straight In, Double Out, random draw) apply only to the very first Match.
 - Deleting a Profile deletes its statistics.
 - Export and import of all Profiles with their Matches, in an open table format that spreadsheets can read, for backup, moving devices and your own analysis. This is not sync.
 
@@ -90,6 +107,19 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Running Online Matches and Tournaments on a server are listed for anyone with an Account there, and also reachable by link.
 - An Organizer can reopen a finished Tournament Match and continue it with Undo, as long as no Match depending on its result has started. Standalone Matches stay final.
 - The scoring device can add any Account on that server as a Player, as well as Guests, without those Players logging in.
+
+## Spaces: offline and servers
+
+- Online play is neither a separate section nor a second app. A switcher in the top right (like the account avatar in Google apps) picks the Space: "Offline (this device)" or one of the servers the user has an Account on.
+- The same three tabs (Play · Tournaments · Stats) show only the content of the selected Space, never mixed (ADR-0001). The offline Space has Profiles and Guests; a server Space has Accounts and Guests.
+- Practice games exist only in the offline Space; in a server Space they are hidden.
+- Settings live in the same menu as the switcher. Colour and Caller apply to the whole device; logging in and out applies per server. Operator screens appear only for an Operator of that server.
+- A server is added mainly through an invite, with the fallback "+ Add server" and the server address:
+  - An invite is a normal https link to the server. Its page offers "Open in ScoreMate" (a `scoremate://` link) and the browser client as a fallback, because Android cannot open the app directly for domains unknown when the app is built.
+  - The invite QR code holds the same https link, and the app's own scanner understands it.
+- The app remembers the last selected Space. If that server is unreachable (R2), the app does not hang: it shows a notice with a button to switch back to Offline. The notice never interrupts a running Online Match, which keeps scoring while offline (R18); it appears only outside the Match screen.
+- The browser client (R5) is the same server Space with the same screens, without the switcher.
+- A server's Sound pack, and later its Skin pack, apply only inside that server's Space.
 
 ## Practice games
 

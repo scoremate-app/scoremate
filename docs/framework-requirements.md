@@ -8,7 +8,7 @@ Status: **decided** = settled by Paul; **to confirm** = taken from the old proje
 
 - **R1 · Offline first on Android** (decided). On the Android app, everything except online play works with no server and no network: Matches, Tournaments, Profiles, statistics, camera auto-scoring.
 - **R2 · Server is optional and may be off** (decided). A server can be switched off between events; the app then loses only online play and the online statistics view.
-- **R3 · Offline data stays on the device** (decided, [ADR-0001](adr/0001-separate-offline-and-online-identities.md)). No offline data ever goes to a server.
+- **R3 · Offline data stays on the device** (decided, [ADR-0001](adr/0001-separate-offline-and-online-identities.md)). No offline data ever goes to a ScoreMate server. The only copy that may leave the device is Android's own backup of the app, and only end-to-end encrypted ([ADR-0003](adr/0003-kotlin-everywhere.md)).
 
 - **R17 · Offline means one device per Match** (decided). Without a server, a Match is scored on a single device; sharing a Match between devices requires online play. The choice must not rule out a direct local link between devices later. Offline Tournaments are limited to one Board for the same reason.
 - **R19 · Open export and import** (decided). All offline data can be exported to, and imported from, an open table format that spreadsheets read, for backup, moving to a new device and your own analysis.

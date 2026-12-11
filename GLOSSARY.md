@@ -59,6 +59,10 @@ _Avoid_: Clear, Board reset
 Taking back the most recent Dart; repeatable back across Legs and Sets until the Match is finished.
 _Avoid_: Correction, Edit, Revert
 
+**Rematch**:
+A new Match with the same Sides and the same format, started right after a Match is finished; its first Leg's Throwing order follows on from the previous Match.
+_Avoid_: Revenge, Return match, Revanche (the German UI label, not the term)
+
 **Abandoned Match**:
 A Match stopped for good before it was finished; it has no result and counts toward no statistics.
 _Avoid_: Cancelled match, Aborted match
@@ -123,8 +127,12 @@ _Avoid_: Overthrow, No score
 The Visit that brings a Side's score to exactly zero while meeting the Out Rule, winning the Leg.
 _Avoid_: Finish, Outshot
 
+**Checkout route**:
+A way to finish the remaining score with the Darts left in the Visit, such as T20 T20 Bullseye for 170; shown to the Side to throw.
+_Avoid_: Checkout suggestion, Finish, Outshot, Way out
+
 **Throwing order**:
-The order in which the Sides take their Visits in a Leg. Set for the first Leg by Bull-off or random draw; each new Leg, the first Side moves to the back: A B C D, then B C D A.
+The order in which the Sides take their Visits in a Leg. Set for the first Leg by Bull-off or random draw, or in a Rematch by the previous Match; each new Leg, the first Side moves to the back: A B C D, then B C D A.
 _Avoid_: Turn order, Rotation
 
 **Starter**:
@@ -286,6 +294,10 @@ A server's own visual branding, such as a pub's logo or sponsors on the Match sc
 _Avoid_: Theme, Branding pack
 
 ## Identity
+
+**Space**:
+Where the app's content comes from: the offline Space on this device, or one server Space per server the user has an Account on. Content of different Spaces is never mixed.
+_Avoid_: Location, Workspace, Environment, Mode
 
 **Profile**:
 A saved identity on one device; offline Matches and their statistics belong to it. Never linked to an Account.

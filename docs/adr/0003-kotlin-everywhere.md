@@ -37,7 +37,9 @@ ScoreMate is written in Kotlin throughout. A Kotlin Multiplatform core holds the
   - A test fails if a key is missing in any language.
 - **Android.**
   - The minimum version is API 26 (Android 8).
-  - The app uses no Google Play Services and no other proprietary library: no Firebase, ML Kit, Crashlytics or analytics. The reasons are the GPL and that no data leaves the device except to a server the user chooses to play on.
+  - The app uses no Google Play Services and no other proprietary library: no Firebase, ML Kit, Crashlytics or analytics. The reasons are the GPL and that no data leaves the device except to a server the user chooses to play on, or into the user's own end-to-end encrypted Android backup.
+  - Android backup stays on, but only end-to-end encrypted (amended 2026-12-11). Cloud backup requires client-side encryption, which Android offers once the device has a screen lock. Transfer to a new device is allowed. On Android versions that cannot require encryption (API 26–27), app data is excluded from cloud backup.
+  - Fonts are bundled in the APK, not fetched through Google's downloadable-fonts provider, which needs Play Services. Google Sans Flex ships with its licence text.
 - **Distribution.**
   - Mainly the Play Store, plus the APK in GitHub Releases.
   - Both are signed with Paul's own key, which is also uploaded to Play App Signing. Users can therefore switch between Play and GitHub builds without uninstalling and losing their offline data.
