@@ -44,6 +44,7 @@ ScoreMate is written in Kotlin throughout. A Kotlin Multiplatform core holds the
   - Mainly the Play Store, plus the APK in GitHub Releases.
   - Both are signed with Paul's own key, which is also uploaded to Play App Signing. Users can therefore switch between Play and GitHub builds without uninstalling and losing their offline data.
   - The keystore is never in the repository and is backed up in two places. CI signs builds using secrets.
+  - Done on 2026-12-11: the Play listing `de.scoremate.app` was upgraded to Paul's own app signing key, with a separate upload key for the Play Console. GitHub APKs are signed with the app signing key. Identity, versionCode, key aliases and the certificate fingerprint are in [docs/release.md](../release.md).
   - F-Droid may come later, once the licence of the model weights is clear.
 - **Detection model.**
   - The model ships inside the app, so Camera input works immediately and offline.
