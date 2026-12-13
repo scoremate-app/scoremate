@@ -58,6 +58,6 @@ class DartTest {
 
     @Test
     fun invalidDartIsRejectedByTheMatch() {
-        assertEquals(RejectionReason.InvalidDart, start().rejectionOf(Intent.ThrowDart(Dart(25, Ring.Treble))))
+        assertEquals(RejectionReason.InvalidDart, start().rejectionOf(keypad(Dart(25, Ring.Treble))))
     }
 }

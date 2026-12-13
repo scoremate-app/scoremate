@@ -31,7 +31,7 @@ class StatisticsTest {
 
     @Test
     fun undoneDartsDoNotCount() {
-        val match = start().darts(t(20)).play(Intent.Undo).darts(s(20))
+        val match = start().darts(t(20)).play(undo).darts(s(20))
         assertEquals(PlayerTally("a", 20, 1), match.state.player("a"))
     }
 

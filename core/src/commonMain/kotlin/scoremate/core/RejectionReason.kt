@@ -12,8 +12,16 @@ enum class RejectionReason {
     DuplicatePlayer,
     InvalidStarter,
     InvalidDart,
+
+    /** Missing for Board or Camera input, present for Keypad input, or out of range. */
+    InvalidPosition,
+
+    /** The position gives a different Dart than the one entered. */
+    PositionMismatch,
+
     AwaitingConfirmation,
     NothingToUndo,
     NothingToConfirm,
     MatchFinished,
+    MatchAbandoned,
 }

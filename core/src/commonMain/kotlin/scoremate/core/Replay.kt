@@ -4,8 +4,8 @@ package scoremate.core
  * Plays the effective Darts of a Match through the rules from the start and returns the state.
  * The Darts are already valid: invalid ones are rejected before they reach the log.
  */
-internal fun replay(setup: MatchSetup, darts: List<Dart>, confirmed: Boolean): MatchState =
-    Replay(setup).apply { darts.forEach(::throwDart) }.toState(confirmed)
+internal fun replay(setup: MatchSetup, darts: List<Dart>, confirmed: Boolean, abandoned: Boolean): MatchState =
+    Replay(setup).apply { darts.forEach(::throwDart) }.toState(confirmed, abandoned)
 
 private class Replay(private val setup: MatchSetup) {
     private val sideCount = setup.sides.size
@@ -102,9 +102,11 @@ private class Replay(private val setup: MatchSetup) {
         visitPoints = 0
     }
 
-    fun toState(confirmed: Boolean): MatchState {
+    fun toState(confirmed: Boolean, abandoned: Boolean): MatchState {
         val winner = matchWonBy
         val phase = when {
+            // Scores, Legs and the open Visit stay as replayed; only the phase changes.
+            abandoned -> Phase.Abandoned
             winner == null -> Phase.InProgress
             confirmed -> Phase.Finished
             else -> Phase.AwaitingConfirmation
@@ -128,6 +130,12 @@ private class Replay(private val setup: MatchSetup) {
                 PlayerTally(s.playerId, points[i] + openPoints, dartsCounted[i] + openDarts)
             },
             winner = if (phase == Phase.Finished) setup.sides[winner!!].id else null,
+            // The thrower's remaining score already includes the open Visit, so the route follows every Dart.
+            checkoutRoute = if (phase == Phase.InProgress && isIn[thrower]) {
+                CheckoutRoutes.route(setup.outRule, remaining[thrower], 3 - visit.size)
+            } else {
+                null
+            },
         )
     }
 }

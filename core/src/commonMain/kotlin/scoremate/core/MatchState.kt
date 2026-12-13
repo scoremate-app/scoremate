@@ -6,6 +6,9 @@ enum class Phase {
     /** The last Dart is a Match-winning Checkout that has not been confirmed yet. */
     AwaitingConfirmation,
     Finished,
+
+    /** Abandoned before it was finished: no winner, and nothing is accepted any more. */
+    Abandoned,
 }
 
 data class SideState(
@@ -42,6 +45,12 @@ data class MatchState(
     val players: List<PlayerTally>,
     /** Set only once the Match is finished. */
     val winner: String?,
+    /**
+     * The Checkout route for the Side to throw, from [CheckoutRoutes]: shown only while the Match is
+     * in progress, the Side has met the In Rule, and its remaining score can be finished with the
+     * Darts left in the Visit. Otherwise `null`.
+     */
+    val checkoutRoute: List<Dart>?,
 ) {
     fun side(id: String): SideState = sides.first { it.sideId == id }
 

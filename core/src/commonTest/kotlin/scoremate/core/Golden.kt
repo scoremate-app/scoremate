@@ -13,14 +13,20 @@ package scoremate.core
  *   darts <D> <D> … -> ok            (several Darts, each accepted)
  *   undo -> ok | rejected <Reason>
  *   confirm -> ok | rejected <Reason>
+ *   abandon -> ok | rejected <Reason>
  *   expect:
- *   phase <…> | set <n|-> | leg <n> | starter <A|B> | turn <A|B|-> | visit <Darts|-> | winner <A|B|->
+ *   phase <…> | set <n|-> | leg <n> | starter <A|B> | turn <A|B|-> | visit <Darts|-> | winner <A|B|-> | route <Darts|->
  *   A remaining <n> legs <n> sets <n> in <yes|no> | avg <de … en … es …|->
  *   B …
  *
  * Darts: M (Miss), S1–S20, D1–D20, T1–T20, SB (Single Bull), DB (Bullseye); TB etc. parse
- * but are rejected by the rules. Blank lines and lines starting with # are ignored.
- * Sides are always A and B, with Players a and b.
+ * but are rejected by the rules. A Dart alone is Keypad input. A Dart with a position, such as
+ * T20@0,1030 or M@-2000,0, is Board input at that position (x, y in tenths of a millimetre).
+ * Phases: in-progress, awaiting-confirmation, finished, abandoned. The route is the Checkout
+ * route shown to the Side to throw.
+ *
+ * Every intent's time is its index in the case (0, 1, 2, …): times never change the state.
+ * Blank lines and lines starting with # are ignored. Sides are always A and B, with Players a and b.
  */
 
 /** Runs a golden case; returns `null` if it matches, otherwise the case name and first differing line. */
@@ -53,9 +59,10 @@ private fun renderGoldenCase(lines: List<String>): List<String> {
         is StartResult.Rejected -> throw IllegalArgumentException("setup rejected: ${started.reasons}")
     }
     val out = mutableListOf(lines[0], lines[1])
+    val clock = Clock()
     for (line in lines.subList(2, expectAt)) {
         val command = line.substringBefore("->").trim()
-        val (next, result) = runCommand(match, command)
+        val (next, result) = runCommand(match, command, clock)
         match = next
         out += "$command -> $result"
     }
@@ -64,13 +71,21 @@ private fun renderGoldenCase(lines: List<String>): List<String> {
     return out
 }
 
-private fun runCommand(match: Match, command: String): Pair<Match, String> {
+/** Synthetic times: each intent's time is its index in the case, because times never change the state. */
+private class Clock {
+    private var next = 0L
+
+    fun tick(): Long = next++
+}
+
+private fun runCommand(match: Match, command: String, clock: Clock): Pair<Match, String> {
     val words = command.split(Regex("\\s+"))
     val intents = when (words[0]) {
-        "dart" -> listOf(Intent.ThrowDart(parseDart(words.single { it != "dart" })))
-        "darts" -> words.drop(1).map { Intent.ThrowDart(parseDart(it)) }
-        "undo" -> listOf(Intent.Undo)
-        "confirm" -> listOf(Intent.ConfirmCheckout)
+        "dart" -> listOf(parseThrow(words.single { it != "dart" }, clock.tick()))
+        "darts" -> words.drop(1).map { parseThrow(it, clock.tick()) }
+        "undo" -> listOf(Intent.Undo(clock.tick()))
+        "confirm" -> listOf(Intent.ConfirmCheckout(clock.tick()))
+        "abandon" -> listOf(Intent.Abandon(clock.tick()))
         else -> throw IllegalArgumentException("unknown command '$command'")
     }
     var current = match
@@ -101,6 +116,15 @@ private fun parseSetup(text: String): MatchSetup {
     )
 }
 
+/** `T20` is Keypad input; `T20@0,1030` is Board input at (0, 1030). */
+private fun parseThrow(text: String, at: Long): Intent.ThrowDart {
+    val dart = parseDart(text.substringBefore("@"))
+    if ("@" !in text) return Intent.ThrowDart(dart, InputMethod.Keypad, null, at)
+    val coordinates = text.substringAfter("@").split(",").map { it.toIntOrNull() ?: throw IllegalArgumentException("bad position in '$text'") }
+    require(coordinates.size == 2) { "bad position in '$text'" }
+    return Intent.ThrowDart(dart, InputMethod.Board, BoardPosition(coordinates[0], coordinates[1]), at)
+}
+
 private fun parseDart(text: String): Dart {
     if (text == "M") return Dart.MISS
     val ring = when (text.first()) {
@@ -123,10 +147,12 @@ private fun renderState(state: MatchState): List<String> {
         Phase.InProgress -> "in-progress"
         Phase.AwaitingConfirmation -> "awaiting-confirmation"
         Phase.Finished -> "finished"
+        Phase.Abandoned -> "abandoned"
     }
     val visit = state.currentVisit.joinToString(" ") { renderDart(it) }.ifEmpty { "-" }
+    val route = state.checkoutRoute?.joinToString(" ") { renderDart(it) } ?: "-"
     val header = "phase $phase | set ${state.setNumber ?: "-"} | leg ${state.legNumber} | starter ${state.legStarter}" +
-        " | turn ${state.sideToThrow ?: "-"} | visit $visit | winner ${state.winner ?: "-"}"
+        " | turn ${state.sideToThrow ?: "-"} | visit $visit | winner ${state.winner ?: "-"} | route $route"
     return listOf(header) + state.sides.map { side ->
         val average = state.player(side.playerId).threeDartAverage
         val avg = if (average == null) "-" else Language.entries.joinToString(" ") { "${it.name.lowercase()} ${average.format(it)}" }

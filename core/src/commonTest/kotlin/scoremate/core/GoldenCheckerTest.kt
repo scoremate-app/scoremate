@@ -13,7 +13,7 @@ class GoldenCheckerTest {
         setup: 501 legs=1 sets=- in=straight out=double starter=A
         darts T20 T20 T20 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner -
+        phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
         A remaining 321 legs 0 sets 0 in yes | avg de 180,00 en 180.00 es 180,00
         B remaining 501 legs 0 sets 0 in no | avg -
     """.trimIndent()

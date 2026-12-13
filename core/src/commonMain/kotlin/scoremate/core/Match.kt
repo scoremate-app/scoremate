@@ -6,25 +6,32 @@ package scoremate.core
  */
 class Match private constructor(
     val setup: MatchSetup,
-    /** Every accepted intent in order, including Undo and ConfirmCheckout. Never shrinks. */
+    /** Every accepted intent in order, including Undo, ConfirmCheckout and Abandon. Never shrinks. */
     val intents: List<Intent>,
 ) {
-    /** The Darts that still count: the log with every Undo cancelling the latest Dart before it. */
-    val effectiveDarts: List<Dart> by lazy {
-        val darts = mutableListOf<Dart>()
+    /**
+     * The Dart intents that still count, with their input method, position and time: the log with
+     * every Undo cancelling the latest Dart before it.
+     */
+    val effectiveThrows: List<Intent.ThrowDart> by lazy {
+        val throws = mutableListOf<Intent.ThrowDart>()
         for (intent in intents) {
             when (intent) {
-                is Intent.ThrowDart -> darts.add(intent.dart)
-                Intent.Undo -> darts.removeAt(darts.lastIndex)
-                Intent.ConfirmCheckout -> Unit
+                is Intent.ThrowDart -> throws.add(intent)
+                is Intent.Undo -> throws.removeAt(throws.lastIndex)
+                is Intent.ConfirmCheckout, is Intent.Abandon -> Unit
             }
         }
-        darts.toList()
+        throws.toList()
     }
 
+    /** The Darts that still count, in order. */
+    val effectiveDarts: List<Dart> by lazy { effectiveThrows.map { it.dart } }
+
     val state: MatchState by lazy {
-        // A confirmation is only ever accepted as the final intent, because it finishes the Match.
-        replay(setup, effectiveDarts, confirmed = intents.lastOrNull() == Intent.ConfirmCheckout)
+        // A confirmation or an abandon is only ever the final intent, because nothing is accepted after it.
+        val last = intents.lastOrNull()
+        replay(setup, effectiveDarts, confirmed = last is Intent.ConfirmCheckout, abandoned = last is Intent.Abandon)
     }
 
     /** Asks the rules to apply [intent]. A rejected intent changes nothing and is not recorded. */
@@ -35,14 +42,30 @@ class Match private constructor(
 
     private fun rejectionOf(intent: Intent): RejectionReason? {
         if (state.phase == Phase.Finished) return RejectionReason.MatchFinished
+        if (state.phase == Phase.Abandoned) return RejectionReason.MatchAbandoned
         return when (intent) {
             is Intent.ThrowDart -> when {
                 state.phase == Phase.AwaitingConfirmation -> RejectionReason.AwaitingConfirmation
-                else -> intent.dart.rejection
+                intent.dart.rejection != null -> intent.dart.rejection
+                else -> positionRejectionOf(intent)
             }
-            Intent.Undo -> if (effectiveDarts.isEmpty()) RejectionReason.NothingToUndo else null
-            Intent.ConfirmCheckout ->
+            is Intent.Undo -> if (effectiveDarts.isEmpty()) RejectionReason.NothingToUndo else null
+            is Intent.ConfirmCheckout ->
                 if (state.phase == Phase.AwaitingConfirmation) null else RejectionReason.NothingToConfirm
+            is Intent.Abandon -> null
+        }
+    }
+
+    /** Board and Camera input carry a valid position that gives the Dart; Keypad input carries none. */
+    private fun positionRejectionOf(intent: Intent.ThrowDart): RejectionReason? {
+        val position = intent.position
+        val needsPosition = intent.input != InputMethod.Keypad
+        return when {
+            needsPosition != (position != null) -> RejectionReason.InvalidPosition
+            position == null -> null
+            !position.isValid -> RejectionReason.InvalidPosition
+            Board.dartAt(position) != intent.dart -> RejectionReason.PositionMismatch
+            else -> null
         }
     }
 

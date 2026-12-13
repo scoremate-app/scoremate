@@ -23,7 +23,19 @@ fun Match.play(vararg intents: Intent): Match = intents.fold(this) { match, inte
     }
 }
 
-fun Match.darts(vararg darts: Dart): Match = play(*darts.map { Intent.ThrowDart(it) }.toTypedArray())
+/** A Dart entered with Keypad input, which carries no position. */
+fun keypad(dart: Dart, at: Long = 0) = Intent.ThrowDart(dart, InputMethod.Keypad, null, at)
+
+/** A Dart entered with Board input at ([x], [y]). */
+fun board(dart: Dart, x: Int, y: Int, at: Long = 0) = Intent.ThrowDart(dart, InputMethod.Board, BoardPosition(x, y), at)
+
+val undo = Intent.Undo(at = 0)
+
+val confirm = Intent.ConfirmCheckout(at = 0)
+
+val abandon = Intent.Abandon(at = 0)
+
+fun Match.darts(vararg darts: Dart): Match = play(*darts.map { keypad(it) }.toTypedArray())
 
 fun Match.rejectionOf(intent: Intent): RejectionReason = assertIs<ApplyResult.Rejected>(apply(intent)).reason
 
