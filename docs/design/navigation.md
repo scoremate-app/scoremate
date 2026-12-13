@@ -25,7 +25,7 @@ There is no drawer and no Profile tab: a Profile's page is its statistics.
 
 From top to bottom, each part shown only when it has content:
 
-1. **Continue playing** (Fortsetzen): the most recently played open Match. Several Matches can be open; the others are in the Match history.
+1. **Continue** (Fortsetzen): the most recently played open Match, as a large card. Several Matches can be open; the others follow below it as a compact list, newest first, and are also in the Match history once it exists.
 2. **Like last time** (Wie zuletzt): the last Match's Players and format, started with one tap.
 3. **New Match** (Neues Match): one page of pre-filled chips ([match-screen.md](match-screen.md#setup)).
 4. **Practice games**, in the offline Space only.
@@ -39,7 +39,7 @@ The list of recent Matches lives in Stats, not on Play.
 
 ## What exists when
 
-- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty for the switcher.
+- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty for the switcher. Until change (c) the app stays in portrait.
 - **Step 3:** the top-right menu arrives, holding only Settings (colour theme, light and dark).
 - **Step 4:** the tab bar with Stats (statistics, Match history, Profile management, export).
 - **Later:** Tournaments, Practice games, and the Space switcher with the first online change.

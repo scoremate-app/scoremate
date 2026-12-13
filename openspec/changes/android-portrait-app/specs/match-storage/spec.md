@@ -1,0 +1,108 @@
+# Spec Delta
+
+## Purpose
+
+Defines how the offline Space keeps Profiles and Matches on the device: every accepted intent is saved at once, Matches come back exactly by replay, and nothing leaves the device except through encrypted Android backup.
+
+## ADDED Requirements
+
+### Requirement: Every accepted intent is saved at once
+
+Each intent the core accepts SHALL be saved on the device before the app shows its result. A rejected intent SHALL NOT be saved. If saving fails, the app SHALL NOT show the intent as accepted, and it SHALL tell the player that the input was not saved.
+
+#### Scenario: Killed after a Dart
+
+- **WHEN** a Dart is shown on the Match screen and the app is then killed by the system
+- **THEN** after a restart, resuming the Match shows that Dart
+
+#### Scenario: Save fails
+
+- **WHEN** saving a Dart fails
+- **THEN** the Match screen shows the state before that Dart and a short message that it was not saved
+
+### Requirement: A Match is rebuilt by replay
+
+A saved Match SHALL be rebuilt by replaying its saved intents, in order, through the core. The rebuilt Match SHALL equal the Match as it was when its last intent was saved, including every Dart's input method, position and time.
+
+#### Scenario: Resume mid-Visit
+
+- **WHEN** a Match is left after the second Dart of a Visit and later resumed
+- **THEN** the same Side is to throw its third Dart, with the same scores, Checkout route and Darts on the board as before
+
+#### Scenario: Undos survive
+
+- **WHEN** a Match with Darts and Undos is saved and rebuilt
+- **THEN** the rebuilt record holds the same intents in the same order, and the same Darts count
+
+### Requirement: Profiles are kept with unique names
+
+Profiles SHALL be kept on the device with their tidied names. A Profile SHALL NOT be saved under a name that is the same as an existing Profile's, ignoring case (profile-names).
+
+#### Scenario: Duplicate refused
+
+- **WHEN** a Profile "Max" exists and a Profile "MAX" is about to be created
+- **THEN** no second Profile is created
+
+### Requirement: Guests stay with their Match
+
+A Guest SHALL be saved only as part of its Match, with its optional typed name. Saving a Guest SHALL NOT create a Profile.
+
+#### Scenario: Named Guest
+
+- **WHEN** a Match is started with a Guest named "Onkel Udo"
+- **THEN** the Match keeps that name for the Guest, and no Profile "Onkel Udo" exists
+
+### Requirement: Open Matches by recency
+
+The open Matches, meaning those neither finished nor abandoned, SHALL be listed newest first by the time of their last intent. A Match without any intent yet SHALL count from the time it was started.
+
+#### Scenario: Two open Matches
+
+- **WHEN** Match X was last played at 20:00 and Match Y at 21:00, and both are open
+- **THEN** the list of open Matches is Y, then X
+
+#### Scenario: Finished and abandoned Matches are not open
+
+- **WHEN** a Match is confirmed as won, or abandoned
+- **THEN** it no longer appears among the open Matches
+
+### Requirement: The setup is remembered
+
+The setup of the most recently started Match SHALL be remembered: its Players, Start score, Legs and Sets to win, In and Out Rule, and whether the Starter came from a draw or a Bull-off. When no Match was ever started, the defaults SHALL be 501, First to 3 Legs, no Sets, Straight In, Double Out and a random draw.
+
+#### Scenario: First Match ever
+
+- **WHEN** the setup is opened on a device without any Match
+- **THEN** it shows 501, First to 3 Legs, Straight In, Double Out and a random draw
+
+#### Scenario: After a Match
+
+- **WHEN** the last started Match was 301, First to 2 Legs, Double In, Master Out with a Bull-off between Paul and Max
+- **THEN** the setup remembers exactly that
+
+### Requirement: Data leaves the device only in encrypted backup
+
+The app's data SHALL leave the device only through Android's own backup:
+
+- Cloud backup SHALL include the data only when the backup is encrypted on the device (end to end).
+- Devices that cannot require that encryption (Android 8.0 and 8.1) SHALL exclude the data from cloud backup.
+- Transfer to a new device SHALL be allowed.
+
+#### Scenario: Old Android
+
+- **WHEN** the app runs on Android 8.1 and a cloud backup is made
+- **THEN** the backup holds none of the app's Profiles or Matches
+
+#### Scenario: No screen lock
+
+- **WHEN** a device without a screen lock makes a cloud backup
+- **THEN** the backup holds none of the app's Profiles or Matches
+
+### Requirement: Saved data survives app updates
+
+The stored data SHALL carry a schema version. Every later change to the schema SHALL come with a migration that keeps all existing Profiles and Matches, and the build SHALL verify each migration.
+
+#### Scenario: Update keeps Matches
+
+- **WHEN** the app is updated to a version with a newer schema
+- **THEN** every Profile and Match from before is still there and replays to the same state

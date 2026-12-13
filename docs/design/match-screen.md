@@ -58,4 +58,4 @@ The Dart that would win the Match opens a small dialog over the input area: "<Si
 ## Always
 
 - The screen stays on during a Match.
-- Rotating the phone switches between portrait and landscape at any time; nothing is lost.
+- Rotating the phone switches between portrait and landscape at any time; nothing is lost. Until landscape arrives in step 2 (c), the app stays in portrait.
