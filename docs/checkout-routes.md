@@ -2,16 +2,27 @@
 
 The fixed list of Checkout routes the core shows to the Side to throw ([checkout-routes spec](../openspec/changes/core-positions-routes-abandon/specs/checkout-routes/spec.md)). This list is the truth: the core's table must match it exactly, and a test checks that. To change a route, change it here first.
 
-How the first draft was made (2026-12-11):
+**No jumps within a Visit.** In every table, a route of several Darts continues as the route for what is left: after its first Dart, the route for the remaining score with one Dart fewer is the rest of it. A player who hits the planned Dart sees the same plan, one Dart shorter. A test checks this for every route.
+
+How the list was made (first draft 2026-12-11, reviewed 2026-12-13):
 
 - **Double Out:** the PDC/Winmau checkout card for every score it covers (41–170). Gaps follow fixed rules:
   - one Dart left: only the finishing Double, or the Bullseye for 50;
   - two Darts left above 100: Treble, then Bullseye (101, 104, 107, 110); other card routes are used when they need no more Darts than are left;
   - 40 and below: an even score takes its Double; an odd score takes the Single that leaves the highest Double in the order D16, D8, D4, D2, D1.
-- **Master Out and Straight Out:** generated. Fewest Darts first, then the fewest Darts that are not a plain Single, then the Double Out route if it is among the best, then the highest numbers first.
+
+  Where a card route broke the no-jumps rule, the review changed it:
+  - 119, 121–124, 126, 127 and 130: the card's first Treble, then the two-Dart route for the rest, instead of Treble, Single, Bullseye;
+  - 150: T20 T20 D15;
+  - 50 and 82 with two or three Darts left: 10 D20 and T14 D20, so that 107, 110, 139 and 142 keep their card routes.
+- **Master Out and Straight Out:** generated. Each candidate route is one first Dart followed by the same table's route for the rest (the no-jumps rule). Among the candidates, the best route has:
+  1. the fewest Darts;
+  2. then the fewest hard Darts, which is every Dart except a Single 1–20 (the Single Bull counts as hard);
+  3. then the largest target for its hardest Dart, by the target areas from the core's ring table: Single Bull, then Double, then Treble, then Bullseye;
+  4. then the Double Out route for the same score and Darts left, if it is among the candidates and as good by 1–3;
+  5. then the highest point values first, compared Dart by Dart in throwing order.
 
 Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single Bull, `Bullseye` the Bullseye. "–" means no route: the score cannot be finished with that many Darts.
-
 
 ## Double Out
 
@@ -30,7 +41,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 153 | T20 T19 D18 | – | – |
 | 152 | T20 T20 D16 | – | – |
 | 151 | T20 T17 D20 | – | – |
-| 150 | T20 T18 D18 | – | – |
+| 150 | T20 T20 D15 | – | – |
 | 149 | T20 T19 D16 | – | – |
 | 148 | T20 T20 D14 | – | – |
 | 147 | T20 T17 D18 | – | – |
@@ -50,18 +61,18 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 133 | T20 T19 D8 | – | – |
 | 132 | 25 T19 Bullseye | – | – |
 | 131 | T20 T13 D16 | – | – |
-| 130 | T20 20 Bullseye | – | – |
+| 130 | T20 T18 D8 | – | – |
 | 129 | 19 T20 Bullseye | – | – |
 | 128 | 18 T20 Bullseye | – | – |
-| 127 | T20 17 Bullseye | – | – |
-| 126 | T19 19 Bullseye | – | – |
+| 127 | T20 T17 D8 | – | – |
+| 126 | T19 T19 D6 | – | – |
 | 125 | 25 T20 D20 | – | – |
-| 124 | T20 14 Bullseye | – | – |
-| 123 | T19 16 Bullseye | – | – |
-| 122 | T18 18 Bullseye | – | – |
-| 121 | T20 11 Bullseye | – | – |
+| 124 | T20 T16 D8 | – | – |
+| 123 | T19 T14 D12 | – | – |
+| 122 | T18 T20 D4 | – | – |
+| 121 | T20 T15 D8 | – | – |
 | 120 | T20 20 D20 | – | – |
-| 119 | T19 12 Bullseye | – | – |
+| 119 | T19 T10 D16 | – | – |
 | 118 | T20 18 D20 | – | – |
 | 117 | T20 17 D20 | – | – |
 | 116 | T20 16 D20 | – | – |
@@ -98,7 +109,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 85 | T15 D20 | T15 D20 | – |
 | 84 | T20 D12 | T20 D12 | – |
 | 83 | T17 D16 | T17 D16 | – |
-| 82 | Bullseye D16 | Bullseye D16 | – |
+| 82 | T14 D20 | T14 D20 | – |
 | 81 | T19 D12 | T19 D12 | – |
 | 80 | T20 D10 | T20 D10 | – |
 | 79 | T19 D11 | T19 D11 | – |
@@ -130,7 +141,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 53 | 13 D20 | 13 D20 | – |
 | 52 | 20 D16 | 20 D16 | – |
 | 51 | 19 D16 | 19 D16 | – |
-| 50 | 18 D16 | 18 D16 | Bullseye |
+| 50 | 10 D20 | 10 D20 | Bullseye |
 | 49 | 17 D16 | 17 D16 | – |
 | 48 | 16 D16 | 16 D16 | – |
 | 47 | 7 D20 | 7 D20 | – |
@@ -205,7 +216,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 153 | T20 T19 D18 | – | – |
 | 152 | T20 T20 D16 | – | – |
 | 151 | T20 T17 D20 | – | – |
-| 150 | T20 T18 D18 | – | – |
+| 150 | T20 T20 D15 | – | – |
 | 149 | T20 T19 D16 | – | – |
 | 148 | T20 T20 D14 | – | – |
 | 147 | T20 T17 D18 | – | – |
@@ -225,18 +236,18 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 133 | T20 19 T18 | – | – |
 | 132 | T20 18 T18 | – | – |
 | 131 | T20 20 T17 | – | – |
-| 130 | T20 20 Bullseye | – | – |
-| 129 | 19 T20 Bullseye | – | – |
-| 128 | 18 T20 Bullseye | – | – |
-| 127 | T20 17 Bullseye | – | – |
-| 126 | T19 19 Bullseye | – | – |
+| 130 | T20 19 T17 | – | – |
+| 129 | T20 18 T17 | – | – |
+| 128 | T20 20 T16 | – | – |
+| 127 | T20 19 T16 | – | – |
+| 126 | T20 18 T16 | – | – |
 | 125 | T20 20 T15 | – | – |
-| 124 | T20 14 Bullseye | – | – |
-| 123 | T19 16 Bullseye | – | – |
-| 122 | T18 18 Bullseye | – | – |
-| 121 | T20 11 Bullseye | – | – |
+| 124 | T20 19 T15 | – | – |
+| 123 | T20 18 T15 | – | – |
+| 122 | T20 20 T14 | – | – |
+| 121 | T20 19 T14 | – | – |
 | 120 | T20 T20 | T20 T20 | – |
-| 119 | T19 12 Bullseye | – | – |
+| 119 | T20 19 D20 | – | – |
 | 118 | T20 18 D20 | – | – |
 | 117 | T20 T19 | T20 T19 | – |
 | 116 | T20 16 D20 | – | – |
@@ -273,7 +284,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 85 | T15 D20 | T15 D20 | – |
 | 84 | T20 D12 | T20 D12 | – |
 | 83 | T17 D16 | T17 D16 | – |
-| 82 | Bullseye D16 | Bullseye D16 | – |
+| 82 | T14 D20 | T14 D20 | – |
 | 81 | T19 D12 | T19 D12 | – |
 | 80 | 20 T20 | 20 T20 | – |
 | 79 | 19 T20 | 19 T20 | – |
@@ -285,8 +296,8 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 73 | 19 T18 | 19 T18 | – |
 | 72 | 18 T18 | 18 T18 | – |
 | 71 | 20 T17 | 20 T17 | – |
-| 70 | 20 Bullseye | 20 Bullseye | – |
-| 69 | 19 Bullseye | 19 Bullseye | – |
+| 70 | 19 T17 | 19 T17 | – |
+| 69 | 18 T17 | 18 T17 | – |
 | 68 | 20 T16 | 20 T16 | – |
 | 67 | 19 T16 | 19 T16 | – |
 | 66 | 18 T16 | 18 T16 | – |
@@ -380,7 +391,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 153 | T20 T19 D18 | – | – |
 | 152 | T20 T20 D16 | – | – |
 | 151 | T20 T17 D20 | – | – |
-| 150 | T20 T18 D18 | – | – |
+| 150 | T20 T20 D15 | – | – |
 | 149 | T20 T19 D16 | – | – |
 | 148 | T20 T20 D14 | – | – |
 | 147 | T20 T17 D18 | – | – |
@@ -400,18 +411,18 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 133 | T20 T20 13 | – | – |
 | 132 | T20 T20 12 | – | – |
 | 131 | T20 T20 11 | – | – |
-| 130 | T20 20 Bullseye | – | – |
-| 129 | 19 T20 Bullseye | – | – |
-| 128 | 18 T20 Bullseye | – | – |
-| 127 | T20 17 Bullseye | – | – |
-| 126 | T19 19 Bullseye | – | – |
+| 130 | T20 T20 10 | – | – |
+| 129 | T20 T20 9 | – | – |
+| 128 | T20 T20 8 | – | – |
+| 127 | T20 T20 7 | – | – |
+| 126 | T20 T20 6 | – | – |
 | 125 | T20 T20 5 | – | – |
-| 124 | T20 14 Bullseye | – | – |
-| 123 | T19 16 Bullseye | – | – |
-| 122 | T18 18 Bullseye | – | – |
-| 121 | T20 11 Bullseye | – | – |
+| 124 | T20 T20 4 | – | – |
+| 123 | T20 T20 3 | – | – |
+| 122 | T20 T20 2 | – | – |
+| 121 | T20 T20 1 | – | – |
 | 120 | T20 T20 | T20 T20 | – |
-| 119 | T19 12 Bullseye | – | – |
+| 119 | T20 19 D20 | – | – |
 | 118 | T20 18 D20 | – | – |
 | 117 | T20 T19 | T20 T19 | – |
 | 116 | T20 16 D20 | – | – |
@@ -448,7 +459,7 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 85 | T15 D20 | T15 D20 | – |
 | 84 | T20 D12 | T20 D12 | – |
 | 83 | T17 D16 | T17 D16 | – |
-| 82 | Bullseye D16 | Bullseye D16 | – |
+| 82 | T14 D20 | T14 D20 | – |
 | 81 | T19 D12 | T19 D12 | – |
 | 80 | T20 20 | T20 20 | – |
 | 79 | T20 19 | T20 19 | – |
@@ -486,10 +497,10 @@ Notation: `20` is Single 20, `D16` Double 16, `T20` Treble 20, `25` the Single B
 | 47 | 7 D20 | 7 D20 | – |
 | 46 | 6 D20 | 6 D20 | – |
 | 45 | T15 | T15 | T15 |
-| 44 | 4 D20 | 4 D20 | – |
-| 43 | 3 D20 | 3 D20 | – |
+| 44 | 25 19 | 25 19 | – |
+| 43 | 25 18 | 25 18 | – |
 | 42 | T14 | T14 | T14 |
-| 41 | 9 D16 | 9 D16 | – |
+| 41 | 25 16 | 25 16 | – |
 | 40 | D20 | D20 | D20 |
 | 39 | T13 | T13 | T13 |
 | 38 | D19 | D19 | D19 |
