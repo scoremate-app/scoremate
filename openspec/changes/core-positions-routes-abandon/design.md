@@ -105,6 +105,7 @@ The table *is* the board. The vectors are not exact angles, but the error is bel
   - the last Dart meets the Out Rule
   - no route is longer than the Darts left, and none contains a Miss
   - no route is listed for a score that cannot be finished
+  - no jumps: after a route's first Dart, the route for the rest with one Dart fewer is the rest of it
   
   It also covers the spec scenarios.
 

@@ -30,6 +30,20 @@ For each Out Rule, remaining score and number of Darts left (1, 2 or 3), there S
 - **WHEN** the route for Double Out, 50 remaining, 1 Dart left is asked
 - **THEN** it is the Bullseye
 
+### Requirement: No jumps within a Visit
+
+For every route of more than one Dart, the route for the score left after its first Dart, with one Dart fewer, SHALL be the rest of that route, under the same Out Rule. A player who hits the planned Dart then sees the same plan, one Dart shorter.
+
+#### Scenario: Route continues after the planned Dart
+
+- **WHEN** with Double Out the route for 127 remaining, 3 Darts left is Treble 20, Treble 17, Double 8, and the route for 67 remaining, 2 Darts left is asked
+- **THEN** it is Treble 17, Double 8
+
+#### Scenario: Every route continues
+
+- **WHEN** for every Out Rule, every route of more than one Dart is compared with the route for the score left after its first Dart, with one Dart fewer
+- **THEN** each of those routes is the rest of the longer route
+
 ### Requirement: No route when the score cannot be finished
 
 There SHALL be no route when the remaining score cannot be finished under the Out Rule with the Darts left.
