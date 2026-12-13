@@ -51,7 +51,7 @@
 - [x] 7.3 Build the Match screen in portrait: score cards, Visit row, Undo, route pill, board, ⋯ menu with the abandon dialog, the Match-winning Checkout dialog, back to Play, and the screen kept on. Do saving before showing through the input channel (design 5). Add view-model tests for every scenario of the `match-screen` spec up to "The screen stays on", including "Save fails" from `match-storage` with a store that throws. Verify they pass.
 - [x] 7.4 Build the summary and Rematch: result shape, winner, format, 3-Dart Averages through the core's formatting, the "Revanche" caption, and "Fertig" and back to Play. Add view-model tests for "Summary", "Leaving the summary" and "Rematch". Verify they pass.
 - [x] 7.5 Build Play: the "Fortsetzen" card, the compact list of other open Matches, "Wie zuletzt" (draw or Bull-off) and "Neues Match". Add view-model tests for every scenario of the `play-screen` spec. Verify they pass.
-- [ ] 7.6 Write the Spanish texts and the Miss label, and list them for Paul's review. Verified when Paul has reviewed them and his corrections are in `values-es/strings.xml`.
+- [x] 7.6 Write the Spanish texts and the Miss label, and list them for Paul's review. Verified when Paul has reviewed them and his corrections are in `values-es/strings.xml`.
 
 ## 8. Android shell
 
@@ -60,8 +60,8 @@
 
 ## 9. CI and integration
 
-- [ ] 9.1 Add the steps `./gradlew :androidApp:assembleDebug` and the dependency check to `.github/workflows/ci.yml` (design 11). Verify locally that `./gradlew check :androidApp:assembleDebug` passes from a clean build, and that CI is green after Paul pushes.
-- [ ] 9.2 Play a full Match on the emulator and on Paul's phone through `adb install`, following the scenarios of `play-screen`, `match-setup`, `match-screen` and `android-app`:
+- [x] 9.1 Add the steps `./gradlew :androidApp:assembleDebug` and the dependency check to `.github/workflows/ci.yml` (design 11). Verify locally that `./gradlew check :androidApp:assembleDebug` passes from a clean build, and that CI is green after Paul pushes.
+- [x] 9.2 Play a full Match on the emulator and on Paul's phone through `adb install`, following the scenarios of `play-screen`, `match-setup`, `match-screen` and `android-app`:
   - a draw and a Bull-off
   - a Bust and Undo across a Leg
   - leaving and resuming
@@ -73,7 +73,7 @@
   - the phone language set to German, English, Spanish and French
 
   Verified when Paul confirms on his phone.
-- [ ] 9.3 Verify that the iOS workflow is still green with the Android plugin applied to `core`, after Paul's push. If its runner lacks the Android SDK, add `android-actions/setup-android` there.
+- [x] 9.3 Verify that the iOS workflow is still green with the Android plugin applied to `core`, after Paul's push. If its runner lacks the Android SDK, add `android-actions/setup-android` there.
 
 ## Workflow follow-up
 
