@@ -29,6 +29,7 @@ private class Replay(private val setup: MatchSetup) {
     private var visitStartRemaining = setup.startScore
     private var visitStartIsIn = false
     private var matchWonBy: Int? = null
+    private var lastVisit: FinishedVisit? = null
 
     fun throwDart(dart: Dart) {
         check(matchWonBy == null) { "no Dart can follow a Match-winning Checkout" }
@@ -53,7 +54,7 @@ private class Replay(private val setup: MatchSetup) {
         isIn[side] = visitStartIsIn
         visitPoints = 0
         // A busted Visit always counts as three Darts with no points (GLOSSARY: 3-Dart Average).
-        endVisit(side, dartsInVisit = 3)
+        endVisit(side, dartsInVisit = 3, busted = true)
     }
 
     private fun checkout(side: Int, scored: Int) {
@@ -88,14 +89,16 @@ private class Replay(private val setup: MatchSetup) {
         visitStartIsIn = false
     }
 
-    private fun endVisit(side: Int, dartsInVisit: Int) {
-        commitVisit(side, dartsInVisit)
+    private fun endVisit(side: Int, dartsInVisit: Int, busted: Boolean = false) {
+        commitVisit(side, dartsInVisit, busted)
         thrower = (side + 1) % sideCount
         visitStartRemaining = remaining[thrower]
         visitStartIsIn = isIn[thrower]
     }
 
-    private fun commitVisit(side: Int, dartsInVisit: Int) {
+    private fun commitVisit(side: Int, dartsInVisit: Int, busted: Boolean = false) {
+        val owner = setup.sides[side]
+        lastVisit = FinishedVisit(owner.id, owner.playerId, visit.toList(), visitPoints, busted)
         points[side] += visitPoints.toLong()
         dartsCounted[side] += dartsInVisit.toLong()
         visit.clear()
@@ -118,6 +121,8 @@ private class Replay(private val setup: MatchSetup) {
             legStarter = setup.sides[(firstStarter + legsPlayed) % sideCount].id,
             sideToThrow = if (phase == Phase.InProgress) setup.sides[thrower].id else null,
             currentVisit = visit.toList(),
+            currentVisitPoints = visitPoints,
+            lastVisit = lastVisit,
             sides = setup.sides.mapIndexed { i, s ->
                 SideState(s.id, s.playerId, remaining[i], legsWon[i], setsWon[i], isIn[i])
             },

@@ -24,4 +24,7 @@ enum class RejectionReason {
     NothingToConfirm,
     MatchFinished,
     MatchAbandoned,
+
+    /** A Rematch was asked for a Match that is not finished. */
+    MatchNotFinished,
 }

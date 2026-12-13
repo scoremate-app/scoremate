@@ -5,7 +5,7 @@ import kotlin.test.fail
 
 /**
  * The golden cases (rules-parity spec). Every expected line was worked out by hand from the
- * rules; they must render identically on JVM, JS, Wasm and iOS.
+ * rules; they must render identically on JVM, Android, JS, Wasm and iOS.
  */
 val GOLDEN_CASES: List<String> = listOf(
     // --- In Rules
@@ -18,6 +18,7 @@ val GOLDEN_CASES: List<String> = listOf(
         dart TB -> rejected InvalidDart
         expect:
         phase in-progress | set - | leg 1 | starter A | turn A | visit - | winner - | route -
+        last B S1 S1 S1 =3
         A remaining 321 legs 0 sets 0 in yes | avg de 180,00 en 180.00 es 180,00
         B remaining 498 legs 0 sets 0 in yes | avg de 3,00 en 3.00 es 3,00
     """,
@@ -29,6 +30,7 @@ val GOLDEN_CASES: List<String> = listOf(
         darts T20 D20 S5 -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn A | visit - | winner - | route -
+        last B T20 D20 S5 =45
         A remaining 469 legs 0 sets 0 in yes | avg de 32,00 en 32.00 es 32,00
         B remaining 456 legs 0 sets 0 in yes | avg de 45,00 en 45.00 es 45,00
     """,
@@ -40,7 +42,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts SB DB S1 -> ok
         dart S7 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit S7 | winner - | route -
+        phase in-progress | set - | leg 1 | starter A | turn A | visit S7 =7 | winner - | route -
+        last B SB DB S1 =51
         A remaining 434 legs 0 sets 0 in yes | avg de 50,25 en 50.25 es 50,25
         B remaining 450 legs 0 sets 0 in yes | avg de 51,00 en 51.00 es 51,00
     """,
@@ -55,7 +58,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts M M M -> ok
         dart S1 -> ok
         expect:
-        phase awaiting-confirmation | set - | leg 1 | starter A | turn - | visit S1 | winner - | route -
+        phase awaiting-confirmation | set - | leg 1 | starter A | turn - | visit S1 =1 | winner - | route -
+        last B M M M =0
         A remaining 0 legs 1 sets 0 in yes | avg de 75,75 en 75.75 es 75,75
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -67,7 +71,8 @@ val GOLDEN_CASES: List<String> = listOf(
         dart T19 -> ok
         confirm -> ok
         expect:
-        phase finished | set - | leg 1 | starter A | turn - | visit T19 | winner A | route -
+        phase finished | set - | leg 1 | starter A | turn - | visit T19 =57 | winner A | route -
+        last B M M M =0
         A remaining 0 legs 1 sets 0 in yes | avg de 75,75 en 75.75 es 75,75
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -82,7 +87,8 @@ val GOLDEN_CASES: List<String> = listOf(
         undo -> rejected MatchFinished
         confirm -> rejected MatchFinished
         expect:
-        phase finished | set - | leg 1 | starter A | turn - | visit D20 | winner A | route -
+        phase finished | set - | leg 1 | starter A | turn - | visit D20 =40 | winner A | route -
+        last B M M M =0
         A remaining 0 legs 1 sets 0 in yes | avg de 75,75 en 75.75 es 75,75
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -97,7 +103,8 @@ val GOLDEN_CASES: List<String> = listOf(
         undo -> ok
         dart D5 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit S20 D5 | winner - | route D5
+        phase in-progress | set - | leg 1 | starter A | turn A | visit S20 D5 =30 | winner - | route D5
+        last B M M M =0
         A remaining 10 legs 0 sets 0 in yes | avg de 54,60 en 54.60 es 54,60
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -112,6 +119,7 @@ val GOLDEN_CASES: List<String> = listOf(
         darts S20 T20 -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
+        last A S20 T20 bust
         A remaining 40 legs 0 sets 0 in yes | avg de 30,50 en 30.50 es 30,50
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -123,6 +131,7 @@ val GOLDEN_CASES: List<String> = listOf(
         darts S20 S20 -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
+        last A S20 S20 bust
         A remaining 40 legs 0 sets 0 in yes | avg de 30,50 en 30.50 es 30,50
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -134,6 +143,7 @@ val GOLDEN_CASES: List<String> = listOf(
         dart S20 -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
+        last A S20 bust
         A remaining 21 legs 0 sets 0 in yes | avg de 40,00 en 40.00 es 40,00
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -148,6 +158,7 @@ val GOLDEN_CASES: List<String> = listOf(
         darts S20 D5 M -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
+        last A S20 D5 M =10
         A remaining 91 legs 0 sets 0 in yes | avg de 5,00 en 5.00 es 5,00
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -169,7 +180,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts M M M -> ok
         dart S20 -> ok
         expect:
-        phase in-progress | set 3 | leg 1 | starter A | turn A | visit S20 | winner - | route D10
+        phase in-progress | set 3 | leg 1 | starter A | turn A | visit S20 =20 | winner - | route D10
+        last B M M M =0
         A remaining 20 legs 0 sets 1 in yes | avg de 45,50 en 45.50 es 45,50
         B remaining 101 legs 0 sets 1 in no | avg de 30,30 en 30.30 es 30,30
     """,
@@ -181,7 +193,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts S20 D10 -> ok
         undo -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit S20 | winner - | route D10
+        phase in-progress | set - | leg 1 | starter A | turn A | visit S20 =20 | winner - | route D10
+        last B M M M =0
         A remaining 20 legs 0 sets 0 in yes | avg de 60,75 en 60.75 es 60,75
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -207,7 +220,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts T15 S1 M  M M M -> ok
         dart S9 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit S9 | winner - | route -
+        phase in-progress | set - | leg 1 | starter A | turn A | visit S9 =9 | winner - | route -
+        last B M M M =0
         A remaining 394 legs 0 sets 0 in yes | avg de 45,53 en 45.53 es 45,53
         B remaining 1001 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -227,7 +241,8 @@ val GOLDEN_CASES: List<String> = listOf(
         confirm -> rejected MatchAbandoned
         abandon -> rejected MatchAbandoned
         expect:
-        phase abandoned | set - | leg 1 | starter A | turn - | visit S20 | winner - | route -
+        phase abandoned | set - | leg 1 | starter A | turn - | visit S20 =20 | winner - | route -
+        last B T15 M M =45
         A remaining 421 legs 0 sets 0 in yes | avg de 60,00 en 60.00 es 60,00
         B remaining 456 legs 0 sets 0 in yes | avg de 45,00 en 45.00 es 45,00
     """,
@@ -241,7 +256,8 @@ val GOLDEN_CASES: List<String> = listOf(
         abandon -> ok
         confirm -> rejected MatchAbandoned
         expect:
-        phase abandoned | set - | leg 1 | starter A | turn - | visit D20 | winner - | route -
+        phase abandoned | set - | leg 1 | starter A | turn - | visit D20 =40 | winner - | route -
+        last B M M M =0
         A remaining 0 legs 1 sets 0 in yes | avg de 75,75 en 75.75 es 75,75
         B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -258,7 +274,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts D1@262,1650 M@2000,0 SB@0,64 -> ok
         dart DB@0,63 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit DB | winner - | route -
+        phase in-progress | set - | leg 1 | starter A | turn A | visit DB =50 | winner - | route -
+        last B D1 M SB =27
         A remaining 331 legs 0 sets 0 in yes | avg de 127,50 en 127.50 es 127,50
         B remaining 474 legs 0 sets 0 in yes | avg de 27,00 en 27.00 es 27,00
     """,
@@ -271,7 +288,8 @@ val GOLDEN_CASES: List<String> = listOf(
         dart D20@0,1650 -> ok
         dart T20@0,1030 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit D20 T20 | winner - | route -
+        phase in-progress | set - | leg 1 | starter A | turn A | visit D20 T20 =100 | winner - | route -
+        last -
         A remaining 401 legs 0 sets 0 in yes | avg de 150,00 en 150.00 es 150,00
         B remaining 501 legs 0 sets 0 in no | avg -
     """,
@@ -289,7 +307,8 @@ val GOLDEN_CASES: List<String> = listOf(
         darts M M M -> ok
         dart T20 -> ok
         expect:
-        phase in-progress | set - | leg 1 | starter A | turn A | visit T20 | winner - | route T20 DB
+        phase in-progress | set - | leg 1 | starter A | turn A | visit T20 =60 | winner - | route T20 DB
+        last B M M M =0
         A remaining 110 legs 0 sets 0 in yes | avg de 167,57 en 167.57 es 167,57
         B remaining 501 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
     """,
@@ -301,8 +320,61 @@ val GOLDEN_CASES: List<String> = listOf(
         darts S20 T20 S5 -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
+        last A S20 T20 S5 =0
         A remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
         B remaining 101 legs 0 sets 0 in no | avg -
+    """,
+
+    // --- The last finished Visit and the Rematch (android-portrait-app)
+
+    """
+        case: last-visit-after-bust
+        # A scores 61 to 40; B busts on its second Dart and is restored to 101, not in.
+        setup: 101 legs=2 sets=- in=straight out=double starter=A
+        darts T20 S1 M -> ok
+        darts T20 T20 -> ok
+        rematch -> rejected MatchNotFinished
+        expect:
+        phase in-progress | set - | leg 1 | starter A | turn A | visit - | winner - | route D20
+        last B T20 T20 bust
+        A remaining 40 legs 0 sets 0 in yes | avg de 61,00 en 61.00 es 61,00
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+    """,
+    """
+        case: last-visit-after-leg-checkout
+        # As above, then A checks out with S10 D15: the Checkout Visit is the last Visit, B starts Leg 2.
+        setup: 101 legs=2 sets=- in=straight out=double starter=A
+        darts T20 S1 M -> ok
+        darts T20 T20 -> ok
+        darts S10 D15 -> ok
+        expect:
+        phase in-progress | set - | leg 2 | starter B | turn B | visit - | winner - | route -
+        last A S10 D15 =40
+        A remaining 101 legs 1 sets 0 in no | avg de 60,60 en 60.60 es 60,60
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+    """,
+    """
+        case: rematch-after-finish
+        # A starts and wins 2 : 1; the Rematch is started by B, the Side after A.
+        # Averages: A 263 points in 12 Darts (65.75), B 101 in 10 (30.30, the bust counts 3).
+        setup: 101 legs=2 sets=- in=straight out=double starter=A
+        darts T20 S1 M -> ok
+        darts T20 T20 -> ok
+        darts S10 D15 -> ok
+        darts T20 S1 M -> ok
+        darts T20 S1 M -> ok
+        dart D20 -> ok
+        darts T20 S1 M -> ok
+        darts M M M -> ok
+        dart D20 -> ok
+        rematch -> rejected MatchNotFinished
+        confirm -> ok
+        rematch -> starter B
+        expect:
+        phase finished | set - | leg 3 | starter A | turn - | visit D20 =40 | winner A | route -
+        last B M M M =0
+        A remaining 0 legs 2 sets 0 in yes | avg de 65,75 en 65.75 es 65,75
+        B remaining 101 legs 1 sets 0 in no | avg de 30,30 en 30.30 es 30,30
     """,
 ).map { it.trimIndent() }
 

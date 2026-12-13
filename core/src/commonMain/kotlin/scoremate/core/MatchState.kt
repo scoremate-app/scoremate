@@ -22,6 +22,16 @@ data class SideState(
     val isIn: Boolean,
 )
 
+/** A Visit that has ended: after its third Dart, a Bust or a Checkout. */
+data class FinishedVisit(
+    val sideId: String,
+    val playerId: String,
+    val darts: List<Dart>,
+    /** Points the Visit scored; 0 when it busted. */
+    val points: Int,
+    val busted: Boolean,
+)
+
 /** Points and Darts a Player has to their name, as counted for the 3-Dart Average. */
 data class PlayerTally(val playerId: String, val pointsScored: Long, val dartsCounted: Long) {
     /** Points per three Darts, exact; `null` when the Player has no Darts. */
@@ -41,6 +51,13 @@ data class MatchState(
     val sideToThrow: String?,
     /** Darts of the Visit in progress, including a pending Checkout Dart. */
     val currentVisit: List<Dart>,
+    /** Points the Visit in progress has scored so far; Darts before getting in add nothing. */
+    val currentVisitPoints: Int,
+    /**
+     * The most recently finished Visit that still counts, or `null` before any Visit has ended.
+     * A Match-winning Checkout awaiting confirmation is still in [currentVisit].
+     */
+    val lastVisit: FinishedVisit?,
     val sides: List<SideState>,
     val players: List<PlayerTally>,
     /** Set only once the Match is finished. */

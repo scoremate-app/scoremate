@@ -69,6 +69,17 @@ class Match private constructor(
         }
     }
 
+    /**
+     * The setup of this Match's Rematch: same format, rules and Sides, started by the Side after
+     * this Match's first-Leg Starter (x01-match spec, "Rematch setup"). Only for a finished Match.
+     */
+    fun rematch(): RematchResult {
+        if (state.phase != Phase.Finished) return RematchResult.Rejected(RejectionReason.MatchNotFinished)
+        val starterAt = setup.sides.indexOfFirst { it.id == setup.starter }
+        val next = setup.sides[(starterAt + 1) % setup.sides.size]
+        return RematchResult.Ready(setup.copy(starter = next.id))
+    }
+
     override fun equals(other: Any?): Boolean = other is Match && setup == other.setup && intents == other.intents
 
     override fun hashCode(): Int = 31 * setup.hashCode() + intents.hashCode()
@@ -85,6 +96,12 @@ sealed interface StartResult {
     data class Started(val match: Match) : StartResult
 
     data class Rejected(val reasons: List<RejectionReason>) : StartResult
+}
+
+sealed interface RematchResult {
+    data class Ready(val setup: MatchSetup) : RematchResult
+
+    data class Rejected(val reason: RejectionReason) : RematchResult
 }
 
 sealed interface ApplyResult {

@@ -14,8 +14,10 @@ package scoremate.core
  *   undo -> ok | rejected <Reason>
  *   confirm -> ok | rejected <Reason>
  *   abandon -> ok | rejected <Reason>
+ *   rematch -> starter <A|B> | rejected <Reason>   (asks for the Rematch setup; changes nothing)
  *   expect:
- *   phase <…> | set <n|-> | leg <n> | starter <A|B> | turn <A|B|-> | visit <Darts|-> | winner <A|B|-> | route <Darts|->
+ *   phase <…> | set <n|-> | leg <n> | starter <A|B> | turn <A|B|-> | visit <Darts =points|-> | winner <A|B|-> | route <Darts|->
+ *   last <A|B> <Darts> =<points> | last <A|B> <Darts> bust | last -
  *   A remaining <n> legs <n> sets <n> in <yes|no> | avg <de … en … es …|->
  *   B …
  *
@@ -23,7 +25,7 @@ package scoremate.core
  * but are rejected by the rules. A Dart alone is Keypad input. A Dart with a position, such as
  * T20@0,1030 or M@-2000,0, is Board input at that position (x, y in tenths of a millimetre).
  * Phases: in-progress, awaiting-confirmation, finished, abandoned. The route is the Checkout
- * route shown to the Side to throw.
+ * route shown to the Side to throw. `last` is the most recently finished Visit.
  *
  * Every intent's time is its index in the case (0, 1, 2, …): times never change the state.
  * Blank lines and lines starting with # are ignored. Sides are always A and B, with Players a and b.
@@ -86,6 +88,10 @@ private fun runCommand(match: Match, command: String, clock: Clock): Pair<Match,
         "undo" -> listOf(Intent.Undo(clock.tick()))
         "confirm" -> listOf(Intent.ConfirmCheckout(clock.tick()))
         "abandon" -> listOf(Intent.Abandon(clock.tick()))
+        "rematch" -> return match to when (val rematch = match.rematch()) {
+            is RematchResult.Ready -> "starter ${rematch.setup.starter}"
+            is RematchResult.Rejected -> "rejected ${rematch.reason}"
+        }
         else -> throw IllegalArgumentException("unknown command '$command'")
     }
     var current = match
@@ -149,11 +155,14 @@ private fun renderState(state: MatchState): List<String> {
         Phase.Finished -> "finished"
         Phase.Abandoned -> "abandoned"
     }
-    val visit = state.currentVisit.joinToString(" ") { renderDart(it) }.ifEmpty { "-" }
+    val visit = if (state.currentVisit.isEmpty()) "-" else state.currentVisit.joinToString(" ") { renderDart(it) } + " =${state.currentVisitPoints}"
+    val last = state.lastVisit?.let { v ->
+        "last ${v.sideId} " + v.darts.joinToString(" ") { renderDart(it) } + if (v.busted) " bust" else " =${v.points}"
+    } ?: "last -"
     val route = state.checkoutRoute?.joinToString(" ") { renderDart(it) } ?: "-"
     val header = "phase $phase | set ${state.setNumber ?: "-"} | leg ${state.legNumber} | starter ${state.legStarter}" +
         " | turn ${state.sideToThrow ?: "-"} | visit $visit | winner ${state.winner ?: "-"} | route $route"
-    return listOf(header) + state.sides.map { side ->
+    return listOf(header, last) + state.sides.map { side ->
         val average = state.player(side.playerId).threeDartAverage
         val avg = if (average == null) "-" else Language.entries.joinToString(" ") { "${it.name.lowercase()} ${average.format(it)}" }
         "${side.sideId} remaining ${side.remaining} legs ${side.legsWon} sets ${side.setsWon} in ${if (side.isIn) "yes" else "no"} | avg $avg"

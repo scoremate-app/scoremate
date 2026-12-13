@@ -14,6 +14,7 @@ class GoldenCheckerTest {
         darts T20 T20 T20 -> ok
         expect:
         phase in-progress | set - | leg 1 | starter A | turn B | visit - | winner - | route -
+        last A T20 T20 T20 =180
         A remaining 321 legs 0 sets 0 in yes | avg de 180,00 en 180.00 es 180,00
         B remaining 501 legs 0 sets 0 in no | avg -
     """.trimIndent()
@@ -25,7 +26,7 @@ class GoldenCheckerTest {
     fun wrongExpectedLineIsReportedWithCaseNameAndLine() {
         val wrong = case.replace("en 180.00", "en 180,00")
         val message = assertNotNull(checkGoldenCase(wrong))
-        assertTrue(message.startsWith("golden case 'checker-self-test', line 6:"), message)
+        assertTrue(message.startsWith("golden case 'checker-self-test', line 7:"), message)
         assertTrue("expected: A remaining 321 legs 0 sets 0 in yes | avg de 180,00 en 180,00 es 180,00" in message, message)
         assertTrue("actual:   A remaining 321 legs 0 sets 0 in yes | avg de 180,00 en 180.00 es 180,00" in message, message)
     }
