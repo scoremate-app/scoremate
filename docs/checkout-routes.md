@@ -1,6 +1,6 @@
 # Checkout routes
 
-The fixed list of Checkout routes the core shows to the Side to throw ([checkout-routes spec](../openspec/changes/core-positions-routes-abandon/specs/checkout-routes/spec.md)). This list is the truth: the core's table must match it exactly, and a test checks that. To change a route, change it here first.
+The fixed list of Checkout routes the core shows to the Side to throw ([checkout-routes spec](../openspec/specs/checkout-routes/spec.md)). This list is the truth: the core's table must match it exactly, and a test checks that. To change a route, change it here first.
 
 **No jumps within a Visit.** In every table, a route of several Darts continues as the route for what is left: after its first Dart, the route for the remaining score with one Dart fewer is the rest of it. A player who hits the planned Dart sees the same plan, one Dart shorter. A test checks this for every route.
 

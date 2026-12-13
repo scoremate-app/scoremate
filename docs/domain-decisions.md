@@ -1,6 +1,6 @@
 # Domain decisions
 
-Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity).
+Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes).
 
 ## Match setup
 
@@ -28,10 +28,8 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
   - **Camera input**: records value and exact position.
 - Heatmaps use only Darts that have a position.
 - Misses count in heatmaps, at the spot where they were entered. For a bounce-out or a Dart not thrown, the player taps any spot beside the board; that these positions are made up is accepted.
-- Positions are stored as integer coordinates on a regulation board, never as screen positions ([ADR-0005](adr/0005-dart-positions-on-a-real-board.md)). Board input draws a stylised board with widened rings, so the app converts each tap to the matching spot on a real board. The core receives integers only.
-- One function in the core turns a position into a value, and every input that has positions derives the value through it. The core rejects a Dart whose position does not give its value.
-- Converting and rounding a tap must never move it into another segment or ring than the one the player tapped.
-- Every Dart also records when it was entered and its input method (Board, Keypad or Camera input).
+- Positions and their values: [board-geometry spec](../openspec/specs/board-geometry/spec.md) and [ADR-0005](adr/0005-dart-positions-on-a-real-board.md). What each Dart records (input method, position, time) and which positions the core rejects: [x01-match spec](../openspec/specs/x01-match/spec.md).
+- Board input draws a stylised board with widened rings, so the app converts each tap to the matching spot on a real board. Converting and rounding a tap must never move it into another segment or ring than the one the player tapped.
 - Camera input: each Dart is entered as soon as it is detected; the Player corrects a wrong one by tapping it. A Takeout starts the next Visit. No confirmation per Visit; the Match-winning Checkout is still confirmed.
 - The camera setup is built into the app. The detection model lives in a self-contained `model/` folder of this repository and plugs in only through a versioned model contract (ADR-0002). The app works fully without it.
 - Photo submission (users contributing board photos): not designed. Later, maybe; an open option only.
@@ -65,8 +63,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 
 ## Checkout routes
 
-- A Checkout route is shown to the Side to throw only when it has met the In Rule and its remaining score can be finished, under the Out Rule, with the Darts left in the Visit. Otherwise nothing is shown.
-- Routes come from one fixed list in the core (R22), by Out Rule, remaining score and Darts left. Paul reviews the full list before it is implemented.
+- Specified in the [checkout-routes spec](../openspec/specs/checkout-routes/spec.md). The routes themselves are in [checkout-routes.md](checkout-routes.md).
 
 ## Profiles and data
 

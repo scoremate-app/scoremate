@@ -44,7 +44,7 @@
 
 ## 8. Integration
 
-- [ ] 8.1 Run `./gradlew check`, `scripts/check-no-float.sh` and `scripts/check-no-float-test.sh` locally. Verify all three pass, and that the CI workflow, including the iOS run, is green after Paul pushes.
+- [x] 8.1 Run `./gradlew check`, `scripts/check-no-float.sh` and `scripts/check-no-float-test.sh` locally. Verify all three pass, and that the CI workflow, including the iOS run, is green after Paul pushes.
 
 ## Workflow follow-up
 
