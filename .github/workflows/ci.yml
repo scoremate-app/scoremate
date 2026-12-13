@@ -22,5 +22,10 @@ jobs:
         run: scripts/check-no-float-test.sh
       - name: No floating point in core (ADR-0003)
         run: scripts/check-no-float.sh
-      - name: Tests on JVM, JS and Wasm
+      # The runner's preinstalled Android SDK is used through ANDROID_HOME.
+      - name: Tests on JVM, JS, Wasm and Android, and lint
         run: ./gradlew check
+      - name: Debug APK
+        run: ./gradlew :androidApp:assembleDebug
+      - name: No proprietary Google libraries in the app
+        run: ./gradlew :androidApp:checkNoProprietaryDependencies
