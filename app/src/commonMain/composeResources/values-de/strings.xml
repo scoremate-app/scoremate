@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spielen -->
+    <string name="play_title">Spielen</string>
+    <string name="play_continue">Fortsetzen</string>
+    <string name="play_like_last_time">Wie zuletzt</string>
+    <string name="play_start">Starten</string>
+    <string name="play_new_match">Neues Match</string>
+    <string name="versus">%1$s gegen %2$s</string>
+    <string name="to_throw">%1$s am Zug</string>
+    <string name="awaiting_confirmation">Wartet auf Bestätigung</string>
+    <string name="leg_number">Leg %1$d</string>
+    <string name="set_number">Set %1$d</string>
+    <string name="legs_score">Legs %1$d : %2$d</string>
+    <string name="sets_score">Sets %1$d : %2$d</string>
+    <string name="starter_by_draw">Starter ausgelost</string>
+    <string name="starter_by_bull_off">Starter per Bull-off</string>
+
+    <!-- Format und Regeln -->
+    <plurals name="first_to_legs">
+        <item quantity="one">First to %1$d Leg</item>
+        <item quantity="other">First to %1$d Legs</item>
+    </plurals>
+    <plurals name="first_to_sets">
+        <item quantity="one">First to %1$d Set</item>
+        <item quantity="other">First to %1$d Sets</item>
+    </plurals>
+    <plurals name="legs_per_set">
+        <item quantity="one">%1$d Leg pro Set</item>
+        <item quantity="other">%1$d Legs pro Set</item>
+    </plurals>
+    <string name="in_straight">Straight In</string>
+    <string name="in_double">Double In</string>
+    <string name="in_master">Master In</string>
+    <string name="out_straight">Straight Out</string>
+    <string name="out_double">Double Out</string>
+    <string name="out_master">Master Out</string>
+
+    <!-- Einrichtung -->
+    <string name="back">Zurück</string>
+    <string name="player_number">Spieler %1$d</string>
+    <string name="choose_player">Spieler wählen</string>
+    <string name="kind_profile">Profil</string>
+    <string name="kind_new_profile">Neues Profil</string>
+    <string name="kind_guest">Gast</string>
+    <string name="guest_number">Gast %1$d</string>
+    <string name="start_score">Startpunkte</string>
+    <string name="more">Mehr</string>
+    <string name="legs_to_win">First to … Legs</string>
+    <string name="sets_to_win">First to … Sets</string>
+    <string name="sets">Sets</string>
+    <string name="in_rule">In</string>
+    <string name="out_rule">Out</string>
+    <string name="rule_straight">Straight</string>
+    <string name="rule_double">Double</string>
+    <string name="rule_master">Master</string>
+    <string name="who_starts">Wer beginnt</string>
+    <string name="draw">Auslosen</string>
+    <string name="bull_off">Bull-off</string>
+    <string name="start">Starten</string>
+    <string name="name_hint">Name eingeben</string>
+    <string name="use_as_new_profile">„%1$s“ als neues Profil</string>
+    <string name="play_as_guest">Als Gast spielen</string>
+    <string name="play_as_guest_named">Als Gast „%1$s“ spielen</string>
+    <string name="name_too_long">Höchstens 24 Zeichen</string>
+    <string name="bull_off_question">Wer hat das Bull-off gewonnen?</string>
+    <string name="cancel">Abbrechen</string>
+
+    <!-- Match -->
+    <string name="undo">Rückgängig</string>
+    <string name="match_menu">Match-Menü</string>
+    <string name="board_description">Dartscheibe: Tippe, wo der Dart gelandet ist. Neben der Scheibe zählt als Miss.</string>
+    <string name="miss">Miss</string>
+    <string name="not_saved">Nicht gespeichert</string>
+    <string name="legs_won">Legs %1$d</string>
+    <string name="sets_and_legs_won">Sets %1$d · Legs %2$d</string>
+    <string name="abandon_match">Match abbrechen</string>
+    <string name="abandon_question">Match abbrechen?</string>
+    <string name="abandon_explanation">Das Match endet ohne Sieger und kann nicht fortgesetzt werden.</string>
+    <string name="keep_playing">Weiterspielen</string>
+    <string name="wins_the_match">%1$s gewinnt das Match</string>
+    <string name="confirm">Bestätigen</string>
+
+    <!-- Zusammenfassung -->
+    <string name="wins">%1$s gewinnt</string>
+    <string name="three_dart_average">3-Dart-Average</string>
+    <string name="rematch">Revanche</string>
+    <string name="rematch_caption">Gleiche Einstellungen · %1$s beginnt</string>
+    <string name="done">Fertig</string>
+</resources>

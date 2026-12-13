@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish: written by Claude, to be reviewed by Paul (task 7.6). -->
+<resources>
+    <!-- Jugar -->
+    <string name="play_title">Jugar</string>
+    <string name="play_continue">Continuar</string>
+    <string name="play_like_last_time">Como la última vez</string>
+    <string name="play_start">Empezar</string>
+    <string name="play_new_match">Nuevo partido</string>
+    <string name="versus">%1$s contra %2$s</string>
+    <string name="to_throw">Turno de %1$s</string>
+    <string name="awaiting_confirmation">Pendiente de confirmar</string>
+    <string name="leg_number">Leg %1$d</string>
+    <string name="set_number">Set %1$d</string>
+    <string name="legs_score">Legs %1$d : %2$d</string>
+    <string name="sets_score">Sets %1$d : %2$d</string>
+    <string name="starter_by_draw">Inicio por sorteo</string>
+    <string name="starter_by_bull_off">Inicio por Bull-off</string>
+
+    <!-- Formato y reglas -->
+    <plurals name="first_to_legs">
+        <item quantity="one">Primero a %1$d leg</item>
+        <item quantity="other">Primero a %1$d legs</item>
+    </plurals>
+    <plurals name="first_to_sets">
+        <item quantity="one">Primero a %1$d set</item>
+        <item quantity="other">Primero a %1$d sets</item>
+    </plurals>
+    <plurals name="legs_per_set">
+        <item quantity="one">%1$d leg por set</item>
+        <item quantity="other">%1$d legs por set</item>
+    </plurals>
+    <string name="in_straight">Entrada simple</string>
+    <string name="in_double">Entrada doble</string>
+    <string name="in_master">Entrada máster</string>
+    <string name="out_straight">Salida simple</string>
+    <string name="out_double">Salida doble</string>
+    <string name="out_master">Salida máster</string>
+
+    <!-- Configuración -->
+    <string name="back">Atrás</string>
+    <string name="player_number">Jugador %1$d</string>
+    <string name="choose_player">Elegir jugador</string>
+    <string name="kind_profile">Perfil</string>
+    <string name="kind_new_profile">Perfil nuevo</string>
+    <string name="kind_guest">Invitado</string>
+    <string name="guest_number">Invitado %1$d</string>
+    <string name="start_score">Puntuación inicial</string>
+    <string name="more">Más</string>
+    <string name="legs_to_win">Primero a … legs</string>
+    <string name="sets_to_win">Primero a … sets</string>
+    <string name="sets">Sets</string>
+    <string name="in_rule">Entrada</string>
+    <string name="out_rule">Salida</string>
+    <string name="rule_straight">Simple</string>
+    <string name="rule_double">Doble</string>
+    <string name="rule_master">Máster</string>
+    <string name="who_starts">Quién empieza</string>
+    <string name="draw">Sorteo</string>
+    <string name="bull_off">Bull-off</string>
+    <string name="start">Empezar</string>
+    <string name="name_hint">Escribe un nombre</string>
+    <string name="use_as_new_profile">Añadir «%1$s» como perfil nuevo</string>
+    <string name="play_as_guest">Jugar como invitado</string>
+    <string name="play_as_guest_named">Jugar como invitado «%1$s»</string>
+    <string name="name_too_long">Como máximo 24 caracteres</string>
+    <string name="bull_off_question">¿Quién ganó el Bull-off?</string>
+    <string name="cancel">Cancelar</string>
+
+    <!-- Partido -->
+    <string name="undo">Deshacer</string>
+    <string name="match_menu">Menú del partido</string>
+    <string name="board_description">Diana: toca donde cayó el dardo. Fuera de la diana cuenta como fallo.</string>
+    <string name="miss">Fallo</string>
+    <string name="not_saved">No guardado</string>
+    <string name="legs_won">Legs %1$d</string>
+    <string name="sets_and_legs_won">Sets %1$d · Legs %2$d</string>
+    <string name="abandon_match">Abandonar partido</string>
+    <string name="abandon_question">¿Abandonar el partido?</string>
+    <string name="abandon_explanation">El partido termina sin ganador y no se puede continuar.</string>
+    <string name="keep_playing">Seguir jugando</string>
+    <string name="wins_the_match">%1$s gana el partido</string>
+    <string name="confirm">Confirmar</string>
+
+    <!-- Resumen -->
+    <string name="wins">%1$s gana</string>
+    <string name="three_dart_average">Promedio de 3 dardos</string>
+    <string name="rematch">Revancha</string>
+    <string name="rematch_caption">Misma configuración · empieza %1$s</string>
+    <string name="done">Listo</string>
+</resources>

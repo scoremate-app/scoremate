@@ -1,0 +1,90 @@
+-- Matches of the offline Space and their intent logs (match-storage, ADR-0004).
+-- Enum values are fixed strings mapped in Kotlin, never Enum.name.
+CREATE TABLE matches (
+  id TEXT NOT NULL PRIMARY KEY,
+  start_score INTEGER NOT NULL,
+  legs_to_win INTEGER NOT NULL,
+  sets_to_win INTEGER,
+  in_rule TEXT NOT NULL,
+  out_rule TEXT NOT NULL,
+  starter_side TEXT NOT NULL,
+  -- 'draw' | 'bull_off' | 'rematch'
+  starter_found_by TEXT NOT NULL,
+  started_at INTEGER NOT NULL,
+  -- time of the last intent, else started_at
+  last_played_at INTEGER NOT NULL,
+  -- cached from the core: 'in_progress' | 'awaiting_confirmation' | 'finished' | 'abandoned'
+  phase TEXT NOT NULL
+);
+
+CREATE INDEX matches_by_phase ON matches(phase, last_played_at);
+
+CREATE TABLE match_sides (
+  match_id TEXT NOT NULL REFERENCES matches(id),
+  -- order of the Sides in the setup
+  position INTEGER NOT NULL,
+  side_id TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  -- null for a Guest
+  profile_id TEXT REFERENCES profiles(id),
+  -- null for a Profile or an unnamed Guest
+  guest_name TEXT,
+  PRIMARY KEY (match_id, position)
+);
+
+CREATE TABLE intents (
+  match_id TEXT NOT NULL REFERENCES matches(id),
+  seq INTEGER NOT NULL,
+  -- 'dart' | 'undo' | 'confirm' | 'abandon'
+  kind TEXT NOT NULL,
+  segment INTEGER,
+  -- 'single' | 'double' | 'treble'
+  ring TEXT,
+  -- 'board' | 'keypad' | 'camera'
+  input TEXT,
+  x INTEGER,
+  y INTEGER,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (match_id, seq)
+);
+
+insertMatch:
+INSERT INTO matches (id, start_score, legs_to_win, sets_to_win, in_rule, out_rule, starter_side, starter_found_by, started_at, last_played_at, phase)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+insertSide:
+INSERT INTO match_sides (match_id, position, side_id, player_id, profile_id, guest_name) VALUES (?, ?, ?, ?, ?, ?);
+
+insertIntent:
+INSERT INTO intents (match_id, seq, kind, segment, ring, input, x, y, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+afterIntent:
+UPDATE matches SET last_played_at = ?, phase = ? WHERE id = ?;
+
+intentCount:
+SELECT COUNT(*) FROM intents WHERE match_id = ?;
+
+byId:
+SELECT * FROM matches WHERE id = ?;
+
+sidesOf:
+SELECT s.*, p.name AS profile_name
+FROM match_sides s
+LEFT JOIN profiles p ON p.id = s.profile_id
+WHERE s.match_id = ?
+ORDER BY s.position;
+
+intentsOf:
+SELECT * FROM intents WHERE match_id = ? ORDER BY seq;
+
+openIds:
+SELECT id FROM matches WHERE phase IN ('in_progress', 'awaiting_confirmation') ORDER BY last_played_at DESC, started_at DESC;
+
+allIds:
+SELECT id FROM matches;
+
+latestStarted:
+SELECT id FROM matches ORDER BY started_at DESC, rowid DESC LIMIT 1;
+
+latestStarterChoice:
+SELECT starter_found_by FROM matches WHERE starter_found_by != 'rematch' ORDER BY started_at DESC, rowid DESC LIMIT 1;

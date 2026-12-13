@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English, the fallback for every language other than German and Spanish. Every key here must
+     also be in values-de and values-es; StringsParityTest fails otherwise. -->
+<resources>
+    <!-- Play -->
+    <string name="play_title">Play</string>
+    <string name="play_continue">Continue</string>
+    <string name="play_like_last_time">Like last time</string>
+    <string name="play_start">Start</string>
+    <string name="play_new_match">New match</string>
+    <string name="versus">%1$s vs %2$s</string>
+    <string name="to_throw">%1$s to throw</string>
+    <string name="awaiting_confirmation">Waiting for confirmation</string>
+    <string name="leg_number">Leg %1$d</string>
+    <string name="set_number">Set %1$d</string>
+    <string name="legs_score">Legs %1$d : %2$d</string>
+    <string name="sets_score">Sets %1$d : %2$d</string>
+    <string name="starter_by_draw">Starter drawn</string>
+    <string name="starter_by_bull_off">Starter by Bull-off</string>
+
+    <!-- Format and rules -->
+    <plurals name="first_to_legs">
+        <item quantity="one">First to %1$d Leg</item>
+        <item quantity="other">First to %1$d Legs</item>
+    </plurals>
+    <plurals name="first_to_sets">
+        <item quantity="one">First to %1$d Set</item>
+        <item quantity="other">First to %1$d Sets</item>
+    </plurals>
+    <plurals name="legs_per_set">
+        <item quantity="one">%1$d Leg per Set</item>
+        <item quantity="other">%1$d Legs per Set</item>
+    </plurals>
+    <string name="in_straight">Straight In</string>
+    <string name="in_double">Double In</string>
+    <string name="in_master">Master In</string>
+    <string name="out_straight">Straight Out</string>
+    <string name="out_double">Double Out</string>
+    <string name="out_master">Master Out</string>
+
+    <!-- Setup -->
+    <string name="back">Back</string>
+    <string name="player_number">Player %1$d</string>
+    <string name="choose_player">Choose a player</string>
+    <string name="kind_profile">Profile</string>
+    <string name="kind_new_profile">New profile</string>
+    <string name="kind_guest">Guest</string>
+    <string name="guest_number">Guest %1$d</string>
+    <string name="start_score">Start score</string>
+    <string name="more">More</string>
+    <string name="legs_to_win">First to … Legs</string>
+    <string name="sets_to_win">First to … Sets</string>
+    <string name="sets">Sets</string>
+    <string name="in_rule">In</string>
+    <string name="out_rule">Out</string>
+    <string name="rule_straight">Straight</string>
+    <string name="rule_double">Double</string>
+    <string name="rule_master">Master</string>
+    <string name="who_starts">Who starts</string>
+    <string name="draw">Draw</string>
+    <string name="bull_off">Bull-off</string>
+    <string name="start">Start</string>
+    <string name="name_hint">Enter a name</string>
+    <string name="use_as_new_profile">Add “%1$s” as a new profile</string>
+    <string name="play_as_guest">Play as a guest</string>
+    <string name="play_as_guest_named">Play as guest “%1$s”</string>
+    <string name="name_too_long">24 characters at most</string>
+    <string name="bull_off_question">Who won the Bull-off?</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Match -->
+    <string name="undo">Undo</string>
+    <string name="match_menu">Match menu</string>
+    <string name="board_description">Dartboard: tap where the dart landed. Beside the board counts as a Miss.</string>
+    <string name="miss">Miss</string>
+    <string name="not_saved">Not saved</string>
+    <string name="legs_won">Legs %1$d</string>
+    <string name="sets_and_legs_won">Sets %1$d · Legs %2$d</string>
+    <string name="abandon_match">Abandon match</string>
+    <string name="abandon_question">Abandon this match?</string>
+    <string name="abandon_explanation">The match ends without a winner and cannot be continued.</string>
+    <string name="keep_playing">Keep playing</string>
+    <string name="wins_the_match">%1$s wins the match</string>
+    <string name="confirm">Confirm</string>
+
+    <!-- Summary -->
+    <string name="wins">%1$s wins</string>
+    <string name="three_dart_average">3-dart average</string>
+    <string name="rematch">Rematch</string>
+    <string name="rematch_caption">Same settings · %1$s starts</string>
+    <string name="done">Done</string>
+</resources>

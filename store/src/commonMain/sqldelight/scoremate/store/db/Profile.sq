@@ -1,0 +1,29 @@
+-- Profiles of the offline Space (match-storage, profile-names).
+-- name is the tidied name; name_key is ProfileNames.key, unique, so names stay unique ignoring case.
+CREATE TABLE profiles (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  name_key TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+
+insert:
+INSERT INTO profiles (id, name, name_key, created_at) VALUES (?, ?, ?, ?);
+
+allNames:
+SELECT name FROM profiles;
+
+byKey:
+SELECT * FROM profiles WHERE name_key = ?;
+
+byId:
+SELECT * FROM profiles WHERE id = ?;
+
+-- Most recently played first; a Profile that never played counts from its creation.
+recentFirst:
+SELECT p.id, p.name, COALESCE(MAX(m.last_played_at), p.created_at) AS last_used
+FROM profiles p
+LEFT JOIN match_sides s ON s.profile_id = p.id
+LEFT JOIN matches m ON m.id = s.match_id
+GROUP BY p.id
+ORDER BY last_used DESC, p.name;

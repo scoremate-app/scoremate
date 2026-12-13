@@ -1,0 +1,105 @@
+package scoremate.app
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
+import scoremate.app.match.MatchScreen
+import scoremate.app.match.MatchViewModel
+import scoremate.app.match.SummaryScreen
+import scoremate.app.nav.MatchRoute
+import scoremate.app.nav.PlayRoute
+import scoremate.app.nav.SetupRoute
+import scoremate.app.nav.SummaryRoute
+import scoremate.app.play.PlayScreen
+import scoremate.app.play.PlayViewModel
+import scoremate.app.setup.SetupScreen
+import scoremate.app.setup.SetupViewModel
+import scoremate.app.theme.ScoreMateTheme
+
+/**
+ * The routes for saving the back stack: when Android ends the app in the background, the same
+ * screens come back (android-app spec, "The screen stack survives the app being ended").
+ */
+private val routes = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(PlayRoute::class)
+            subclass(SetupRoute::class)
+            subclass(MatchRoute::class)
+            subclass(SummaryRoute::class)
+        }
+    }
+}
+
+/** The whole app: Play, Setup, Match and summary on one saved back stack (design 7). */
+@Composable
+fun App(graph: AppGraph) {
+    ScoreMateTheme {
+        val language = languageFor(LocalLocale.current.language)
+        val backStack = rememberNavBackStack(routes, PlayRoute)
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            NavDisplay(
+                backStack = backStack,
+                onBack = { backStack.removeLastOrNull() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                entryProvider = entryProvider {
+                    entry<PlayRoute> {
+                        PlayScreen(
+                            viewModel = viewModel { PlayViewModel(graph) },
+                            onResume = { backStack.add(MatchRoute(it)) },
+                            onNewMatch = { backStack.add(SetupRoute) },
+                            onStarted = { backStack.add(MatchRoute(it)) },
+                        )
+                    }
+                    entry<SetupRoute> { route ->
+                        SetupScreen(
+                            viewModel = viewModel { SetupViewModel(graph, createSavedStateHandle()) },
+                            onBack = { backStack.remove(route) },
+                            onStarted = { backStack.replace(route, MatchRoute(it)) },
+                        )
+                    }
+                    entry<MatchRoute> { route ->
+                        MatchScreen(
+                            viewModel = viewModel { MatchViewModel(graph, route.matchId) },
+                            onFinished = { backStack.replace(route, SummaryRoute(route.matchId)) },
+                            onLeave = { backStack.remove(route) },
+                        )
+                    }
+                    entry<SummaryRoute> { route ->
+                        SummaryScreen(
+                            viewModel = viewModel { MatchViewModel(graph, route.matchId) },
+                            language = language,
+                            onRematch = { backStack.replace(route, MatchRoute(it)) },
+                            onDone = { backStack.remove(route) },
+                        )
+                    }
+                },
+            )
+        }
+    }
+}
+
+/** Puts [new] where [old] is; does nothing if [old] is gone already, so a repeated call is harmless. */
+private fun NavBackStack<NavKey>.replace(old: NavKey, new: NavKey) {
+    val index = indexOf(old)
+    if (index >= 0) set(index, new)
+}
