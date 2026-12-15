@@ -24,11 +24,228 @@ Play App Signing uses Paul's own app signing key. It was upgraded from the old k
 24:72:D5:99:AC:F8:24:B4:06:84:B7:AC:9F:CD:46:A1:55:22:34:2D:4A:3C:92:AC:DF:AF:20:04:F6:36:33:B7
 ```
 
+**Upload certificate, SHA-256** (public; use it to check a release bundle and the upload key registered in Play):
+
+```text
+6D:4A:9B:F6:59:0A:00:82:89:33:7F:E6:8B:EB:18:E9:97:BB:60:D4:DC:C8:A7:20:A9:CD:BA:D0:99:7C:6A:45
+```
+
+**The two must be different.** If the Play Console shows the same fingerprint for both keys, the app signing key is registered as the upload key. Play then refuses every bundle CI signs. That was the case until Paul requested an upload key reset on 2026-12-15. The new upload key (`6D:4A:…`) is valid from 2026-12-17, 13:01.
+
+To see which key signed a bundle:
+
+```sh
+keytool -printcert -jarfile androidApp/build/outputs/bundle/release/androidApp-release.aab
+```
+
 Rules:
 
 - A GitHub Release APK must be signed with the **app signing key**, not the upload key. Otherwise it cannot update a Play install, nor be updated by one.
-- Both keystores stay outside the repository and are backed up in two places. Local release builds read their paths and passwords from `~/.gradle/gradle.properties` or environment variables. CI reads them from GitHub secrets.
-- Losing the upload key is recoverable through Play support. Losing the app signing key is not: GitHub APKs could then no longer update existing installs.
+- Both keystores stay outside the repository and are backed up in two places. Local release builds read their paths and passwords from `~/.gradle/gradle.properties` or environment variables.
+- **CI holds only the upload key,** as secrets of the GitHub environment `play`. The app signing key never goes to CI, at least until the GitHub Release APK is built (a later change).
+- Losing the upload key is recoverable: request an upload key reset in the Play Console. The new key only becomes valid after a waiting period (two days in December 2026). Losing the app signing key is not: GitHub APKs could then no longer update existing installs.
+
+## Publishing to the internal test track
+
+Introduced by the OpenSpec change `release-signing`; the requirements are in its `android-release` spec.
+
+- **What a release is:** an App Bundle of `de.scoremate.app`, built with R8 and signed with the upload key. CI uploads it with Gradle Play Publisher to Play's **internal** track as a completed release. Play re-signs it with the app signing key.
+- **What starts it:** pushing a tag `v<versionName>`. The workflow `.github/workflows/release.yml` runs every check first. Then it builds and uploads in the environment `play`. It stops if the tag does not match `versionName` in `androidApp/build.gradle.kts`.
+- **How CI signs in to Google:** no Google key exists. The workflow exchanges its GitHub identity token for a short-lived token of a service account through Workload Identity Federation. The provider accepts only tokens from this repository, from a `v*` tag and from a job in the environment `play`.
+- **What the service account may do:** in the Play Console it sees only this app. It can view it and release to testing tracks. It cannot release to production, has no account permissions and is no admin. In Google Cloud it has no role and no key.
+- **CI checks on the release variant:** `./gradlew check` runs two release checks on every branch push, every pull request, and every release tag (through `ci.yml`):
+  - `checkNoProprietaryDependencies` covers both the debug and the release runtime classpath.
+  - `checkReleasePermissions` fails if the merged release manifest requests any permission besides the app's own `de.scoremate.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds.
+
+  Neither check needs a key.
+
+### Releasing a version
+
+1. In `androidApp/build.gradle.kts`, raise `versionCode` by one and set `versionName`, for example `0.2.0`. Play refuses a versionCode it has seen before.
+2. Update the German release note in `androidApp/src/main/play/release-notes/de-DE/default.txt` (at most 500 characters). The listing has only `de-DE`.
+3. Commit, push, and wait for CI to be green.
+4. Tag and push the tag:
+
+   ```sh
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+5. Watch the "Release" workflow in GitHub Actions. When it is green, the version shows in the Play Console under Testing › Internal testing, and testers get it from Play.
+6. Open **Publishing overview** in the Play Console. It should show nothing waiting.
+   - If changes are waiting there, Play refused to send them for review automatically. Gradle Play Publisher then commits them with `changesNotSentForReview=true` and does not say so in the log.
+   - In that case, check what is waiting, then send it for review. Testers do not get the release before that.
+
+If the workflow fails **before** the upload, the versionCode is still free. Fix the cause, then delete and push the tag again (`git push --delete origin v0.2.0`). If it fails **after** the upload, raise the versionCode again.
+
+A local release bundle is built with `./gradlew :androidApp:bundleRelease`. It needs the three properties from step 8 below. Without them it fails and names them, while `./gradlew check` and debug builds work without any key.
+
+### One-time setup (Paul)
+
+Do these steps once, in order. They need the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`gcloud`), the GitHub CLI (`gh`), and owner access to the Play Console account and to `scoremate-app/scoremate`. Nothing here goes into the repository. The values in angle brackets are yours to fill in; the names `github`, `scoremate` and `play-publisher` are suggestions that the rest of this guide uses.
+
+**1. Google Cloud project.** Create a project that holds only the release identity, and switch on the APIs it needs. Billing is not needed.
+
+```sh
+gcloud auth login
+export PROJECT_ID=<your-project-id>      # globally unique, e.g. scoremate-release-<something>
+gcloud projects create "$PROJECT_ID" --name="ScoreMate release"
+gcloud services enable androidpublisher.googleapis.com iam.googleapis.com \
+  iamcredentials.googleapis.com sts.googleapis.com --project="$PROJECT_ID"
+export PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+export REPO_ID=$(gh api repos/scoremate-app/scoremate --jq .id)   # 1488736130
+```
+
+**2. Workload identity pool.**
+
+```sh
+gcloud iam workload-identity-pools create github \
+  --project="$PROJECT_ID" --location=global --display-name="GitHub Actions"
+```
+
+**3. Provider with the attribute condition.** It trusts GitHub's token issuer, but only for this repository (by name and by ID), only for `v*` tags, and only for jobs in the environment `play`. The repository ID protects against a deleted repository whose name someone else takes.
+
+```sh
+gcloud iam workload-identity-pools providers create-oidc scoremate \
+  --project="$PROJECT_ID" --location=global --workload-identity-pool=github \
+  --display-name="scoremate-app/scoremate" \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref,attribute.environment=assertion.environment" \
+  --attribute-condition="assertion.repository == 'scoremate-app/scoremate' && assertion.repository_id == '$REPO_ID' && assertion.ref.startsWith('refs/tags/v') && assertion.environment == 'play'"
+```
+
+Check it:
+
+```sh
+gcloud iam workload-identity-pools providers describe scoremate \
+  --project="$PROJECT_ID" --location=global --workload-identity-pool=github \
+  --format='value(attributeCondition)'
+```
+
+**4. Service account, without roles and without keys.** Only identities from the provider may act as it. Do not create a key for it, and do not give it any project role.
+
+```sh
+gcloud iam service-accounts create play-publisher \
+  --project="$PROJECT_ID" --display-name="ScoreMate Play publisher"
+export SA_EMAIL="play-publisher@$PROJECT_ID.iam.gserviceaccount.com"
+gcloud iam service-accounts add-iam-policy-binding "$SA_EMAIL" \
+  --project="$PROJECT_ID" --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository_id/$REPO_ID"
+gcloud iam service-accounts keys list --iam-account="$SA_EMAIL" --managed-by=user   # must print nothing
+```
+
+**5. Note the two names for GitHub.** They are not secret.
+
+```sh
+echo "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/scoremate"   # PLAY_WIF_PROVIDER
+echo "$SA_EMAIL"                                                                                 # PLAY_SERVICE_ACCOUNT
+```
+
+**6. Invite the service account in the Play Console.** If the Play Console asks you to link a Google Cloud project under Setup › API access, link the project from step 1 first.
+
+1. Go to **Users and permissions** and choose **Invite new users**.
+2. Enter the service account's email address (`$SA_EMAIL`).
+3. Leave every **account permission** unticked: no admin, nothing account-wide.
+4. Under **App permissions**, choose **Add app** and pick only ScoreMate (`de.scoremate.app`).
+5. For that app, tick only these two:
+   - **View app information (read-only)**
+   - **Release apps to testing tracks**
+
+   Leave everything else unticked, in particular "Release to production, exclude devices, and use Play App Signing". The labels may be slightly longer in the Console; what counts is this app only, testing tracks only.
+6. Send the invitation. A service account needs no acceptance, but the access can take a while to become active: if the first upload is refused with a permission error, wait and try again before changing anything.
+
+**7. GitHub environment, secrets, variables and tag ruleset.**
+
+1. In the repository's **Settings › Environments**, create the environment **`play`**.
+   - Under **Deployment branches and tags**, choose **Selected branches and tags**.
+   - Add one rule of type **Tag** with the pattern `v*`, and no other rule.
+   - Add no required reviewers.
+2. Add the secrets to the environment, not to the repository. The passwords are typed at a hidden prompt, so they do not end up in the shell history.
+
+   ```sh
+   base64 -w0 ~/.config/scoremate/upload-keystore.jks \
+     | gh secret set UPLOAD_KEYSTORE_BASE64 --env play --repo scoremate-app/scoremate
+   gh secret set UPLOAD_STORE_PASSWORD --env play --repo scoremate-app/scoremate
+   gh secret set UPLOAD_KEY_PASSWORD --env play --repo scoremate-app/scoremate
+   ```
+
+3. Add the two names from step 5 as environment variables:
+
+   ```sh
+   gh variable set PLAY_WIF_PROVIDER --env play --repo scoremate-app/scoremate \
+     --body "projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github/providers/scoremate"
+   gh variable set PLAY_SERVICE_ACCOUNT --env play --repo scoremate-app/scoremate \
+     --body "play-publisher@<PROJECT_ID>.iam.gserviceaccount.com"
+   ```
+
+4. Check: `gh secret list --env play` shows the three secrets, `gh variable list --env play` the two variables, and `gh secret list` (repository level) none of them.
+5. **Tag ruleset**, so that only you can create release tags. In **Settings › Rules › Rulesets**, choose **New ruleset › New tag ruleset**:
+   - name it "Release tags" and set enforcement to **Active**
+   - add **Repository admin** to the bypass list
+   - target tags by the pattern `v*`
+   - tick **Restrict creations**, **Restrict updates** and **Restrict deletions**
+
+**8. Local release builds.** Add these lines to `~/.gradle/gradle.properties` (your home folder, never the project's `gradle.properties`). Gradle does not expand `~`, so write the full path.
+
+```properties
+scoremateUploadStoreFile=/home/<user>/.config/scoremate/upload-keystore.jks
+scoremateUploadStorePassword=<keystore password>
+scoremateUploadKeyPassword=<key password>
+```
+
+Gradle reads this file as Java properties, so a password is not always taken literally:
+
+- A `\` starts an escape. Write `\\` for a single backslash.
+- Spaces at the start of a value are dropped. Spaces at the end are kept and become part of the password.
+- The safest way is to write every special character as `\uXXXX`: a backslash, a leading space, any non-ASCII letter. For example, `\` is a backslash and ` ` is a space.
+
+The first local `./gradlew :androidApp:bundleRelease` shows whether Gradle read the password as intended. If not, it fails at signing because the password is wrong.
+
+The file now holds passwords, so make it readable for you only:
+
+```sh
+chmod 600 ~/.gradle/gradle.properties
+```
+
+**9. Before the first release: check the upload key and empty Publishing overview.** Do not push `v0.1.0` before both are done.
+
+1. **Upload key.** Not before 2026-12-17, 13:01, when the reset takes effect: open the app signing page in the Play Console (German: **App-Signatur**). Under the upload key (**Schlüssel hochladen**), the SHA-256 must start with `6D:4A` and match the upload certificate [above](#signing). The app signing key must still show `24:72:…`.
+2. **Publishing overview.** The Play Console has an unsubmitted change to the de-DE store listing (app name "ScoreMate"). As long as something unsubmitted is waiting, Play may refuse to send a new release for review automatically. Send the waiting change for review or discard it, then check that nothing is waiting any more.
+
+Then push the first tag.
+
+**Taking access away again:** delete the provider (`gcloud iam workload-identity-pools providers delete scoremate …`), or remove the service account under Users and permissions in the Play Console, or delete the environment `play`. Each one alone stops uploads; the upload key is not affected.
+
+### Before anyone else gets write access
+
+The release path trusts what reaches `main` and every `v*` tag, and the environment `play` releases without asking. That is fine while Paul is the only one who can write to the repository. Before anyone else gets write access, do all of the following:
+
+1. **Only Paul is an admin.** Paul stays the only owner of the organisation `scoremate-app` and the only admin of the repository. Others get at most the role **Write**, never Maintain or Admin. Check with:
+
+   ```sh
+   gh api "orgs/scoremate-app/members?role=admin" --jq '.[].login'
+   gh api repos/scoremate-app/scoremate/collaborators --jq '.[] | select(.permissions.admin) | .login'
+   ```
+
+   Both must print only Paul's login.
+2. **CODEOWNERS.** Add `.github/CODEOWNERS` with Paul as owner of everything, and explicitly of `.github/`. The `.github/` line keeps the workflows and the CODEOWNERS file itself with Paul even if other paths get other owners later.
+
+   ```text
+   *          @<paul's-login>
+   /.github/  @<paul's-login>
+   ```
+
+3. **Branch ruleset for `main`.** In **Settings › Rules › Rulesets**, choose **New ruleset › New branch ruleset**:
+   - name it "main", set enforcement to **Active**, and target the default branch
+   - tick **Restrict deletions** and **Block force pushes**
+   - tick **Require a pull request before merging**, with:
+     - 1 required approval
+     - **Require review from Code Owners**
+     - **Dismiss stale pull request approvals when new commits are pushed**
+   - add **Repository admin** to the bypass list in the mode **For pull requests only**. Paul can then merge his own pull requests without a second reviewer, but nobody, Paul included, can push to `main` directly.
+4. **Required reviewer for releases.** In **Settings › Environments › play**, tick **Required reviewers** and add Paul. Leave **Prevent self-review** off, so Paul can approve his own releases. From then on, every release waits in the "Release" workflow until Paul approves the `publish` job, and only then does it get the upload key and the Google token.
+
+The tag ruleset from step 7 of the setup already limits `v*` tags to Paul.
 
 ## Store listing
 

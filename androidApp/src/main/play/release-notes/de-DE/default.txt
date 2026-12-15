@@ -1,0 +1,1 @@
+Interner Test der neuen ScoreMate-App: X01 im Hochformat, Spielstände werden nach jedem Dart gespeichert.

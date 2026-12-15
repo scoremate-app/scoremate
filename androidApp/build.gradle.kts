@@ -1,9 +1,23 @@
+import com.android.build.api.artifact.SingleArtifact
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+
 // The Android application (docs/release.md). It holds no screens: those live in :app.
 // AGP 9 compiles Kotlin itself, so no Kotlin plugin is applied here.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.gradle.play.publisher)
 }
+
+// Release builds are signed with the upload key (docs/release.md, change release-signing,
+// design 1). Its path and passwords come from the developer's ~/.gradle/gradle.properties or,
+// in CI, from ORG_GRADLE_PROJECT_* environment variables. Never from this repository.
+val uploadSigningProperties = listOf(
+    "scoremateUploadStoreFile",
+    "scoremateUploadStorePassword",
+    "scoremateUploadKeyPassword",
+).associateWith { name -> providers.gradleProperty(name).orNull?.takeIf { it.isNotBlank() } }
+val missingUploadSigning = uploadSigningProperties.filterValues { it == null }.keys.toList()
 
 android {
     namespace = "scoremate.android"
@@ -22,10 +36,33 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (missingUploadSigning.isEmpty()) {
+            create("upload") {
+                storeFile = file(uploadSigningProperties.getValue("scoremateUploadStoreFile")!!)
+                storePassword = uploadSigningProperties.getValue("scoremateUploadStorePassword")
+                keyAlias = "scoremate-upload"
+                keyPassword = uploadSigningProperties.getValue("scoremateUploadKeyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Installs next to the Play build.
             applicationIdSuffix = ".debug"
+        }
+        release {
+            // Without the upload key there is no signing config, and checkUploadSigning below
+            // stops the release packaging, so no unsigned bundle or APK is ever written.
+            if (missingUploadSigning.isEmpty()) {
+                signingConfig = signingConfigs.getByName("upload")
+            }
+            // R8 shrinks code and resources (design 2). The libraries bring their own keep rules;
+            // a proguard-rules.pro is added only for a failure that is actually seen.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 
@@ -35,6 +72,17 @@ android {
     }
 }
 
+// Uploads the release bundle to Play's internal test track (change release-signing, design 4).
+// `./gradlew :androidApp:publishReleaseBundle` runs only in the release workflow. There,
+// google-github-actions/auth provides short-lived credentials through Workload Identity
+// Federation, which GPP picks up as Application Default Credentials. No key file exists.
+play {
+    track.set("internal")
+    releaseStatus.set(ReleaseStatus.COMPLETED)
+    defaultToAppBundles.set(true)
+    useApplicationDefaultCredentials.set(true)
+}
+
 dependencies {
     implementation(projects.app)
     implementation(projects.store)
@@ -42,39 +90,99 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 }
 
-// The app has no proprietary Google libraries (spec android-app, design 10). This fails the
-// build if Play Services, Firebase or ML Kit reaches the debug runtime classpath, even through
-// another library. It reads the resolved graph, so no artifacts are downloaded for it.
+// Fails a release build that would otherwise come out unsigned, naming the missing properties.
+// Only the release packaging depends on it: compiling, lint, `check` and debug builds work
+// without any key, for example in pull requests from forks.
+val checkUploadSigning = tasks.register("checkUploadSigning") {
+    group = "verification"
+    description = "Fails if the Gradle properties for the upload key are missing."
+    val missing = missingUploadSigning
+    doLast {
+        check(missing.isEmpty()) {
+            "Release builds are signed with the upload key, but these Gradle properties are " +
+                "missing or blank: ${missing.joinToString()}. Set them in ~/.gradle/gradle.properties " +
+                "(docs/release.md, one-time setup, step 8)."
+        }
+    }
+}
+tasks.named { it in setOf("packageReleaseBundle", "signReleaseBundle", "packageRelease") }
+    .configureEach { dependsOn(checkUploadSigning) }
+
+// Prints versionName, so the release workflow can check that the tag `v<versionName>` matches
+// the version written here (design 3).
+tasks.register("printVersionName") {
+    val versionName = android.defaultConfig.versionName
+    doLast { println(versionName) }
+}
+
+// The app has no proprietary Google libraries (spec android-app, design 10 of android-portrait-app
+// and design 8 of release-signing). This fails the build if Play Services, Firebase or ML Kit
+// reaches the debug or the release runtime classpath, even through another library. It reads the
+// resolved graphs, so no artifacts are downloaded for it.
 val checkNoProprietaryDependencies = tasks.register("checkNoProprietaryDependencies") {
     group = "verification"
-    description = "Fails if Play Services, Firebase or ML Kit is on androidApp's debug runtime classpath."
+    description = "Fails if Play Services, Firebase or ML Kit is on androidApp's debug or release runtime classpath."
     val forbiddenGroups = listOf("com.google.android.gms", "com.google.firebase", "com.google.mlkit")
-    // Every external module in the graph, as "group:name:version".
-    val modules = configurations.named("debugRuntimeClasspath")
-        .flatMap { it.incoming.resolutionResult.rootComponent }
-        .map { root ->
-            val seen = mutableSetOf<ResolvedComponentResult>()
-            val queue = ArrayDeque(listOf(root))
-            while (queue.isNotEmpty()) {
-                val component = queue.removeFirst()
-                if (!seen.add(component)) continue
-                component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue.add(it.selected) }
+    // Every external module of each graph, as "group:name:version".
+    val classpaths = listOf("debugRuntimeClasspath", "releaseRuntimeClasspath").associateWith { name ->
+        configurations.named(name)
+            .flatMap { it.incoming.resolutionResult.rootComponent }
+            .map { root ->
+                val seen = mutableSetOf<ResolvedComponentResult>()
+                val queue = ArrayDeque(listOf(root))
+                while (queue.isNotEmpty()) {
+                    val component = queue.removeFirst()
+                    if (!seen.add(component)) continue
+                    component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue.add(it.selected) }
+                }
+                seen.mapNotNull { it.id as? ModuleComponentIdentifier }
+                    .map { "${it.group}:${it.module}:${it.version}" }
+                    .sorted()
             }
-            seen.mapNotNull { it.id as? ModuleComponentIdentifier }
-                .map { "${it.group}:${it.module}:${it.version}" }
-                .sorted()
-        }
+    }
     doLast {
-        val all = modules.get()
-        all.forEach { println(it) }
-        val forbidden = all.filter { module ->
-            forbiddenGroups.any { module.startsWith("$it:") || module.startsWith("$it.") }
+        classpaths.forEach { (name, modules) ->
+            val all = modules.get()
+            println("$name:")
+            all.forEach { println("  $it") }
+            val forbidden = all.filter { module ->
+                forbiddenGroups.any { module.startsWith("$it:") || module.startsWith("$it.") }
+            }
+            check(forbidden.isEmpty()) {
+                "Proprietary Google libraries on the $name: ${forbidden.joinToString()}"
+            }
+            println("$name: ${all.size} modules, none from ${forbiddenGroups.joinToString()}.")
         }
-        check(forbidden.isEmpty()) {
-            "Proprietary Google libraries on the debug runtime classpath: ${forbidden.joinToString()}"
-        }
-        println("${all.size} modules, none from ${forbiddenGroups.joinToString()}.")
     }
 }
 
-tasks.named("check") { dependsOn(checkNoProprietaryDependencies) }
+// The release app requests no permission (spec android-app, design 8 of release-signing). The only
+// one allowed is the signature-level permission the app declares for itself, which androidx.core
+// adds to guard its unexported receivers. It reads the merged manifest of the release variant,
+// so neither signing nor R8 is needed for it.
+val checkReleasePermissions = tasks.register("checkReleasePermissions") {
+    group = "verification"
+    description = "Fails if the release manifest requests any permission besides the app's own."
+}
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        val allowed = variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" }
+        checkReleasePermissions.configure {
+            inputs.file(manifest)
+            doLast {
+                val requested = Regex("""<uses-permission(?:-sdk-23)?\s[^>]*android:name="([^"]+)"""")
+                    .findAll(manifest.get().asFile.readText())
+                    .map { it.groupValues[1] }
+                    .toList()
+                val unexpected = requested - allowed.get()
+                check(unexpected.isEmpty()) {
+                    "The release manifest requests permissions it must not: ${unexpected.joinToString()}"
+                }
+                println("Release manifest requests only ${requested.joinToString().ifEmpty { "no permission" }}.")
+            }
+        }
+    }
+}
+
+tasks.named("check") { dependsOn(checkNoProprietaryDependencies, checkReleasePermissions) }

@@ -1,8 +1,12 @@
 name: CI
 
 on:
+  # Branches only: a release tag runs these checks once, as the job `verify` of release.yml.
   push:
+    branches: ["**"]
   pull_request:
+  # Lets release.yml run exactly these checks before it publishes (change release-signing).
+  workflow_call:
 
 permissions:
   contents: read
