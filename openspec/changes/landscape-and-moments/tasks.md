@@ -7,7 +7,7 @@ Nothing from section 2 on starts before both are done.
 - [ ] 1.1 Check that `release-signing` is archived, so 0.1.0 (or its last fix) is on the internal track and confirmed on Paul's phone. Do not change code before. Verify:
   - `openspec list` no longer shows `release-signing`, and `openspec/specs/android-release/spec.md` exists
   - the tag of the released version exists (`git tag --list 'v0.1*'`)
-- [ ] 1.2 Paul approves the artboard ["Nach dem Match · Querformat"](https://claude.ai/artifact/8C6vLFEGRV7pPunFS4Wks6#artboard-SummaryLandscape) on the canvas. Verified when Paul says it is approved, or after his changes to it are read from the canvas and folded into "The summary in landscape" (`match-screen` delta) and design 10.
+- [x] 1.2 Paul approves the artboard ["Nach dem Match · Querformat"](https://claude.ai/artifact/8C6vLFEGRV7pPunFS4Wks6#artboard-SummaryLandscape) on the canvas. Verified when Paul says it is approved, or after his changes to it are read from the canvas and folded into "The summary in landscape" (`match-screen` delta) and design 10. Approved on 2026-12-15 as drawn, with "Revanche" and "Fertig" one below the other.
 
 ## 2. Small windows
 
@@ -83,4 +83,5 @@ Nothing from section 2 on starts before both are done.
 - Archive the change once 8.6 is confirmed; `moments` then becomes a main spec.
 - After archive, change the Purpose of `openspec/specs/match-screen/spec.md`: it still says "in portrait".
 - After archive, bring the canvas in line with the docs: the Visit's total in the landscape cards, no averages on the Side cards, and the 180 shape.
+- In step 4, decide how the landscape summary makes room for the additional statistics rows: with three more rows, "Revanche" and "Fertig" no longer fit one below the other.
 - Next change: step 3, Keypad input and Settings.

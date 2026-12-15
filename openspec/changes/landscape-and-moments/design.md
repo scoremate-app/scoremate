@@ -125,7 +125,7 @@ The shape has to cover the Match screen, stay while the route changes, and land 
 
 - **Play and Setup:** the column gets a maximum width of 560 dp and is centred.
 - **Player sheet:** in windows under 480 dp high, the field does not take the focus on opening, and the field, list and guest button share one scrolling list. In portrait nothing changes.
-- **Summary:** after the artboard "Nach dem Match · Querformat" ([canvas](https://claude.ai/artifact/8C6vLFEGRV7pPunFS4Wks6#artboard-SummaryLandscape)), which Paul approves before work starts. Two columns when the window is wider than high and at least 600 dp wide, otherwise the column of today, which now scrolls.
+- **Summary:** after the artboard "Nach dem Match · Querformat" ([canvas](https://claude.ai/artifact/8C6vLFEGRV7pPunFS4Wks6#artboard-SummaryLandscape)), which Paul approved on 2026-12-15. Two columns when the window is wider than high and at least 600 dp wide, otherwise the column of today, which now scrolls.
 
 ### 11. Release 0.2.0
 
