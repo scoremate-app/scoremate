@@ -27,6 +27,9 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # The open-source cache; the default, Enhanced Caching, is proprietary.
+          cache-provider: basic
       - name: Tag matches versionName
         run: |
           tag="${GITHUB_REF_NAME#v}"
@@ -58,6 +61,8 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
         with:
+          # The open-source cache; the default, Enhanced Caching, is proprietary.
+          cache-provider: basic
           # Nothing from the job that holds the upload key goes into a cache.
           cache-read-only: true
 

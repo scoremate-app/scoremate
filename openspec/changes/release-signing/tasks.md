@@ -40,7 +40,7 @@
 
 ## 4. Release workflow
 
-- [ ] 4.1 Make `ci.yml` reusable (design 6): add `workflow_call` and limit `push` to `branches: ['**']`, keeping `pull_request` and every step unchanged. Verify:
+- [x] 4.1 Make `ci.yml` reusable (design 6): add `workflow_call` and limit `push` to `branches: ['**']`, keeping `pull_request` and every step unchanged. Verify:
   - `git diff .github/workflows/ci.yml` touches only the `on:` block
   - after Paul's next branch push, CI runs as before
 - [x] 4.2 Write `.github/workflows/release.yml` with the jobs `version`, `verify` (`uses: ./.github/workflows/ci.yml`, no secrets) and `publish` of design 6. Pin `google-github-actions/auth` to a full commit SHA, with its version in a comment, and use the newest release of the action. Verify:
@@ -51,7 +51,7 @@
 
 ## 5. First release (integration)
 
-- [ ] 5.1 Paul pushes a tag `v0.0.0-check` on the current commit. Verify:
+- [x] 5.1 Paul pushes a tag `v0.0.0-check` on the current commit. Verify:
   - the `version` job fails and names `0.0.0-check` and `0.1.0`
   - `publish` does not start, and the environment `play` shows no deployment for it
   - the "CI" workflow did not start a separate run for the tag; it ran only as `verify` inside "Release"

@@ -22,6 +22,9 @@ jobs:
           java-version: "25"
       # Also validates the Gradle wrapper checksum.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # The open-source cache; the default, Enhanced Caching, is proprietary.
+          cache-provider: basic
       - name: Floating-point guard self-test
         run: scripts/check-no-float-test.sh
       - name: No floating point in core (ADR-0003)

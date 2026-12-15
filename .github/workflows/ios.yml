@@ -20,5 +20,8 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # The open-source cache; the default, Enhanced Caching, is proprietary.
+          cache-provider: basic
       - name: Common tests and golden cases on the iOS simulator
         run: ./gradlew :core:iosSimulatorArm64Test

@@ -104,6 +104,7 @@
   6. Upload the bundle and `mapping.txt` as artifacts.
   7. An `if: always()` step deletes the keystore.
 - **Why auth is late:** auth comes after the build, so the Google token is fresh when the upload starts.
+- **Gradle cache:** every workflow sets `cache-provider: basic` on `gradle/actions/setup-gradle`. The default, Enhanced Caching, is a proprietary library and would also run in the job that holds the upload key. `publish` also sets `cache-read-only: true`, which the basic provider respects (checked in the source of v6): it restores a cache but never saves one.
 - **Why separate jobs:** the keystore only reaches a runner once the checks have passed. All jobs build from the same commit.
 - **Alternative rejected (Paul, 2026-12-14):** copying the steps of `ci.yml` into `verify`. Two copies would drift apart.
 
