@@ -1,6 +1,6 @@
 # Domain decisions
 
-Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes).
+Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes, profile-names, and the Android app's android-app, play-screen, match-setup, match-screen, board-input, match-storage).
 
 ## Match setup
 
@@ -18,7 +18,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Within a Side, Players alternate Visits. The Player who opens for the Side also rotates Leg by Leg, so no Player always throws the Side's first Visit (fairness for First 9).
 - A Solo Match has no Bull-off; its only Side is always the Starter, and Hold/Break do not apply.
 - The Bull-off is thrown at the real board; the app only takes its result: the winning Side (with 3+ Sides, the order). The app trusts the players and does not check it. A random draw needs no input. The setup remembers which of the two was used last.
-- A Rematch has no Bull-off and no draw. Its first Leg takes the previous Match's first-Leg Throwing order with the first Side moved to the back (A B C D becomes B C D A; in 1v1 the other Side starts).
+- Rematch: [x01-match spec](../openspec/specs/x01-match/spec.md) (Rematch setup) and [match-screen spec](../openspec/specs/match-screen/spec.md) (Rematch).
 
 ## Entering Darts
 
@@ -68,7 +68,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 ## Profiles and data
 
 - A device holds any number of Profiles, with no password; a Profile is picked when setting up a Match.
-- Profile names are unique on a device, ignoring case.
+- Profile names: [profile-names spec](../openspec/specs/profile-names/spec.md).
 - A Guest's typed name is saved with the Match, so it shows in the Match history. It creates no Profile and is not suggested again. Without a typed name, a Guest is shown as "Guest 1", "Guest 2".
 - Setting up a Match starts from the last Match's setup: Players, Start score, format, In and Out Rule, and draw or Bull-off. The fixed defaults (501, First to 3 Legs, Straight In, Double Out, random draw) apply only to the very first Match.
 - Deleting a Profile deletes its statistics.
