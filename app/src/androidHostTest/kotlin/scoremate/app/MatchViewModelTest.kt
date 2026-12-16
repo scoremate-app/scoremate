@@ -11,6 +11,7 @@ import scoremate.app.TestApp.Companion.SHORT
 import scoremate.app.TestApp.Companion.SHORT_FIRST_TO_3
 import scoremate.app.TestApp.Companion.tapOn
 import scoremate.app.match.MatchViewModel
+import scoremate.app.match.VisitRow
 import scoremate.core.Dart
 import scoremate.core.InRule
 import scoremate.core.Language
@@ -204,6 +205,65 @@ class MatchViewModelTest {
         val after = vm.state.value
         assertTrue(after.notSaved)
         assertEquals(before.copy(notSaved = true), after)
+    }
+
+    @Test
+    fun aDartThatIsNotSavedGivesNoFeedback() {
+        val vm = MatchViewModel(app.graph, app.start(format = SHORT))
+        app.driver.close()
+        // Two Trebles would bust from 101.
+        vm.throwDarts(Dart.treble(20), Dart.treble(20))
+        assertNull(vm.state.value.feedback)
+    }
+
+    @Test
+    fun maxThrowsAfterPaul() {
+        val vm = MatchViewModel(app.graph, app.start())
+        vm.throwDarts(Dart.treble(20), Dart.single(20), Dart.single(20), Dart.single(20))
+        val (paul, max) = vm.state.value.sides.map { it.visit }
+        assertEquals(VisitRow(listOf(Dart.single(20)), finished = false, total = 20, busted = false), max)
+        assertEquals(
+            VisitRow(listOf(Dart.treble(20), Dart.single(20), Dart.single(20)), finished = true, total = 100, busted = false),
+            paul,
+        )
+    }
+
+    @Test
+    fun cardsAfterABust() {
+        val vm = MatchViewModel(app.graph, app.start(format = SHORT))
+        vm.throwDarts(Dart.treble(20), Dart.treble(19))
+        val (paul, max) = vm.state.value.sides.map { it.visit }
+        assertEquals(VisitRow(listOf(Dart.treble(20), Dart.treble(19)), finished = true, total = 0, busted = true), paul)
+        assertEquals(VisitRow.EMPTY, max)
+    }
+
+    @Test
+    fun totalAndRemainingScoreOnTheCard() {
+        val vm = MatchViewModel(app.graph, app.start())
+        vm.throwDarts(Dart.treble(20), Dart.single(5))
+        val paul = vm.state.value.sides[0]
+        assertEquals(65, paul.visit.total)
+        assertEquals(436, paul.remaining)
+    }
+
+    @Test
+    fun theSameSideThrowsAgain() {
+        val vm = MatchViewModel(app.graph, app.start(format = SHORT_FIRST_TO_3))
+        // Paul starts Leg 1, Max wins it and starts Leg 2.
+        vm.throwDarts(Dart.MISS, Dart.MISS, Dart.MISS, Dart.treble(17), Dart.BULLSEYE)
+        val checkout = VisitRow(listOf(Dart.treble(17), Dart.BULLSEYE), finished = true, total = 101, busted = false)
+        assertEquals(listOf(false, true), vm.state.value.sides.map { it.active })
+        assertEquals(listOf(VisitRow.EMPTY, checkout), vm.state.value.sides.map { it.visit })
+        vm.throwDarts(Dart.single(1))
+        assertEquals(listOf(Dart.single(1)), vm.state.value.sides[1].visit.darts)
+        assertFalse(vm.state.value.sides[1].visit.finished)
+    }
+
+    @Test
+    fun thePendingCheckoutIsOnItsCard() {
+        val vm = MatchViewModel(app.graph, app.start(format = SHORT))
+        vm.throwDarts(Dart.treble(17), Dart.BULLSEYE)
+        assertEquals(VisitRow(listOf(Dart.treble(17), Dart.BULLSEYE), finished = false, total = 101, busted = false), vm.state.value.sides[0].visit)
     }
 
     @Test

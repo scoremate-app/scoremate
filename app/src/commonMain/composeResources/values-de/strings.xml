@@ -70,6 +70,7 @@
     <string name="undo">Rückgängig</string>
     <string name="match_menu">Match-Menü</string>
     <string name="board_description">Dartscheibe: Tippe, wo der Dart gelandet ist. Neben der Scheibe zählt als Miss.</string>
+    <string name="board_no_room">Fenster zu klein für die Dartscheibe</string>
     <string name="miss">Miss</string>
     <string name="not_saved">Nicht gespeichert</string>
     <string name="legs_won">Legs %1$d</string>
@@ -87,4 +88,9 @@
     <string name="rematch">Revanche</string>
     <string name="rematch_caption">Gleiche Einstellungen · %1$s beginnt</string>
     <string name="done">Fertig</string>
+
+    <!-- Moments -->
+    <string name="moment_bust">Bust</string>
+    <string name="moment_checkout">Checkout</string>
+    <string name="moment_180">180</string>
 </resources>

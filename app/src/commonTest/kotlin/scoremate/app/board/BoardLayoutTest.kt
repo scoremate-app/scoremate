@@ -31,12 +31,12 @@ class BoardLayoutTest {
 
     @Test
     fun wideRingsOnASmallPhone() {
-        // Smallest portrait board: 0.15 · 150 = 22.5 px would be too narrow.
-        val small = BoardLayout(150.0, MIN_RING)
-        assertTrue(small.trebleWidth >= MIN_RING, "Treble ${small.trebleWidth}")
-        assertTrue(small.doubleWidth >= MIN_RING, "Double ${small.doubleWidth}")
+        // The smallest board: 0.15 · 120 = 18 px would be too narrow.
+        val small = BoardLayout(120.0, MIN_RING)
+        assertTrue(small.trebleWidth >= MIN_RING - 1e-9, "Treble ${small.trebleWidth}")
+        assertTrue(small.doubleWidth >= MIN_RING - 1e-9, "Double ${small.doubleWidth}")
         assertTrue(small.edges.zipWithNext().all { (a, b) -> a < b }, "edges must grow: ${small.edges}")
-        assertEquals(0.85 * 150, small.edges[5], 1e-9)
+        assertEquals(0.85 * 120, small.edges[5], 1e-9)
     }
 
     @Test
@@ -118,7 +118,7 @@ class BoardLayoutTest {
 
     @Test
     fun everyDrawnPixel() {
-        for (radius in listOf(150.0, 184.0, 240.0)) {
+        for (radius in listOf(120.0, 150.0, 184.0, 240.0)) {
             val layout = BoardLayout(radius, MIN_RING)
             val reach = (radius * 1.3).toInt()
             var mostSteps = 0

@@ -1,9 +1,13 @@
 package scoremate.app
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.lifecycle.createSavedStateHandle
@@ -21,6 +25,8 @@ import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 import scoremate.app.match.MatchScreen
 import scoremate.app.match.MatchViewModel
+import scoremate.app.match.MatchWonMoment
+import scoremate.app.match.MatchWonOverlay
 import scoremate.app.match.SummaryScreen
 import scoremate.app.nav.MatchRoute
 import scoremate.app.nav.PlayRoute
@@ -53,6 +59,7 @@ fun App(graph: AppGraph) {
     ScoreMateTheme {
         val language = languageFor(LocalLocale.current.language)
         val backStack = rememberNavBackStack(routes, PlayRoute)
+        val matchWon = remember { MatchWonMoment() }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             NavDisplay(
                 backStack = backStack,
@@ -80,20 +87,24 @@ fun App(graph: AppGraph) {
                     entry<MatchRoute> { route ->
                         MatchScreen(
                             viewModel = viewModel { MatchViewModel(graph, route.matchId) },
+                            onWon = { matchWon.start { backStack.replace(route, SummaryRoute(route.matchId)) } },
                             onFinished = { backStack.replace(route, SummaryRoute(route.matchId)) },
                             onLeave = { backStack.remove(route) },
                         )
                     }
-                    entry<SummaryRoute> { route ->
+                    // No transition: the Match-won Moment leads here, or nothing does.
+                    entry<SummaryRoute>(metadata = NavDisplay.transitionSpec { EnterTransition.None togetherWith ExitTransition.None }) { route ->
                         SummaryScreen(
                             viewModel = viewModel { MatchViewModel(graph, route.matchId) },
                             language = language,
+                            onBadgePlaced = { matchWon.badge = it },
                             onRematch = { backStack.replace(route, MatchRoute(it)) },
                             onDone = { backStack.remove(route) },
                         )
                     }
                 },
             )
+            MatchWonOverlay(matchWon)
         }
     }
 }

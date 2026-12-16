@@ -42,16 +42,25 @@ data class SideCard(
     val active: Boolean,
     /** The Checkout route as a pill under the score, or `null`. */
     val route: List<Dart>?,
+    /** This Side's own Visit, for the landscape card; portrait shows [MatchUiState.visit] instead. */
+    val visit: VisitRow,
 )
 
-/** The three Dart slots and the total under the scores (match-screen spec, "The Visit row"). */
+/**
+ * The three Dart slots and the total, under the scores in portrait and on each Side's card in landscape
+ * (match-screen spec, "The Visit row" and "Each landscape card shows its Side's Visit").
+ */
 data class VisitRow(
     val darts: List<Dart>,
     /** The Darts are the last finished Visit's, shown dimmed until the next Dart. */
     val finished: Boolean,
     val total: Int?,
     val busted: Boolean,
-)
+) {
+    companion object {
+        val EMPTY = VisitRow(emptyList(), finished = false, total = null, busted = false)
+    }
+}
 
 /** What the summary shows of one Player. */
 data class SummaryPlayer(val name: PlayerName, val threeDartAverage: Ratio?)
@@ -72,7 +81,7 @@ data class MatchUiState(
     val missing: Boolean = false,
     val phase: Phase = Phase.InProgress,
     val sides: List<SideCard> = emptyList(),
-    val visit: VisitRow = VisitRow(emptyList(), finished = false, total = null, busted = false),
+    val visit: VisitRow = VisitRow.EMPTY,
     val marks: List<BoardMark> = emptyList(),
     val canUndo: Boolean = false,
     /** Set while the Match-winning Checkout awaits confirmation: the Player who would win. */
@@ -80,6 +89,8 @@ data class MatchUiState(
     val summary: Summary? = null,
     /** The last Dart could not be saved; shown once as a short message. */
     val notSaved: Boolean = false,
+    /** The reaction to the last accepted Dart or confirmation; `null` after opening the Match or an Undo. */
+    val feedback: Feedback? = null,
 )
 
 /**
@@ -94,6 +105,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
     private var stored: StoredMatch? = null
     private val inputs = Channel<Input>(Channel.UNLIMITED)
     private var startingRematch = false
+    private var feedbackNumber = 0
 
     private sealed interface Input {
         data class Tap(val tap: BoardLayout.Tap) : Input
@@ -109,7 +121,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
                 _state.value = MatchUiState(loaded = true, missing = true)
                 return@launch
             }
-            show(loaded)
+            show(loaded, feedback = null)
             for (input in inputs) handle(input)
         }
     }
@@ -131,6 +143,9 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
     }
 
     fun notSavedShown() = _state.update { it.copy(notSaved = false) }
+
+    /** The screen has started to play the current [Feedback]. */
+    fun feedbackPlayed() = _state.update { it.copy(feedback = it.feedback?.copy(played = true)) }
 
     /** Starts the Rematch of this finished Match at once and passes its id to [onStarted]. */
     fun rematch(onStarted: (String) -> Unit) {
@@ -179,19 +194,28 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
             false
         }
         if (saved) {
-            show(current.copy(match = next, lastPlayedAt = at))
+            val feedback = when (input) {
+                is Input.Tap -> Feedback(++feedbackNumber, momentOf(current.match.state, next.state))
+                Input.Confirm -> Feedback(++feedbackNumber, Moment.MatchWon)
+                Input.Undo, Input.Abandon -> null
+            }
+            show(current.copy(match = next, lastPlayedAt = at), feedback)
         } else {
             _state.update { it.copy(notSaved = true) }
         }
     }
 
-    private fun show(match: StoredMatch) {
+    private fun show(match: StoredMatch, feedback: Feedback?) {
         stored = match
         val state = match.match.state
         val names = namesOf(match.players)
         val hasSets = match.setup.setsToWin != null
         val active = state.sideToThrow
             ?: state.sides.firstOrNull { it.remaining == 0 }?.sideId.takeIf { state.phase == Phase.AwaitingConfirmation }
+        val current = state.currentVisit
+        val last = state.lastVisit
+        val currentRow = VisitRow(current, finished = false, total = state.currentVisitPoints, busted = false)
+        val lastRow = last?.let { VisitRow(it.darts, finished = true, total = it.points, busted = it.busted) }
         val sides = state.sides.mapIndexed { i, side ->
             SideCard(
                 name = names[i],
@@ -200,16 +224,15 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
                 setsWon = if (hasSets) side.setsWon else null,
                 active = side.sideId == active,
                 route = if (side.sideId == state.sideToThrow) state.checkoutRoute else null,
+                visit = when {
+                    side.sideId == active && current.isNotEmpty() -> currentRow
+                    side.sideId == last?.sideId && lastRow != null -> lastRow
+                    else -> VisitRow.EMPTY
+                },
             )
         }
         val throws = match.match.effectiveThrows
-        val current = state.currentVisit
-        val last = state.lastVisit
-        val visit = when {
-            current.isNotEmpty() -> VisitRow(current, finished = false, total = state.currentVisitPoints, busted = false)
-            last != null -> VisitRow(last.darts, finished = true, total = last.points, busted = last.busted)
-            else -> VisitRow(emptyList(), finished = false, total = null, busted = false)
-        }
+        val visit = if (current.isNotEmpty()) currentRow else lastRow ?: VisitRow.EMPTY
         // The last entries of the effective throws are the current Visit's; before them, the last Visit's.
         val marks = if (current.isNotEmpty()) {
             throws.takeLast(current.size).mapNotNull { t -> t.position?.let { BoardMark(it, dimmed = false) } }
@@ -242,6 +265,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
             canUndo = throws.isNotEmpty() && (state.phase == Phase.InProgress || state.phase == Phase.AwaitingConfirmation),
             pendingWinner = if (state.phase == Phase.AwaitingConfirmation) active?.let(winnerName) else null,
             summary = summary,
+            feedback = feedback,
         )
     }
 

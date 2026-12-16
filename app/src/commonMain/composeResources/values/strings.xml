@@ -72,6 +72,7 @@
     <string name="undo">Undo</string>
     <string name="match_menu">Match menu</string>
     <string name="board_description">Dartboard: tap where the dart landed. Beside the board counts as a Miss.</string>
+    <string name="board_no_room">Window too small for the dartboard</string>
     <string name="miss">Miss</string>
     <string name="not_saved">Not saved</string>
     <string name="legs_won">Legs %1$d</string>
@@ -89,4 +90,9 @@
     <string name="rematch">Rematch</string>
     <string name="rematch_caption">Same settings · %1$s starts</string>
     <string name="done">Done</string>
+
+    <!-- Moments -->
+    <string name="moment_bust">Bust</string>
+    <string name="moment_checkout">Checkout</string>
+    <string name="moment_180">180</string>
 </resources>

@@ -65,6 +65,7 @@ import scoremate.app.resources.who_starts
 import scoremate.app.text
 import scoremate.app.theme.tokens
 import scoremate.app.ui.BullOffDialog
+import scoremate.app.ui.CentredColumn
 import scoremate.app.ui.ChoiceChip
 import scoremate.app.ui.ConnectedGroup
 import scoremate.core.InRule
@@ -78,7 +79,7 @@ fun SetupScreen(viewModel: SetupViewModel, onBack: () -> Unit, onStarted: (Strin
     val state by viewModel.state.collectAsStateWithLifecycle()
     val t = tokens
 
-    Column(
+    CentredColumn(
         Modifier
             .fillMaxSize()
             .safeDrawingPadding()
@@ -96,7 +97,7 @@ fun SetupScreen(viewModel: SetupViewModel, onBack: () -> Unit, onStarted: (Strin
                 modifier = Modifier.offset(x = (-12).dp + t.space2),
             )
         }
-        if (!state.loaded) return@Column
+        if (!state.loaded) return@CentredColumn
 
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),

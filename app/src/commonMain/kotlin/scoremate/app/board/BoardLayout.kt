@@ -139,6 +139,9 @@ class BoardLayout(val radius: Double, minRingWidth: Double) {
         /** Stylised outer edges as fractions of the radius, as in the Portrait artboard. */
         private val FRACTIONS = listOf(0.085, 0.17, 0.34, 0.49, 0.70, 0.85, 1.0)
 
+        /** Where the scoring area ends, as a fraction of the radius: the Double's outer edge. */
+        val DOUBLE_EDGE = FRACTIONS[5]
+
         /** Width of the Treble and the Double as a fraction of the radius, before any widening. */
         private const val RING_FRACTION = 0.15
 
