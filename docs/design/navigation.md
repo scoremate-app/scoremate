@@ -32,14 +32,16 @@ From top to bottom, each part shown only when it has content:
 
 The list of recent Matches lives in Stats, not on Play.
 
+In landscape, Play is one centred column of at most 560 dp, like the Setup.
+
 ## Back and leaving
 
-- The back gesture on the Match screen returns to Play without a dialog. Every Dart is already saved, so the Match is simply open.
+- The back gesture on the Match screen returns to Play without a dialog (in landscape it takes [two swipes](match-screen.md#landscape)). Every Dart is already saved, so the Match is simply open.
 - Abandoning a Match is in the Match screen's ⋯ menu and asks for confirmation.
 
 ## What exists when
 
-- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty for the switcher. Until change (c) the app stays in portrait.
+- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty for the switcher.
 - **Step 3:** the top-right menu arrives, holding only Settings (colour theme, light and dark).
 - **Step 4:** the tab bar with Stats (statistics, Match history, Profile management, export).
 - **Later:** Tournaments, Practice games, and the Space switcher with the first online change.

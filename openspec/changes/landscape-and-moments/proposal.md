@@ -6,7 +6,7 @@ The app works only in portrait, and nothing on the screen reacts when a Bust, a 
 
 While planning, a likely crash turned up: in a split-screen window, the portrait layout leaves the board so little room that its layout code throws an exception. This is calculated from the code and not yet seen on a device. Version 0.1.0 has it too. This change reproduces it, then fixes it.
 
-**Order:** implementation starts only after `release-signing` is archived. Version 0.1.0 ships without this change.
+**Order:** implementation does not wait for version 0.1.0. It happens on the branch `landscape-and-moments`, and `main` stays without it until 0.1.0 is tagged there and confirmed on Paul's phone. Only then is the branch merged, and the release 0.2.0 follows. Version 0.1.0 ships without this change.
 
 ## What Changes
 

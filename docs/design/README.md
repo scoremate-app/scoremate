@@ -40,7 +40,7 @@ Every screen is checked against both:
 
 ### Type, shape, spacing
 
-- Styles: `score-xl` (remaining score of the Side to throw, never below 72 px on a phone), `score-md`, `headline`, `title`, `body`, `label`, `caption`.
+- Styles: `score-xl` (remaining score of the Side to throw, never below 72 px on a phone, except for four digits on a narrow landscape card; the compact row of [small windows](match-screen.md#small-windows) uses `score-md` instead), `score-md`, `headline`, `title`, `body`, `label`, `caption`.
 - Spacing `space-1` (4) to `space-8` (32); screen edges `space-4`; keys `space-2` apart.
 - Corners: `radius-sm` for Dart slots, `radius-md` for keys and cards, `radius-lg` for panels and sheets, `radius-full` for buttons and chips. Pressed keys morph one step rounder.
 - Every touch target is at least 48 px.

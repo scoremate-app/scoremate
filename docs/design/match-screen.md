@@ -10,6 +10,8 @@ One page of chips, pre-filled from the last Match: Players, Start score, format,
 - **In and Out Rule:** Straight, Double or Master each.
 - **Starter:** Draw or Bull-off. With Draw, the app picks and shows the Starter. With Bull-off, the players throw at the real board and tap the winning Side: one tap.
 
+In landscape the page is one centred column of at most 560 dp. In a window under 480 dp high, the sheet that picks a player does not open the keyboard by itself, and its field, list and guest button scroll together.
+
 A **Rematch** skips the setup: same Sides and format, and the Side that did not start the previous Match's first Leg starts (with 3+ Sides, the first Side moves to the back). No draw and no Bull-off.
 
 ## Portrait
@@ -18,18 +20,35 @@ A **Rematch** skips the setup: same Sides and format, and the Side that did not 
 - Both Sides keep their place. The Side to throw grows and sits on `primary-container` with its remaining score in `score-xl`; the waiting Side shrinks to one row with `score-md`.
 - Under the scores: three Dart slots of the current Visit (the last Visit's Darts, dimmed, until the next Dart), the Visit's total, and the round Undo button.
 - The ⋯ menu holds Abandon Match and, from step 3, the switch between Board and Keypad input.
+- The score area has a fixed height, so the board keeps its size while one card grows and the other shrinks.
 - No app bar, no logo, no "Next" button: a Visit ends by itself after the third Dart, a Bust or a Checkout.
 
 ## Landscape
 
-- The board (or keypad) in the middle, one Side's card on the left and one on the right. The Side to throw is highlighted by colour, not by size.
-- The round Undo button sits at the bottom right of the board zone, ⋯ at its top right.
+- The board (or keypad) in the middle, the first Side's card on the left and the second's on the right. The Side to throw is highlighted by colour, not by size.
+- Each card holds the Side's name and Legs, the remaining score in `score-xl`, the Checkout route under it, and three Dart slots: the current Visit for the Side to throw, the last Visit's Darts, dimmed, for the Side that threw it.
+- The Visit's total stands at the top right of the card in `title`, as tall as the name, so nobody takes it for the remaining score. After a Bust it is 0 in `error`.
+- Text that does not fit a narrow card gets smaller, never cut off or broken into two lines. Only a long name may take two.
+- The round Undo button sits at the bottom right of the board zone, ⋯ at its top right. Neither covers a scoring area.
+- The status and navigation bars are hidden, so the board gets the full height. A swipe from the edge shows them briefly. While they are hidden, going back takes two swipes: Android uses the first one to show the bars.
+- Nothing sits under the camera cutout, whichever side it is on.
+
+## Small windows
+
+On a small phone, in split screen or in a floating window, the screen takes the first of these that leaves a board of at least 240 dp:
+
+1. Landscape, if the window is wider than high.
+2. Portrait, as above.
+3. Portrait with one **compact row** for both Sides: both scores in `score-md`, and the Side to throw shown by colour only.
+
+If none does, the compact row stays and a short notice replaces the board: a smaller board could not be hit reliably. ⋯ and Undo stay, and the Match waits unchanged until the window is larger. Dialogs scroll when they do not fit.
 
 ## Board input
 
 - Tap where the Dart landed. A tap beside the board, or on the number ring, is a Miss at that spot: there is no Miss button and no hint text.
+- Only a tap enters a Dart. A finger that slides across the board, such as the swipe that shows the hidden bars, enters nothing, not even a Miss.
 - The app converts the tap to a position on a real board and asks the core for its value ([ADR-0005](../adr/0005-dart-positions-on-a-real-board.md)).
-- A light haptic tick confirms each Dart; its dot appears on the board.
+- A light haptic tick confirms each Dart once it is saved, unless the Dart triggers a [Moment](moments.md) with a haptic of its own; its dot appears on the board.
 
 ## Keypad input (step 3)
 
@@ -47,15 +66,16 @@ When the Side to throw has met the In Rule and can finish with the Darts left in
 
 ## The Match-winning Checkout
 
-The Dart that would win the Match opens a small dialog over the input area: "<Side> wins the Match", with **Confirm** (filled) and **Undo** (text). Confirming plays the Match-won Moment and flows into the summary. Undo takes the Dart back, as everywhere else.
+The Dart that would win the Match opens a small dialog over the input area (in landscape, over the board zone): "<Side> wins the Match", with **Confirm** (filled) and **Undo** (text). Confirming plays the Match-won Moment and flows into the summary. Undo takes the Dart back, as everywhere else.
 
 ## Summary
 
 - The result (3 : 1) in a tertiary shape, the winner as headline, the format as a caption.
 - Step 2 shows the 3-Dart Average per Player, with two decimals. More figures (Checkout rate, 180s, highest Visit) arrive with their statistics.
 - **Revanche** is the one filled button; under it the caption names who starts. **Fertig** (text) returns to Play.
+- In landscape there are two columns: the result, the winner and the format on the left, the averages and both buttons on the right. Both buttons are visible without scrolling on a phone of 640 × 360 dp; in smaller windows the summary scrolls.
 
 ## Always
 
 - The screen stays on during a Match.
-- Rotating the phone switches between portrait and landscape at any time; nothing is lost. Until landscape arrives in step 2 (c), the app stays in portrait.
+- Rotating the phone switches between portrait and landscape at any time; nothing is lost, and an open menu or dialog stays open.
