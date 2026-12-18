@@ -1,37 +1,46 @@
 package scoremate.app.board
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
+import org.jetbrains.compose.resources.stringResource
+import scoremate.app.resources.Res
+import scoremate.app.resources.board_no_room
 import scoremate.app.theme.tokens
 import scoremate.core.Board
 import scoremate.core.BoardPosition
@@ -39,18 +48,15 @@ import scoremate.core.BoardPosition
 /** A Dart's mark on the board: where it landed, and whether it belongs to a finished Visit. */
 data class BoardMark(val position: BoardPosition, val dimmed: Boolean)
 
-/** Space kept between the board's edge and the zone's sides, as in the Portrait artboard. */
-private val BoardMargin = 11.dp
-
-/** The narrowest a Treble or Double may be drawn (board-input spec). */
-private val MinRingWidth = 27.dp
-
 private val MarkRadius = 7.dp
 
 /**
  * The stylised board, filling its zone. A tap anywhere in the zone gives a Dart through
- * [BoardLayout.tap]: beside the board and on the number ring, a Miss. Each tap is confirmed with a
- * light haptic tick; the caller decides whether the Dart is accepted.
+ * [BoardLayout.tap]: beside the board and on the number ring, a Miss. A swipe gives nothing. The caller
+ * decides whether the Dart is accepted, and confirms it.
+ *
+ * A zone too small to aim in shows a short notice instead (board-input spec, "No board without room to
+ * aim"). The board decides that from its real size, so no layout around it can crash it.
  */
 @Composable
 fun DartBoard(
@@ -63,7 +69,6 @@ fun DartBoard(
     val board = tokens.board
     val primary = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.outlineVariant
-    val haptics = LocalHapticFeedback.current
     val measurer = rememberTextMeasurer()
     val numberStyle = MaterialTheme.typography.labelLarge.merge(
         TextStyle(color = board.white, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
@@ -73,12 +78,19 @@ fun DartBoard(
 
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
-        val widthPx = with(density) { maxWidth.toPx() }
-        val heightPx = with(density) { maxHeight.toPx() }
-        val marginPx = with(density) { BoardMargin.toPx() }
-        val radius = min(widthPx, heightPx) / 2 - marginPx
-        val minRing = with(density) { MinRingWidth.toPx() }
-        val layout = remember(radius, minRing) { BoardLayout(radius.toDouble(), minRing.toDouble()) }
+        val radius = boardRadius(constraints.maxWidth.toDouble(), constraints.maxHeight.toDouble(), density.density.toDouble())
+        if (radius == null) {
+            Text(
+                stringResource(Res.string.board_no_room),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                // Clear of the ⋯ button in the corner.
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
+            )
+            return@BoxWithConstraints
+        }
+        val layout = remember(radius, density) { BoardLayout(radius, MIN_RING_WIDTH_DP * density.density) }
         val markRadius = with(density) { MarkRadius.toPx() }
 
         Canvas(
@@ -86,11 +98,10 @@ fun DartBoard(
                 .fillMaxSize()
                 .semantics { contentDescription = description }
                 .pointerInput(layout) {
-                    detectTapGestures { offset ->
-                        if (!currentEnabled) return@detectTapGestures
-                        val tap = layout.tap((offset.x - size.width / 2f).toDouble(), (offset.y - size.height / 2f).toDouble())
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        currentOnTap(tap)
+                    detectTaps { at ->
+                        if (currentEnabled) {
+                            currentOnTap(layout.tap((at.x - size.width / 2f).toDouble(), (at.y - size.height / 2f).toDouble()))
+                        }
                     }
                 },
         ) {
@@ -124,6 +135,28 @@ fun DartBoard(
                 drawText(text, topLeft = at)
             }
             for (mark in marks) drawMark(layout, centre, mark, primary, board.black, markRadius)
+        }
+    }
+}
+
+/**
+ * Calls [onTap] for a touch that is lifted without having moved further than the system's limit for a
+ * tap. Everything else gives nothing (design 5): a swipe, also one that comes back to where it began, a
+ * touch that leaves the zone, and one that the system takes over, such as a back gesture.
+ */
+private suspend fun PointerInputScope.detectTaps(onTap: (Offset) -> Unit) = awaitEachGesture {
+    val down = awaitFirstDown()
+    down.consume()
+    while (true) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+        // A touch cancelled by the system arrives as already consumed.
+        val cancelled = change.isConsumed || change.isOutOfBounds(size, Size.Zero)
+        val distance = (change.position - down.position).getDistance()
+        if (cancelled || !isTap(distance, viewConfiguration.touchSlop)) return@awaitEachGesture
+        if (change.changedToUp()) {
+            change.consume()
+            onTap(change.position)
+            return@awaitEachGesture
         }
     }
 }

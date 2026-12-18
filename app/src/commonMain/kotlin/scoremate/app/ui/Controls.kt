@@ -3,6 +3,8 @@ package scoremate.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,5 +76,13 @@ fun <T> ConnectedGroup(options: List<Pair<T, String>>, selected: T, onSelect: (T
                 Box(contentAlignment = Alignment.Center) { Text(label, style = MaterialTheme.typography.labelLarge) }
             }
         }
+    }
+}
+
+/** One column, centred and no wider than 560 dp, for the screens that stay a single column in landscape. */
+@Composable
+fun CentredColumn(modifier: Modifier, verticalArrangement: Arrangement.Vertical, content: @Composable ColumnScope.() -> Unit) {
+    Box(modifier, contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = verticalArrangement, content = content)
     }
 }

@@ -3,11 +3,11 @@
 ## Context
 
 - **The Match screen today** (`app/.../match/MatchScreen.kt`) is one fixed portrait column: cards of 188 and 76 dp, a 56 dp Visit row, and the board in the rest. `MatchViewModel` publishes one `MatchUiState` after every saved intent. `DartBoard` measures its zone and builds a `BoardLayout` from it.
-- **The likely crash:** `BoardLayout` requires `radius > 0` and room for two 27 dp rings, so it throws below a radius of about 79 dp. The portrait layout needs about 356 dp above the board. Half of a 411 × 914 dp phone in split screen leaves the board about 32 dp, a radius of 5 dp. This is arithmetic from the code; task 2.1 reproduces it first.
+- **The crash:** `BoardLayout` requires `radius > 0` and room for two 27 dp rings, so it throws below a radius of about 79 dp. The portrait layout needs about 356 dp above the board. Half of a 411 × 914 dp phone in split screen leaves the board 47 dp, a radius of 12 dp. Reproduced on the emulator in task 2.1, as soon as split screen opens.
 - **Haptics:** `DartBoard` gives its tick on every tap, before the core has accepted the Dart. Compose's haptics go through `ViewCompat.performHapticFeedback`, which needs no permission. Every `Vibrator.vibrate` call needs `VIBRATE`, which `checkReleasePermissions` rejects.
 - **Taps:** `DartBoard` uses `detectTapGestures`, which has no limit on movement: a swipe that starts and ends over the board counts as a tap where it ends. In landscape the board zone reaches the screen edges, so swiping in the system bars would enter a Dart or a Miss.
 - **Motion:** `ScoreMateTheme` uses `MaterialTheme` without a motion scheme, so it has the standard one. `MotionScheme.expressive()` and `MaterialTheme(motionScheme = …)` exist in the Material 3 version in use.
-- **Versions:** nothing changes in `core`, `store` or the schema. Version 0.1.0 is released from a commit before this change.
+- **Versions:** nothing changes in `core`, `store` or the schema. Version 0.1.0 is released from `main`, which does not contain this change.
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ Language, font size and dark mode changes still recreate the Activity, and Andro
 
 ### 2. One function picks the Match layout
 
-`matchLayoutFor(width, height)` takes the usable size in dp and returns the first layout that leaves a board of at least 240 dp (radius 120 plus the 11 dp margin, so a zone of 262 × 262 dp):
+`matchLayoutFor(landscape, portrait)` takes the usable size in dp for both orientations and returns the first layout that leaves a board of at least 240 dp (radius 120 plus the 11 dp margin, so a zone of 262 × 262 dp):
 
 | Order | Layout | Condition (usable size) |
 |---|---|---|
@@ -82,8 +82,8 @@ A small `expect`/`actual` composable `HideSystemBars()` lives in `app/androidMai
   4. `lastVisit.points == 180`: 180.
   
   An accepted `ConfirmCheckout` gives Match won.
-- **Publishing:** `MatchUiState` gains `feedback: Feedback?` with a running number and an optional Moment. Every accepted Dart sets a new one, Undo sets it to `null`, and loading a Match leaves it `null`, so resuming plays nothing. The UI reports it as played, like `notSavedShown()` today, so a recreated Activity does not repeat it.
-- **Playing:** one `LaunchedEffect` keyed by the number, above the choice of layout, gives the haptic and shows the Moment for 1 second. The next Dart or Undo changes the key and ends both.
+- **Publishing:** `MatchUiState` gains `feedback: Feedback?` with a running number and an optional Moment. Every accepted Dart sets a new one, Undo sets it to `null`, and loading a Match leaves it `null`, so resuming plays nothing. The UI reports it as played, which marks it instead of removing it: a recreated Activity does not repeat it, and the running Moment is not cut off.
+- **Playing:** one `LaunchedEffect` keyed by the number, above the choice of layout, gives the haptic and shows the Moment for 1 second. The next Dart or Undo changes the key and ends both. The haptic of Match won runs beside the overlay of decision 8.
 - **Haptic after saving:** the tick moves from `DartBoard` to this effect. Saving takes about 1 ms, so the delay cannot be felt.
 
 *Alternative:* a separate event stream beside the state. Rejected: the state already carries one-time messages, and a second mechanism would need its own rules for rotation.
@@ -140,7 +140,8 @@ The shape has to cover the Match screen, stay while the route changes, and land 
 - **[Android's ready-made effects feel weaker than custom patterns]** → Accepted for an app without permissions.
 - **[The 180 shape hides the board for a second]** → Taps go through and end it at once.
 - **[The expressive motion scheme also changes menus, sheets and buttons]** → Intended by the design README. The phone test covers it.
-- **[Work on this change on `main` could slip into 0.1.x]** → Task 1.1 blocks the start until `release-signing` is archived, so a possible 0.1.1 is tagged before.
+- **[Work on this change could slip into 0.1.x]** → All of it stays on the branch `landscape-and-moments` (task 1.1). `main` is not touched until 0.1.0, or its last fix, is tagged there and confirmed, so a possible 0.1.1 is still built without this change. The release tasks from 8.3 on start only after the merge.
+- **[The branch and `main` drift apart while 0.1.0 is being released]** → Fixes for 0.1.x are few and land on `main`; the branch takes them in before 8.3, and 8.1 is run again after the merge.
 
 ## Migration Plan
 

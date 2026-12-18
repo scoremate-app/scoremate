@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +34,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,9 +71,13 @@ fun PlayerSheetView(
 ) {
     val t = tokens
     val colors = MaterialTheme.colorScheme
-    // The name field has the focus at once, so typing can start right away.
+    // Too low for the list and the keyboard together, such as a phone in landscape (design 10): the
+    // sheet opens without the keyboard, and everything in it scrolls together.
+    val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < LOW_WINDOW.dp
+    // Otherwise the name field has the focus at once, so typing can start right away.
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { if (!low) focus.requestFocus() }
+    val scroll = rememberScrollState()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         // Only fully open or hidden: the name field and the list need the room.
@@ -77,7 +85,12 @@ fun PlayerSheetView(
         containerColor = colors.surfaceContainerLow,
     ) {
         Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.85f).imePadding().padding(start = t.space4, end = t.space4, bottom = t.space4),
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(if (low) 1f else 0.85f)
+                .imePadding()
+                .then(if (low) Modifier.verticalScroll(scroll) else Modifier)
+                .padding(start = t.space4, end = t.space4, bottom = t.space4),
             verticalArrangement = Arrangement.spacedBy(t.space4),
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge)
@@ -106,20 +119,15 @@ fun PlayerSheetView(
                 textStyle = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                sheet.newProfileName?.let { name ->
-                    item(key = "new") {
-                        SheetRow(
-                            stringResource(Res.string.use_as_new_profile, name),
-                            initial = null,
-                            chosen = false,
-                            onClick = onNewProfile,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
+            if (low) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    sheet.newProfileName?.let { NewProfileRow(it, onNewProfile) }
+                    sheet.profiles.forEach { ProfileRow(it, sheet.chosenProfileId, onProfile) }
                 }
-                items(sheet.profiles, key = { it.id }) { profile ->
-                    SheetRow(profile.name, initial = profile.name, chosen = profile.id == sheet.chosenProfileId, onClick = { onProfile(profile) })
+            } else {
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    sheet.newProfileName?.let { item(key = "new") { NewProfileRow(it, onNewProfile) } }
+                    items(sheet.profiles, key = { it.id }) { ProfileRow(it, sheet.chosenProfileId, onProfile) }
                 }
             }
             Button(
@@ -138,6 +146,22 @@ fun PlayerSheetView(
         }
     }
 }
+
+/** Windows lower than this, in dp, cannot hold the sheet's list above the keyboard. */
+private const val LOW_WINDOW = 480
+
+@Composable
+private fun NewProfileRow(name: String, onClick: () -> Unit) = SheetRow(
+    stringResource(Res.string.use_as_new_profile, name),
+    initial = null,
+    chosen = false,
+    onClick = onClick,
+    style = MaterialTheme.typography.bodyLarge,
+)
+
+@Composable
+private fun ProfileRow(profile: Profile, chosenId: String?, onClick: (Profile) -> Unit) =
+    SheetRow(profile.name, initial = profile.name, chosen = profile.id == chosenId, onClick = { onClick(profile) })
 
 @Composable
 private fun SheetRow(

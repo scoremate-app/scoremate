@@ -1,7 +1,9 @@
 package scoremate.app.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -73,6 +75,8 @@ private fun googleSansFlex(): FontFamily = FontFamily(
 /** Tabular figures, so scores do not jump as digits change. */
 private const val TABULAR = "tnum"
 
+/** The one theme: colours, type, tokens, and Material 3 Expressive's springs for every motion. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ScoreMateTheme(content: @Composable () -> Unit) {
     val family = googleSansFlex()
@@ -100,7 +104,12 @@ fun ScoreMateTheme(content: @Composable () -> Unit) {
         scoreMd = style(48, 52, 600, -1.0).copy(fontFeatureSettings = TABULAR),
     )
     CompositionLocalProvider(LocalScoreMateTokens provides tokens) {
-        MaterialTheme(colorScheme = IndigoDark, typography = typography, content = content)
+        MaterialTheme(
+            colorScheme = IndigoDark,
+            motionScheme = MotionScheme.expressive(),
+            typography = typography,
+            content = content,
+        )
     }
 }
 

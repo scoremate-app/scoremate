@@ -53,6 +53,7 @@ import scoremate.app.text
 import scoremate.app.theme.tabular
 import scoremate.app.theme.tokens
 import scoremate.app.ui.BullOffDialog
+import scoremate.app.ui.CentredColumn
 import scoremate.store.StarterFoundBy
 
 /** Play, where the app opens (play-screen spec). */
@@ -67,11 +68,11 @@ fun PlayScreen(
     LaunchedEffect(Unit) { viewModel.refresh() }
     val t = tokens
 
-    Column(
+    CentredColumn(
         Modifier
             .fillMaxSize()
-            .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
+            .safeDrawingPadding()
             .padding(start = t.space4, end = t.space4, top = t.space6, bottom = t.space4),
         verticalArrangement = Arrangement.spacedBy(t.space3),
     ) {
@@ -81,7 +82,7 @@ fun PlayScreen(
             modifier = Modifier.height(48.dp).padding(top = 6.dp),
         )
         Spacer(Modifier.height(t.space1))
-        if (!state.loaded) return@Column
+        if (!state.loaded) return@CentredColumn
 
         state.open.firstOrNull()?.let { ContinueCard(it, onClick = { onResume(it.id) }) }
         state.open.drop(1).forEach { OpenMatchRow(it, onClick = { onResume(it.id) }) }
