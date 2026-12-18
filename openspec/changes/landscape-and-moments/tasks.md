@@ -51,7 +51,8 @@ Nothing from section 2 on starts before both are done.
 
 - [x] 5.1 Add `momentOf` and `feedback` to the view model (design 6). Add JVM tests for every scenario of "What triggers a Moment" and "Opening a Match plays nothing", for a Set won, and for a Dart that could not be saved. Verify they pass.
 - [x] 5.2 Set the expressive motion scheme in the theme and use it for the score cards (design 7). Verify the cards still spring on the emulator, and the board keeps its size while the turn passes.
-- [ ] 5.3 Move the haptic out of `DartBoard` into the feedback effect, with the patterns of design 9. Verify on Paul's phone: one light tick per ordinary Dart, only the Bust's haptic on a Bust, and nothing with touch feedback off.
+- [x] 5.3 Move the haptic out of `DartBoard` into the feedback effect, with the patterns of design 9. Verify on Paul's phone: one light tick per ordinary Dart, only the Bust's haptic on a Bust, and nothing with touch feedback off.
+  - Confirmed by Paul on 2026-12-18 with the debug build.
 - [x] 5.4 Draw Bust, 180 and Leg won (design 7) with their strings in three languages. Verify on the emulator in both orientations:
   - the scenarios of "Look of Bust, 180 and Leg won" and "Moments never block input", including a tap through the 180 shape
   - "Bust without animations", with "Remove animations" switched on
@@ -67,17 +68,21 @@ Nothing from section 2 on starts before both are done.
 
 ## 7. Texts
 
-- [ ] 7.1 List the new Spanish texts (notice, "Bust", "Checkout") for Paul. Verified when Paul has reviewed them and his corrections are in `values-es/strings.xml`.
+- [x] 7.1 List the new Spanish texts (notice, "Bust", "Checkout") for Paul. Verified when Paul has reviewed them and his corrections are in `values-es/strings.xml`.
+  - Reviewed by Paul on 2026-12-18: accepted as they are, with "Bust" and "Checkout" kept as darts terms. No corrections.
 
 ## 8. Integration and release 0.2.0
 
 - [x] 8.1 Verify `./gradlew check :androidApp:assembleDebug` passes from a clean build, `checkReleasePermissions` still allows only the app's own permission, and `git diff` shows no change in `core` or `store`.
-- [ ] 8.2 Paul plays a full Match with the debug build on his phone, turning it several times. Verified when Paul confirms:
+- [x] 8.2 Paul plays a full Match with the debug build on his phone, turning it several times. Verified when Paul confirms:
   - landscape in both directions, the size of the board, and leaving the Match with the back gesture while the bars are hidden
   - no Dart appears through swiping, and no quick tap is lost
   - all four Moments, their haptics and lengths; adjust the numbers of design 9 if needed
   - split screen with a Match open
-- [ ] 8.3 Only after `release-signing` is archived, the `v0.1.*` tag exists on `main` and the branch is merged (1.1). Prepare the release: read the highest used versionCode in the Play Console and set the next free one (11 only if 0.1.0 went through with 10), set `versionName` to `0.2.0`, and write the German release note (landscape and Moments, at most 500 characters). Verify `./gradlew -q :androidApp:printVersionName` prints `0.2.0` and `:androidApp:bundleRelease` passes.
+
+  Confirmed by Paul on 2026-12-18; the numbers of design 9 stay as they are.
+- [x] 8.3 Only after `release-signing` is archived, the `v0.1.*` tag exists on `main` and the branch is merged (1.1). Prepare the release: read the highest used versionCode in the Play Console and set the next free one (11 only if 0.1.0 went through with 10), set `versionName` to `0.2.0`, and write the German release note (landscape and Moments, at most 500 characters). Verify `./gradlew -q :androidApp:printVersionName` prints `0.2.0` and `:androidApp:bundleRelease` passes.
+  - Done 2026-12-18 after the merge (4128d5c): 0.1.0 went through with versionCode 10 and nothing else was uploaded, so `versionCode = 11`, `versionName = "0.2.0"`. The release note (420 characters) covers landscape and Moments. `printVersionName` prints `0.2.0`; `bundleRelease` passes, signed with the upload key `6D:4A:…`.
 - [ ] 8.4 Before updating, Paul begins a Match in the Play build 0.1.0 on his phone (or its last fix), leaves it open in the middle of a Visit, and notes the score.
 - [ ] 8.5 Paul starts the release with the tag `v0.2.0`, following [docs/release.md](../../../docs/release.md). Verify that the workflow is green and the Play Console shows 0.2.0 with the expected versionCode in the internal track.
 - [ ] 8.6 Paul updates from Play, without uninstalling. Verified when Paul confirms on the release build:

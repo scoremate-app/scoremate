@@ -32,8 +32,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // The first release of the new app is 10, above every build of the old app.
-        versionCode = 10
-        versionName = "0.1.0"
+        versionCode = 11
+        versionName = "0.2.0"
     }
 
     signingConfigs {

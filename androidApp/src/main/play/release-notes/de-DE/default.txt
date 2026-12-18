@@ -1,1 +1,2 @@
-Interner Test der neuen ScoreMate-App: X01 im Hochformat, Spielstände werden nach jedem Dart gespeichert.
+Querformat: Alle Bildschirme drehen mit. Im Querformat nutzt die Scheibe die volle Höhe, die Systemleisten sind dabei ausgeblendet. Wischen über die Scheibe trägt keinen Dart ein. Auch im geteilten Bildschirm und in kleinen Fenstern lässt sich spielen.
+Reaktionen: Bust, 180, Checkout und der Sieg im Match werden mit Animation und Vibration gezeigt. Sie halten nichts auf, der nächste Dart lässt sich sofort eintragen.
