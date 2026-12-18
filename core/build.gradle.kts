@@ -24,7 +24,11 @@ kotlin {
         withHostTest {}
     }
     // JS and Wasm tests run in Node.js, which the Kotlin plugin downloads itself.
-    js { nodejs() }
+    // JS tests run in Mocha, which stops a test after 2 s by default. BoardTest's grid test
+    // takes about 0.8 s on a fast machine and hit the limit on a busy CI runner
+    // (run 49778220545), so the limit is raised instead of the grid being thinned out.
+    // Wasm tests do not run in Mocha and have no such limit.
+    js { nodejs { testTask { useMocha { timeout = "30s" } } } }
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs { nodejs() }
     // iOS: compiled and tested on macOS only (CI), skipped on Linux.
