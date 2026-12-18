@@ -84,15 +84,22 @@ Nothing from section 2 on starts before both are done.
 - [x] 8.3 Only after `release-signing` is archived, the `v0.1.*` tag exists on `main` and the branch is merged (1.1). Prepare the release: read the highest used versionCode in the Play Console and set the next free one (11 only if 0.1.0 went through with 10), set `versionName` to `0.2.0`, and write the German release note (landscape and Moments, at most 500 characters). Verify `./gradlew -q :androidApp:printVersionName` prints `0.2.0` and `:androidApp:bundleRelease` passes.
   - Done 2026-12-18 after the merge (4128d5c): 0.1.0 went through with versionCode 10 and nothing else was uploaded, so `versionCode = 11`, `versionName = "0.2.0"`. The release note (420 characters) covers landscape and Moments. `printVersionName` prints `0.2.0`; `bundleRelease` passes, signed with the upload key `6D:4A:…`.
 - [ ] 8.4 Before updating, Paul begins a Match in the Play build 0.1.0 on his phone (or its last fix), leaves it open in the middle of a Visit, and notes the score.
-- [ ] 8.5 Paul starts the release with the tag `v0.2.0`, following [docs/release.md](../../../docs/release.md). Verify that the workflow is green and the Play Console shows 0.2.0 with the expected versionCode in the internal track.
+  - **Not checked.** Paul uninstalled the app before updating on 2026-12-18, so the data of 0.1.0 was gone.
+- [x] 8.5 Paul starts the release with the tag `v0.2.0`, following [docs/release.md](../../../docs/release.md). Verify that the workflow is green and the Play Console shows 0.2.0 with the expected versionCode in the internal track.
+  - Done 2026-12-18: tag `v0.2.0` on `main` (da2fd60), run 50304814984 green. The Play Console shows 0.2.0 with versionCode 11 available to internal testers, and only the known de-DE store listing change is waiting in Publishing overview.
 - [ ] 8.6 Paul updates from Play, without uninstalling. Verified when Paul confirms on the release build:
   - the Match from 8.4 is still there with the same score and Darts, and can be continued and finished
   - Profiles and the remembered setup are still there
   - rotation, the four Moments with haptics, and split screen work (R8 may remove something the debug build has)
 
+  Result on 2026-12-18 with 0.2.0 from Play on Paul's phone, installed fresh instead of updated (see 8.4). The task stays open because the update was not tested:
+  - **Not checked:** whether an open Match, Profiles and the remembered setup survive an update. This is now a fixed check for the next release ("Update check" in `docs/release.md`).
+  - **Confirmed:** rotation, all four Moments with haptics, and split screen.
+  - **Confirmed, but no proof for an update:** Profiles and settings are kept after closing and reopening the app.
+
 ## Workflow follow-up
 
-- Archive the change once 8.6 is confirmed; `moments` then becomes a main spec.
+- Archive the change once 8.6 is confirmed; `moments` then becomes a main spec. Paul decided on 2026-12-18 to archive it with 8.4 and 8.6 open; the update check moves to the next release.
 - After archive, change the Purpose of `openspec/specs/match-screen/spec.md`: it still says "in portrait".
 - After archive, bring the canvas in line with the docs: the Visit's total in the landscape cards, no averages on the Side cards, and the 180 shape.
 - In step 4, decide how the landscape summary makes room for the additional statistics rows: with three more rows, "Revanche" and "Fertig" no longer fit one below the other.

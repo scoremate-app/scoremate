@@ -64,7 +64,7 @@ Introduced by the OpenSpec change `release-signing` (archived as `openspec/chang
 1. In `androidApp/build.gradle.kts`, raise `versionCode` by one and set `versionName`, for example `0.2.0`. Play refuses a versionCode it has seen before.
 2. Update the German release note in `androidApp/src/main/play/release-notes/de-DE/default.txt` (at most 500 characters). The listing has only `de-DE`.
 3. Commit, push, and wait for CI to be green.
-4. Tag and push the tag:
+4. Do the preparation of the [update check](#update-check) below, before the new version reaches Play. Then tag and push the tag:
 
    ```sh
    git tag v0.2.0
@@ -75,10 +75,31 @@ Introduced by the OpenSpec change `release-signing` (archived as `openspec/chang
 6. Open **Publishing overview** in the Play Console. The only thing allowed to wait there is the de-DE store listing change ("Sprache hinzufügen", app name "ScoreMate", see step 9 below). It does not block the internal test.
    - If the release itself is waiting there too, Play refused to send it for review automatically. Gradle Play Publisher then commits it with `changesNotSentForReview=true` and does not say so in the log.
    - In that case, send the release for review. Testers do not get it before that.
+7. Update the app on the phone and finish the [update check](#update-check).
 
 If the workflow fails **before** the upload, the versionCode is still free. Fix the cause, then delete and push the tag again (`git push --delete origin v0.2.0`). If it fails **after** the upload, raise the versionCode again.
 
 A local release bundle is built with `./gradlew :androidApp:bundleRelease`. It needs the three properties from step 8 below. Without them it fails and names them, while `./gradlew check` and debug builds work without any key.
+
+#### Update check
+
+Part of every release. It checks on a real phone that saved data survives an update from Play, as the requirement "Saved data survives app updates" in [match-storage](../openspec/specs/match-storage/spec.md) demands.
+
+**Still open:** this has never been checked. For 0.2.0 the app was uninstalled before the update, so the data was gone. The next release after 0.2.0 is the first chance to check it.
+
+Before pushing the tag, with the previous version installed from Play (not the debug build):
+
+1. Have at least one Profile, and start a Match with a setup that differs from the default, so the remembered setup can be recognised.
+2. Leave the Match open in the middle of a Visit. Note the score, the Darts of the Visit and whose turn it is.
+
+When the new version is available:
+
+1. Update from Play. **Do not uninstall the app and do not clear its data:** both delete everything, and the check is lost for this release.
+2. Check that:
+   - the open Match is still there with the same score, Darts and turn, and can be continued and finished
+   - the Profiles are still there
+   - the remembered setup is still there
+3. Record the result with both version numbers. If the check could not be done, record it as not checked, not as passed.
 
 ### One-time setup (Paul)
 
