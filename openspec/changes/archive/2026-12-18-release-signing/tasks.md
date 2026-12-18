@@ -57,20 +57,26 @@
   - the "CI" workflow did not start a separate run for the tag; it ran only as `verify` inside "Release"
 
   Paul deletes the tag afterwards.
-- [ ] 5.2 Paul prepares the Play Console before the first tag (guide step 9), not before 2026-12-17, 13:01, when the upload key reset takes effect. Verify:
+- [x] 5.2 Paul prepares the Play Console before the first tag (guide step 9), not before 2026-12-17, 13:01, when the upload key reset takes effect. Verify:
   - the app signing page shows `6D:4A:…` for the upload key and `24:72:…` for the app signing key, both matching `docs/release.md`
   - the pending de-DE listing change (app name "ScoreMate") is sent for review or discarded, and Publishing overview shows no changes waiting
-- [ ] 5.3 Once 5.2 is done, Paul pushes `v0.1.0`. Verify:
+
+  Done 2026-12-18, with one deviation. Both keys match. The listing change ("Sprache hinzufügen") could be neither sent (blocked while the App content declarations in the dashboard are missing) nor discarded (that only resets the form). The release went through anyway, so `docs/release.md` (guide step 9, "Releasing a version" step 6) and the `android-release` spec now allow this one change to wait; only a release waiting as well is a problem.
+- [x] 5.3 Once 5.2 is done, Paul pushes `v0.1.0`. Verify:
   - all three jobs are green
   - the Play Console shows version 10 (`0.1.0`) as a completed release in the internal track, with its deobfuscation file and the German release note
   - Publishing overview shows nothing waiting, so GPP's `changesNotSentForReview` fallback was not needed
   - the workflow artifacts hold the bundle and `mapping.txt`
-- [ ] 5.4 Paul installs 0.1.0 from the internal track on his phone, next to the debug build. Verified when Paul confirms each of these on the release build:
+
+  Done 2026-12-18: tag `v0.1.0` on `main` (d278a9c), run 50300954118 with all three jobs green, "Committing changes" in the log, artifact `release-v0.1.0` present. Version 10 (0.1.0) is active in the internal track; only the listing change from 5.2 is waiting.
+- [x] 5.4 Paul installs 0.1.0 from the internal track on his phone, next to the debug build. Verified when Paul confirms each of these on the release build:
   - a Match played, left, and resumed after a force stop
   - with "Don't keep activities": leaving the Match screen and the summary and returning to the same screen
   - the Match-winning dialog and Rematch
   - German, English and Spanish
   - the debug build still installed with its own data
+
+  Done 2026-12-18: Paul installed 0.1.0 from Play and confirmed every point.
 
 ## Workflow follow-up
 

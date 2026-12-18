@@ -137,6 +137,7 @@
   - GPP then commits again with `changesNotSentForReview=true` (decision 4). The workflow stays green, but the release waits under Publishing overview until someone sends the changes for review, and the listing change goes along with it.
   - → **Before the first tag** (guide step 9, task 5.2), Paul sends the pending listing change for review or discards it, so Publishing overview is empty.
   - → **After every release,** the release procedure in `docs/release.md` says to check Publishing overview. If changes are waiting there, the fallback was used: Paul checks what is waiting and sends it for review.
+  - **Outcome (2026-12-18):** the listing change could be neither sent nor discarded. Sending is blocked while the App content declarations in the dashboard are missing, and discarding only resets the form. `v0.1.0` went through to the internal track anyway. So this one listing change may stay waiting. Only a release waiting there as well is a problem (`docs/release.md`, guide step 9 and "Releasing a version" step 6).
 - **[Anyone with write access can push a `v*` tag]** → The tag ruleset in guide step 7 restricts creating `v*` tags to Paul. The provider condition and the environment rule do not replace it, since they trust any `v*` tag in the repository.
 
 ## Migration Plan
@@ -144,6 +145,6 @@
 1. Paul follows the guide in `docs/release.md` (Google Cloud, Play Console, GitHub). Nothing in the repository depends on it until a tag is pushed.
 2. The build and workflow changes are merged. Pushes and pull requests behave as before, plus the two release-variant checks.
 3. Paul builds a release bundle locally once (`./gradlew :androidApp:bundleRelease`) to check the local properties.
-4. From 2026-12-17, 13:01, Paul checks in the Play Console that the registered upload key is `6D:4A:…`, and empties Publishing overview: the pending de-DE listing change is sent for review or discarded.
+4. From 2026-12-17, 13:01, Paul checks in the Play Console that the registered upload key is `6D:4A:…`, and that nothing besides the pending de-DE listing change waits in Publishing overview (see the outcome note under Risks).
 5. Paul pushes `v0.1.0`. If the publish job fails before the upload, versionCode 10 is still free: fix the cause, delete and re-push the tag.
 6. **Rollback:** delete `release.yml` or the environment `play`, and remove `workflow_call` from `ci.yml` if wanted. Revoke access by deleting the provider or removing the service account in the Play Console. The upload key is not affected by any of this.

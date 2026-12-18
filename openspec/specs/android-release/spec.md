@@ -1,10 +1,10 @@
-# Spec Delta
+# android-release Specification
 
 ## Purpose
 
 Defines how a release of the Android app is built, signed, versioned and published to Play's internal test track, and the limits on the keys and access that this needs.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: The release is an App Bundle signed with the upload key
 
@@ -82,12 +82,22 @@ A release SHALL publish nothing unless all checks pass for the tagged commit: th
 
 ### Requirement: Published to the internal test track
 
-A release SHALL be uploaded to Play's internal test track as a completed release, so internal testers get it without a further step in the Play Console. It SHALL never be uploaded to the closed, open or production track.
+A release SHALL be uploaded to Play's internal test track as a completed release, so internal testers get it without a further step in the Play Console. It SHALL never be uploaded to the closed, open or production track. The unsent de-DE store listing change ("Sprache hinzufügen", app name "ScoreMate") MAY wait in the Play Console's Publishing overview; it SHALL NOT hold back a release to the internal track. Any other change waiting there, in particular a release, SHALL be sent for review.
 
 #### Scenario: Version on the phone
 
 - **WHEN** the release for `v0.1.0` has been published and Play has processed it
 - **THEN** an internal tester can install version `0.1.0` (version code 10) from Play on their phone
+
+#### Scenario: Unsent listing change waiting
+
+- **WHEN** a release is published while the de-DE store listing change is the only change waiting in Publishing overview
+- **THEN** the release is active in the internal test track, and only the listing change is still waiting
+
+#### Scenario: Release waiting
+
+- **WHEN** Publishing overview shows the release itself waiting after the workflow is green
+- **THEN** internal testers do not get it until it is sent for review, and the release procedure in `docs/release.md` says to send it
 
 ### Requirement: CI holds no long-lived Google credential
 

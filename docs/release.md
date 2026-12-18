@@ -47,7 +47,7 @@ Rules:
 
 ## Publishing to the internal test track
 
-Introduced by the OpenSpec change `release-signing`; the requirements are in its `android-release` spec.
+Introduced by the OpenSpec change `release-signing` (archived as `openspec/changes/archive/2026-12-18-release-signing`); the requirements are in the main spec [android-release](../openspec/specs/android-release/spec.md).
 
 - **What a release is:** an App Bundle of `de.scoremate.app`, built with R8 and signed with the upload key. CI uploads it with Gradle Play Publisher to Play's **internal** track as a completed release. Play re-signs it with the app signing key.
 - **What starts it:** pushing a tag `v<versionName>`. The workflow `.github/workflows/release.yml` runs every check first. Then it builds and uploads in the environment `play`. It stops if the tag does not match `versionName` in `androidApp/build.gradle.kts`.
@@ -72,9 +72,9 @@ Introduced by the OpenSpec change `release-signing`; the requirements are in its
    ```
 
 5. Watch the "Release" workflow in GitHub Actions. When it is green, the version shows in the Play Console under Testing › Internal testing, and testers get it from Play.
-6. Open **Publishing overview** in the Play Console. It should show nothing waiting.
-   - If changes are waiting there, Play refused to send them for review automatically. Gradle Play Publisher then commits them with `changesNotSentForReview=true` and does not say so in the log.
-   - In that case, check what is waiting, then send it for review. Testers do not get the release before that.
+6. Open **Publishing overview** in the Play Console. The only thing allowed to wait there is the de-DE store listing change ("Sprache hinzufügen", app name "ScoreMate", see step 9 below). It does not block the internal test.
+   - If the release itself is waiting there too, Play refused to send it for review automatically. Gradle Play Publisher then commits it with `changesNotSentForReview=true` and does not say so in the log.
+   - In that case, send the release for review. Testers do not get it before that.
 
 If the workflow fails **before** the upload, the versionCode is still free. Fix the cause, then delete and push the tag again (`git push --delete origin v0.2.0`). If it fails **after** the upload, raise the versionCode again.
 
@@ -207,10 +207,15 @@ The file now holds passwords, so make it readable for you only:
 chmod 600 ~/.gradle/gradle.properties
 ```
 
-**9. Before the first release: check the upload key and empty Publishing overview.** Do not push `v0.1.0` before both are done.
+**9. Before the first release: check the upload key and Publishing overview.** Do not push `v0.1.0` before both are done.
 
 1. **Upload key.** Not before 2026-12-17, 13:01, when the reset takes effect: open the app signing page in the Play Console (German: **App-Signatur**). Under the upload key (**Schlüssel hochladen**), the SHA-256 must start with `6D:4A` and match the upload certificate [above](#signing). The app signing key must still show `24:72:…`.
-2. **Publishing overview.** The Play Console has an unsubmitted change to the de-DE store listing (app name "ScoreMate"). As long as something unsubmitted is waiting, Play may refuse to send a new release for review automatically. Send the waiting change for review or discard it, then check that nothing is waiting any more.
+2. **Publishing overview.** The Play Console has an unsubmitted change to the de-DE store listing ("Sprache hinzufügen", app name "ScoreMate"). This one change may stay waiting:
+   - It cannot be sent for review while the required declarations in the App content section of the dashboard are missing (privacy policy, data safety, content rating and so on).
+   - Discarding it only resets the form; the change stays waiting.
+   - It does not block the internal test: `v0.1.0` went through with it waiting on 2026-12-18.
+
+   Check that nothing else is waiting. Anything waiting besides this listing change, in particular a release, has to be sent for review first.
 
 Then push the first tag.
 
