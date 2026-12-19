@@ -25,9 +25,3 @@ fun boardRadius(width: Double, height: Double, density: Double): Double? {
     if (side < floor(MIN_BOARD_ZONE_DP * density)) return null
     return side / 2 - BOARD_MARGIN_DP * density
 }
-
-/**
- * Whether a touch that has moved [distance] pixels from where it went down is still a tap. Beyond the
- * system's [limit] it is a swipe, which enters no Dart (board-input spec).
- */
-fun isTap(distance: Float, limit: Float): Boolean = distance <= limit

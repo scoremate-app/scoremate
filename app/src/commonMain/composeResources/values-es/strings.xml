@@ -72,6 +72,12 @@
     <string name="match_menu">Menú de la partida</string>
     <string name="board_description">Diana: toca donde cayó el dardo. Fuera de la diana cuenta como fallo.</string>
     <string name="board_no_room">Ventana demasiado pequeña para la diana</string>
+    <string name="keypad_no_room">Ventana demasiado pequeña para el teclado numérico</string>
+    <string name="switch_to_keypad">Cambiar al teclado numérico</string>
+    <string name="switch_to_board">Cambiar a la diana</string>
+    <string name="ring_single">Simple</string>
+    <string name="ring_double">Doble</string>
+    <string name="ring_treble">Triple</string>
     <string name="miss">Fallo</string>
     <string name="not_saved">No guardado</string>
     <string name="legs_won">Legs %1$d</string>

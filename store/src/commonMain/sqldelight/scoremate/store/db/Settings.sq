@@ -1,0 +1,12 @@
+-- Settings of this device (match-storage spec, "The input method is remembered"). What a key means,
+-- and which values it takes, is decided in SettingsStore.
+CREATE TABLE settings (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+valueOf:
+SELECT value FROM settings WHERE key = ?;
+
+put:
+INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?);

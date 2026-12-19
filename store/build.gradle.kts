@@ -51,3 +51,8 @@ sqldelight {
         }
     }
 }
+
+// MigrationTest fills copies of the kept schemas with data from released versions.
+tasks.withType<Test>().configureEach {
+    systemProperty("scoremate.schemas", file("src/commonMain/sqldelight/databases").absolutePath)
+}

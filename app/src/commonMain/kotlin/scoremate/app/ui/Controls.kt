@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import scoremate.app.resources.Res
@@ -86,3 +87,14 @@ fun CentredColumn(modifier: Modifier, verticalArrangement: Arrangement.Vertical,
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = verticalArrangement, content = content)
     }
 }
+
+/** Takes the place of the board or the Keypad in a window without room for it. */
+@Composable
+fun NoRoomNotice(text: String, modifier: Modifier = Modifier) = Text(
+    text,
+    style = MaterialTheme.typography.bodyLarge,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign = TextAlign.Center,
+    // Clear of the ⋯ button in the corner.
+    modifier = modifier.padding(horizontal = 56.dp),
+)

@@ -7,6 +7,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -34,8 +35,11 @@ import scoremate.store.db.ScoreMateDatabase
 class TestApp(
     /** The side index every draw gives. */
     drawnSide: Int = 0,
+    /** Every read and write of the database waits for [finishSaving]. */
+    slow: Boolean = false,
 ) : AutoCloseable {
     private val dispatcher = UnconfinedTestDispatcher()
+    private val io = if (slow) StandardTestDispatcher(dispatcher.scheduler) else dispatcher
 
     init {
         Dispatchers.setMain(dispatcher)
@@ -46,7 +50,10 @@ class TestApp(
 
     var now = 1_000L
 
-    val graph = AppGraph(driver, clock = { now++ }, random = FixedRandom(drawnSide), io = dispatcher)
+    val graph = AppGraph(driver, clock = { now++ }, random = FixedRandom(drawnSide), io = io)
+
+    /** Lets everything that waits for the database happen, when it is slow. */
+    fun finishSaving() = dispatcher.scheduler.advanceUntilIdle()
 
     /** Starts a Match between two Players (new Profiles, or existing ones by name) and returns its id. */
     fun start(

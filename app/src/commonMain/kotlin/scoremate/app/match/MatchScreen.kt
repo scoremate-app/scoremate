@@ -44,7 +44,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -63,17 +65,23 @@ import scoremate.app.resources.board_description
 import scoremate.app.resources.confirm
 import scoremate.app.resources.ic_more_horiz
 import scoremate.app.resources.keep_playing
+import scoremate.app.resources.keypad_no_room
 import scoremate.app.resources.match_menu
 import scoremate.app.resources.not_saved
+import scoremate.app.resources.switch_to_board
+import scoremate.app.resources.switch_to_keypad
 import scoremate.app.resources.undo
 import scoremate.app.resources.wins_the_match
 import scoremate.app.systemBarsWhenVisible
 import scoremate.app.text
 import scoremate.app.theme.tokens
+import scoremate.app.ui.NoRoomNotice
+import scoremate.core.InputMethod
 import scoremate.core.Phase
+import scoremate.core.Ring
 
 /**
- * The Match screen with Board input (match-screen spec). [matchLayoutFor] picks the layout for the
+ * The Match screen with Board or Keypad input (match-screen spec). [matchLayoutFor] picks the layout for the
  * window; every layout shows the same state, so rotating only lays it out anew. The phone's screen
  * stays on while this is shown.
  *
@@ -83,6 +91,7 @@ import scoremate.core.Phase
 @Composable
 fun MatchScreen(viewModel: MatchViewModel, onWon: () -> Unit, onFinished: () -> Unit, onLeave: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val ring by viewModel.ring.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     // Kept here, above the layouts, so that rotating closes neither.
     var menuOpen by remember { mutableStateOf(false) }
@@ -106,7 +115,7 @@ fun MatchScreen(viewModel: MatchViewModel, onWon: () -> Unit, onFinished: () -> 
     val moment = playFeedback(state.feedback, viewModel::feedbackPlayed)
 
     val menu = @Composable { modifier: Modifier ->
-        MatchMenu(menuOpen, onOpen = { menuOpen = it }, onAbandon = { askingAbandon = true }, modifier)
+        MatchMenu(state.input, menuOpen, onOpen = { menuOpen = it }, viewModel::switchInput, onAbandon = { askingAbandon = true }, modifier)
     }
     // The two usable sizes of design 2: without the cutouts, and without the system bars as well.
     val cutout = WindowInsets.displayCutout
@@ -115,12 +124,12 @@ fun MatchScreen(viewModel: MatchViewModel, onWon: () -> Unit, onFinished: () -> 
         if (!state.loaded || state.sides.isEmpty()) return@BoxWithConstraints
         val window = DpSize(maxWidth, maxHeight)
         val landscape = window - cutout
-        when (val layout = matchLayoutFor(landscape, portrait = window - barsAndCutout)) {
+        when (val layout = matchLayoutFor(landscape, portrait = window - barsAndCutout, state.input, LocalDensity.current.density)) {
             MatchLayout.Landscape -> {
                 HideSystemBars()
-                LandscapeMatch(state, viewModel, moment, landscapeCardWidth(landscape), menu, Modifier.windowInsetsPadding(cutout))
+                LandscapeMatch(state, ring, viewModel, moment, landscapeCardWidth(landscape), menu, Modifier.windowInsetsPadding(cutout))
             }
-            else -> PortraitMatch(state, viewModel, moment, layout, menu, barsAndCutout)
+            else -> PortraitMatch(state, ring, viewModel, moment, layout, menu, barsAndCutout)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
     }
@@ -150,10 +159,11 @@ private operator fun DpSize.minus(insets: WindowInsets): DpSize {
     )
 }
 
-/** One card per Side beside the board (artboard "Match · Board input · Querformat"). */
+/** One card per Side beside the board or the Keypad (artboards "Match · … · Querformat"). */
 @Composable
 private fun LandscapeMatch(
     state: MatchUiState,
+    ring: Ring,
     viewModel: MatchViewModel,
     moment: ShownMoment?,
     cardWidth: Dp,
@@ -166,9 +176,13 @@ private fun LandscapeMatch(
     ) {
         LandscapeCard(state.sides[0], cardWidth)
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            Board(state, viewModel)
-            menu(Modifier.align(Alignment.TopEnd).padding(top = tokens.space3))
-            UndoButton(state.canUndo, viewModel::undo, Modifier.align(Alignment.BottomEnd).padding(bottom = tokens.space3))
+            if (state.input == InputMethod.Keypad) {
+                Keypad(state, ring, viewModel, menu, undo = { UndoButton(state.canUndo, viewModel::undo) })
+            } else {
+                Board(state, viewModel)
+                menu(Modifier.align(Alignment.TopEnd).padding(top = LANDSCAPE_CORNER.dp))
+                UndoButton(state.canUndo, viewModel::undo, Modifier.align(Alignment.BottomEnd).padding(bottom = LANDSCAPE_CORNER.dp))
+            }
             moment?.let { MomentView(it) }
             ConfirmDialog(state, viewModel, Modifier.align(Alignment.Center))
         }
@@ -177,12 +191,13 @@ private fun LandscapeMatch(
 }
 
 /**
- * Scores on top, the Visit row, and the board in the thumb zone (artboard "Portrait"); in small
- * windows with both Sides in one row.
+ * Scores on top, the Visit row, and the board or the Keypad in the thumb zone (artboards "Portrait" and
+ * "PortraitKeypad"); in small windows with both Sides in one row.
  */
 @Composable
 private fun PortraitMatch(
     state: MatchUiState,
+    ring: Ring,
     viewModel: MatchViewModel,
     moment: ShownMoment?,
     layout: MatchLayout,
@@ -190,12 +205,13 @@ private fun PortraitMatch(
     insets: WindowInsets,
 ) {
     val t = tokens
-    val withBoard = layout != MatchLayout.CompactWithoutBoard
+    val withInput = layout != MatchLayout.CompactWithNotice
+    val keypad = state.input == InputMethod.Keypad
     val sides = insets.only(WindowInsetsSides.Horizontal)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // Without room for the board, even the rest may not fit: then everything scrolls.
-        val noticeHeight = (maxHeight - insets.asPaddingValues().calculateTopPadding() - COMPACT_ABOVE_THE_BOARD.dp).coerceAtLeast(MIN_NOTICE.dp)
-        Column(if (withBoard) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // Without room for the input, even the rest may not fit: then everything scrolls.
+        val noticeHeight = (maxHeight - insets.asPaddingValues().calculateTopPadding() - COMPACT_ABOVE_THE_INPUT.dp).coerceAtLeast(MIN_NOTICE.dp)
+        Column(if (withInput) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(
                 Modifier
                     .windowInsetsPadding(insets.only(WindowInsetsSides.Top).union(sides))
@@ -206,24 +222,33 @@ private fun PortraitMatch(
                 VisitRowView(state.visit, canUndo = state.canUndo, onUndo = viewModel::undo)
             }
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                // The Keypad has no panel behind it.
+                color = if (keypad && withInput) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = RoundedCornerShape(topStart = t.radiusLg, topEnd = t.radiusLg),
-                modifier = if (withBoard) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(noticeHeight),
+                modifier = if (withInput) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(noticeHeight),
             ) {
                 Box(Modifier.windowInsetsPadding(insets.only(WindowInsetsSides.Bottom).union(sides))) {
-                    Board(state, viewModel)
-                    menu(Modifier.align(Alignment.TopEnd).padding(2.dp))
+                    if (keypad && withInput) {
+                        Keypad(state, ring, viewModel, menu, undo = null, Modifier.padding(horizontal = KEYPAD_EDGE.dp))
+                    } else {
+                        if (keypad) {
+                            NoRoomNotice(stringResource(Res.string.keypad_no_room), Modifier.align(Alignment.Center))
+                        } else {
+                            Board(state, viewModel)
+                        }
+                        menu(Modifier.align(Alignment.TopEnd).padding(2.dp))
+                    }
                     moment?.let { MomentView(it) }
-                    if (withBoard) ConfirmDialog(state, viewModel, Modifier.align(Alignment.Center))
+                    if (withInput) ConfirmDialog(state, viewModel, Modifier.align(Alignment.Center))
                 }
             }
         }
         // No input area to open over: the dialog takes the whole window, where both buttons can be reached.
-        if (!withBoard) ConfirmDialog(state, viewModel, Modifier.windowInsetsPadding(insets).align(Alignment.Center))
+        if (!withInput) ConfirmDialog(state, viewModel, Modifier.windowInsetsPadding(insets).align(Alignment.Center))
     }
 }
 
-/** The least height of the notice that replaces the board, with the ⋯ button beside it. */
+/** The least height of the notice that replaces the input, with the ⋯ button beside it. */
 private const val MIN_NOTICE = 72
 
 @Composable
@@ -236,7 +261,33 @@ private fun Board(state: MatchUiState, viewModel: MatchViewModel) = DartBoard(
 )
 
 @Composable
-private fun MatchMenu(open: Boolean, onOpen: (Boolean) -> Unit, onAbandon: () -> Unit, modifier: Modifier) {
+private fun Keypad(
+    state: MatchUiState,
+    ring: Ring,
+    viewModel: MatchViewModel,
+    menu: @Composable (Modifier) -> Unit,
+    undo: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) = Keypad(
+    ring = ring,
+    enabled = state.phase == Phase.InProgress,
+    onRing = viewModel::chooseRing,
+    onNumber = viewModel::tapNumber,
+    onKey = viewModel::tapKey,
+    menu = menu,
+    undo = undo,
+    modifier = modifier,
+)
+
+@Composable
+private fun MatchMenu(
+    input: InputMethod,
+    open: Boolean,
+    onOpen: (Boolean) -> Unit,
+    onSwitchInput: () -> Unit,
+    onAbandon: () -> Unit,
+    modifier: Modifier,
+) {
     Box(modifier) {
         IconButton(onClick = { onOpen(true) }, modifier = Modifier.size(48.dp)) {
             Icon(
@@ -247,6 +298,10 @@ private fun MatchMenu(open: Boolean, onOpen: (Boolean) -> Unit, onAbandon: () ->
         }
         DropdownMenu(expanded = open, onDismissRequest = { onOpen(false) }) {
             DropdownMenuItem(
+                text = { Text(stringResource(if (input == InputMethod.Keypad) Res.string.switch_to_board else Res.string.switch_to_keypad)) },
+                onClick = { onOpen(false); onSwitchInput() },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(Res.string.abandon_match)) },
                 onClick = { onOpen(false); onAbandon() },
             )
@@ -255,7 +310,8 @@ private fun MatchMenu(open: Boolean, onOpen: (Boolean) -> Unit, onAbandon: () ->
 }
 
 /**
- * The Match-winning Checkout, while it awaits confirmation: the board takes no taps while this is open.
+ * The Match-winning Checkout, while it awaits confirmation: neither the board nor the Keypad takes taps
+ * while this is open.
  * In a window too low for it, it scrolls.
  */
 @Composable

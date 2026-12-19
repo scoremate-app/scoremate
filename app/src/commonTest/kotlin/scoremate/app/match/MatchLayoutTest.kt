@@ -10,10 +10,11 @@ import kotlin.test.assertTrue
 import scoremate.app.board.BoardLayout
 import scoremate.app.board.MIN_RING_WIDTH_DP
 import scoremate.app.board.boardRadius
+import scoremate.core.InputMethod
 
-/** match-screen spec, "Landscape layout" and "Small windows": every window size gets a layout that fits. */
+/** match-screen spec, "Landscape layout" and "Small windows" with the board: every window size gets a layout that fits. */
 class MatchLayoutTest {
-    private fun layoutFor(width: Int, height: Int) = DpSize(width.dp, height.dp).let { matchLayoutFor(it, it) }
+    private fun layoutFor(width: Int, height: Int) = DpSize(width.dp, height.dp).let { matchLayoutFor(it, it, InputMethod.Board, density = 1f) }
 
     /** What the layout leaves for the board, in dp. */
     private fun boardZone(layout: MatchLayout, width: Int, height: Int): Pair<Double, Double> = when (layout) {
@@ -22,7 +23,7 @@ class MatchLayoutTest {
             width - 2 * (16 + 8 + card) to height.toDouble()
         }
         MatchLayout.Portrait -> width.toDouble() to height - (8.0 + 188 + 8 + 76 + 8 + 56 + 12)
-        MatchLayout.Compact, MatchLayout.CompactWithoutBoard -> width.toDouble() to height - (8.0 + 76 + 8 + 56 + 12)
+        MatchLayout.Compact, MatchLayout.CompactWithNotice -> width.toDouble() to height - (8.0 + 76 + 8 + 56 + 12)
     }
 
     @Test
@@ -32,7 +33,7 @@ class MatchLayoutTest {
                 val layout = layoutFor(w, h)
                 val (zoneWidth, zoneHeight) = boardZone(layout, w, h)
                 val fits = min(zoneWidth, zoneHeight) >= 262
-                assertEquals(layout != MatchLayout.CompactWithoutBoard, fits, "$w × $h dp: $layout")
+                assertEquals(layout != MatchLayout.CompactWithNotice, fits, "$w × $h dp: $layout")
             }
         }
     }
@@ -49,14 +50,14 @@ class MatchLayoutTest {
     @Test
     fun theSplitScreenThatCrashedGetsNoPortraitLayout() {
         // Task 2.1: 411 × 452 dp, less 49 dp of status bar.
-        assertEquals(MatchLayout.CompactWithoutBoard, layoutFor(411, 403))
+        assertEquals(MatchLayout.CompactWithNotice, layoutFor(411, 403))
         assertEquals(MatchLayout.Compact, layoutFor(411, 422))
     }
 
     @Test
     fun hidingTheBarsDoesNotChangeTheLayout() {
         // A low landscape window that only fits with the bars hidden.
-        assertEquals(MatchLayout.Landscape, matchLayoutFor(landscape = DpSize(640.dp, 280.dp), portrait = DpSize(592.dp, 232.dp)))
+        assertEquals(MatchLayout.Landscape, matchLayoutFor(landscape = DpSize(640.dp, 280.dp), portrait = DpSize(592.dp, 232.dp), InputMethod.Board, density = 1f))
     }
 
     @Test

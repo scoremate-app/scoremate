@@ -2,12 +2,15 @@ package scoremate.app.match
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import scoremate.app.AppGraph
 import scoremate.app.PlayerName
@@ -16,6 +19,7 @@ import scoremate.app.board.BoardMark
 import scoremate.app.logWarning
 import scoremate.app.namesOf
 import scoremate.core.ApplyResult
+import scoremate.core.BoardPosition
 import scoremate.core.Dart
 import scoremate.core.InputMethod
 import scoremate.core.Intent
@@ -23,6 +27,7 @@ import scoremate.core.Phase
 import scoremate.core.Ratio
 import scoremate.core.RejectionReason
 import scoremate.core.RematchResult
+import scoremate.core.Ring
 import scoremate.store.Format
 import scoremate.store.MatchStore
 import scoremate.store.NewMatch
@@ -80,6 +85,8 @@ data class MatchUiState(
     /** The Match no longer exists. */
     val missing: Boolean = false,
     val phase: Phase = Phase.InProgress,
+    /** Board or Keypad input, as this device remembers it (match-storage spec). */
+    val input: InputMethod = InputMethod.Board,
     val sides: List<SideCard> = emptyList(),
     val visit: VisitRow = VisitRow.EMPTY,
     val marks: List<BoardMark> = emptyList(),
@@ -102,13 +109,22 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
     private val _state = MutableStateFlow(MatchUiState())
     val state: StateFlow<MatchUiState> = _state.asStateFlow()
 
+    private val _ring = MutableStateFlow(Ring.Single)
+
+    /**
+     * The ring chosen on the Keypad. Not part of [state], which a Dart replaces once it is saved: a
+     * ring chosen in the meantime would be lost.
+     */
+    val ring: StateFlow<Ring> = _ring.asStateFlow()
+
     private var stored: StoredMatch? = null
     private val inputs = Channel<Input>(Channel.UNLIMITED)
+    private val savingInputMethod = Mutex()
     private var startingRematch = false
     private var feedbackNumber = 0
 
     private sealed interface Input {
-        data class Tap(val tap: BoardLayout.Tap) : Input
+        data class Throw(val dart: Dart, val method: InputMethod, val position: BoardPosition?) : Input
         data object Undo : Input
         data object Confirm : Input
         data object Abandon : Input
@@ -116,21 +132,65 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
 
     init {
         viewModelScope.launch {
-            val loaded = withContext(graph.io) { graph.matches.load(matchId) }
+            // Together, so that the board is never shown before a remembered Keypad.
+            val (loaded, method) = withContext(graph.io) { graph.matches.load(matchId) to graph.settings.inputMethod() }
             if (loaded == null) {
                 _state.value = MatchUiState(loaded = true, missing = true)
                 return@launch
             }
-            show(loaded, feedback = null)
+            show(loaded, feedback = null, method)
             for (input in inputs) handle(input)
         }
     }
 
+    /** A tap on the board. */
     fun tap(tap: BoardLayout.Tap) {
-        inputs.trySend(Input.Tap(tap))
+        inputs.trySend(Input.Throw(tap.dart, InputMethod.Board, tap.position))
+    }
+
+    /** A tap on one of the Keypad's numbers: a Dart in the chosen [ring]. */
+    fun tapNumber(number: Int) = tapKey(Dart(number, _ring.value))
+
+    /** A tap on a key of the Keypad that gives [dart] whatever ring is chosen: 25, Bullseye or Miss. */
+    fun tapKey(dart: Dart) {
+        // At once and not when the Dart is saved, so the next tap never finds this Dart's ring.
+        _ring.value = Ring.Single
+        inputs.trySend(Input.Throw(dart, InputMethod.Keypad, position = null))
+    }
+
+    /** Chooses the ring of the next number on the Keypad, and ends a Moment that may cover a key. */
+    fun chooseRing(ring: Ring) {
+        if (_state.value.phase != Phase.InProgress) return
+        _ring.value = ring
+        // One that the screen has not taken up yet keeps its haptic.
+        _state.update { if (it.feedback?.moment != null && it.feedback.played) it.copy(feedback = null) else it }
+    }
+
+    /**
+     * Switches between Board and Keypad input at once, and remembers the choice for this device. If
+     * that fails, the switch still holds for this screen.
+     */
+    fun switchInput() {
+        if (!_state.value.loaded) return
+        _ring.value = Ring.Single
+        _state.update { it.copy(input = if (it.input == InputMethod.Board) InputMethod.Keypad else InputMethod.Board) }
+        viewModelScope.launch {
+            // One at a time, each with the newest choice: the last one wins, also after quick switches.
+            savingInputMethod.withLock {
+                val method = _state.value.input
+                try {
+                    withContext(graph.io) { graph.settings.setInputMethod(method) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logWarning(TAG, "input method not saved: $method ($e)")
+                }
+            }
+        }
     }
 
     fun undo() {
+        _ring.value = Ring.Single
         inputs.trySend(Input.Undo)
     }
 
@@ -171,7 +231,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
         val current = stored ?: return
         val at = graph.clock()
         val intent = when (input) {
-            is Input.Tap -> Intent.ThrowDart(input.tap.dart, InputMethod.Board, input.tap.position, at)
+            is Input.Throw -> Intent.ThrowDart(input.dart, input.method, input.position, at)
             Input.Undo -> Intent.Undo(at)
             Input.Confirm -> Intent.ConfirmCheckout(at)
             Input.Abandon -> Intent.Abandon(at)
@@ -179,9 +239,9 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
         val next = when (val result = current.match.apply(intent)) {
             is ApplyResult.Accepted -> result.match
             is ApplyResult.Rejected -> {
-                if (result.reason == RejectionReason.PositionMismatch && input is Input.Tap) {
+                if (result.reason == RejectionReason.PositionMismatch) {
                     // A bug in tap conversion (board-input spec, "A rejected position is a bug").
-                    logWarning(TAG, "position mismatch: ${input.tap}")
+                    logWarning(TAG, "position mismatch: $input")
                 }
                 return
             }
@@ -195,7 +255,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
         }
         if (saved) {
             val feedback = when (input) {
-                is Input.Tap -> Feedback(++feedbackNumber, momentOf(current.match.state, next.state))
+                is Input.Throw -> Feedback(++feedbackNumber, momentOf(current.match.state, next.state))
                 Input.Confirm -> Feedback(++feedbackNumber, Moment.MatchWon)
                 Input.Undo, Input.Abandon -> null
             }
@@ -205,7 +265,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
         }
     }
 
-    private fun show(match: StoredMatch, feedback: Feedback?) {
+    private fun show(match: StoredMatch, feedback: Feedback?, method: InputMethod = _state.value.input) {
         stored = match
         val state = match.match.state
         val names = namesOf(match.players)
@@ -259,6 +319,7 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
         _state.value = MatchUiState(
             loaded = true,
             phase = state.phase,
+            input = method,
             sides = sides,
             visit = visit,
             marks = marks,

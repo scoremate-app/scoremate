@@ -19,29 +19,29 @@ A **Rematch** skips the setup: same Sides and format, and the Side that did not 
 - Score area on top, input in the thumb zone below.
 - Both Sides keep their place. The Side to throw grows and sits on `primary-container` with its remaining score in `score-xl`; the waiting Side shrinks to one row with `score-md`.
 - Under the scores: three Dart slots of the current Visit (the last Visit's Darts, dimmed, until the next Dart), the Visit's total, and the round Undo button.
-- The ⋯ menu holds Abandon Match and, from step 3, the switch between Board and Keypad input.
+- The ⋯ menu holds the switch between Board and Keypad input, and Abandon Match. It sits at the top right of the input area: beside the board, or to the right of the rings on the Keypad.
 - The score area has a fixed height, so the board keeps its size while one card grows and the other shrinks.
 - No app bar, no logo, no "Next" button: a Visit ends by itself after the third Dart, a Bust or a Checkout.
 
 ## Landscape
 
-- The board (or keypad) in the middle, the first Side's card on the left and the second's on the right. The Side to throw is highlighted by colour, not by size.
+- The board (or the Keypad) in the middle, the first Side's card on the left and the second's on the right. The Side to throw is highlighted by colour, not by size.
 - Each card holds the Side's name and Legs, the remaining score in `score-xl`, the Checkout route under it, and three Dart slots: the current Visit for the Side to throw, the last Visit's Darts, dimmed, for the Side that threw it.
 - The Visit's total stands at the top right of the card in `title`, as tall as the name, so nobody takes it for the remaining score. After a Bust it is 0 in `error`.
 - Text that does not fit a narrow card gets smaller, never cut off or broken into two lines. Only a long name may take two.
-- The round Undo button sits at the bottom right of the board zone, ⋯ at its top right. Neither covers a scoring area.
-- The status and navigation bars are hidden, so the board gets the full height. A swipe from the edge shows them briefly. While they are hidden, going back takes two swipes: Android uses the first one to show the bars.
+- The round Undo button sits at the bottom right of the input area, ⋯ at its top right. Neither covers a scoring area or a key, and neither moves when the input is switched.
+- The status and navigation bars are hidden, so the board or the Keypad gets the full height. A swipe from the edge shows them briefly. While they are hidden, going back takes two swipes: Android uses the first one to show the bars.
 - Nothing sits under the camera cutout, whichever side it is on.
 
 ## Small windows
 
-On a small phone, in split screen or in a floating window, the screen takes the first of these that leaves a board of at least 240 dp:
+On a small phone, in split screen or in a floating window, the screen takes the first of these that leaves room for the chosen input, a board of at least 240 dp or a Keypad with keys of 48 dp:
 
 1. Landscape, if the window is wider than high.
 2. Portrait, as above.
 3. Portrait with one **compact row** for both Sides: both scores in `score-md`, and the Side to throw shown by colour only.
 
-If none does, the compact row stays and a short notice replaces the board: a smaller board could not be hit reliably. ⋯ and Undo stay, and the Match waits unchanged until the window is larger. Dialogs scroll when they do not fit.
+If none does, the compact row stays and a short notice replaces the input: a smaller board or smaller keys could not be hit reliably. The Keypad needs more room than the board, so its notice can appear where the board would still fit. The app never switches the input by itself. ⋯ and Undo stay, and the Match waits unchanged until the window is larger. Dialogs scroll when they do not fit.
 
 ## Board input
 
@@ -50,15 +50,22 @@ If none does, the compact row stays and a short notice replaces the board: a sma
 - The app converts the tap to a position on a real board and asks the core for its value ([ADR-0005](../adr/0005-dart-positions-on-a-real-board.md)).
 - A light haptic tick confirms each Dart once it is saved, unless the Dart triggers a [Moment](moments.md) with a haptic of its own; its dot appears on the board.
 
-## Keypad input (step 3)
+## Keypad input
 
-Same layout in portrait and in the middle zone of landscape:
+Same layout in portrait, at the bottom edge in thumb reach, and in the middle zone of landscape:
 
-1. A connected button group Single / Double / Treble, plus ⋯ (landscape).
+1. A connected button group Single / Double / Treble, with ⋯ to its right.
 2. Numbers 1–20 in four rows of five.
 3. A bottom row: 25, Bullseye, Miss, and in landscape the round Undo in the same corner as on the board.
 
-The ring falls back to Single after every Dart, so a Single is one tap and a Double or Treble two. 25 and Bullseye ignore the ring. Keypad Darts have no position.
+- **Ring:** it falls back to Single after every Dart, so a Single is one tap and a Double or Treble two. Single is also chosen after Undo and whenever the Keypad appears after switching. Rotating keeps the chosen ring. 25, Bullseye and Miss ignore it.
+- **Key sizes:** number keys are 64 dp high where there is room and shrink to 48 dp at the least, with 8 dp between them. All rows shrink together. In portrait the large score cards stay until the keys would fall below 48 dp; only then does the compact row take over.
+- **Taps:** as on the board, only a tap enters a Dart, and each Dart gives the same light tick. Choosing a ring gives none, so a haptic always means that a Dart was entered.
+- Keypad Darts have no position, so the board shows no dot for them.
+
+## Switching the input
+
+The ⋯ menu offers the input that is not shown: "Zum Zahlenfeld wechseln" or "Zur Dartscheibe wechseln". It switches at once, also in the middle of a Visit, and the Match does not change. The device remembers the choice for every Match, new or resumed, also when no Dart follows the switch. Before the first switch it is the board.
 
 ## Checkout route
 
@@ -66,7 +73,7 @@ When the Side to throw has met the In Rule and can finish with the Darts left in
 
 ## The Match-winning Checkout
 
-The Dart that would win the Match opens a small dialog over the input area (in landscape, over the board zone): "<Side> wins the Match", with **Confirm** (filled) and **Undo** (text). Confirming plays the Match-won Moment and flows into the summary. Undo takes the Dart back, as everywhere else.
+The Dart that would win the Match opens a small dialog over the input area: "<Side> wins the Match", with **Confirm** (filled) and **Undo** (text). Confirming plays the Match-won Moment and flows into the summary. Undo takes the Dart back, as everywhere else. While the dialog is open, the board and the Keypad take no taps, and the Keypad is dimmed.
 
 ## Summary
 

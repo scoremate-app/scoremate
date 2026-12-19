@@ -1,13 +1,9 @@
 package scoremate.app.board
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,9 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.input.pointer.changedToUp
-import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -32,7 +25,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
@@ -42,6 +34,8 @@ import org.jetbrains.compose.resources.stringResource
 import scoremate.app.resources.Res
 import scoremate.app.resources.board_no_room
 import scoremate.app.theme.tokens
+import scoremate.app.ui.NoRoomNotice
+import scoremate.app.ui.detectTaps
 import scoremate.core.Board
 import scoremate.core.BoardPosition
 
@@ -80,14 +74,7 @@ fun DartBoard(
         val density = LocalDensity.current
         val radius = boardRadius(constraints.maxWidth.toDouble(), constraints.maxHeight.toDouble(), density.density.toDouble())
         if (radius == null) {
-            Text(
-                stringResource(Res.string.board_no_room),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                // Clear of the ⋯ button in the corner.
-                modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
-            )
+            NoRoomNotice(stringResource(Res.string.board_no_room), Modifier.align(Alignment.Center))
             return@BoxWithConstraints
         }
         val layout = remember(radius, density) { BoardLayout(radius, MIN_RING_WIDTH_DP * density.density) }
@@ -135,28 +122,6 @@ fun DartBoard(
                 drawText(text, topLeft = at)
             }
             for (mark in marks) drawMark(layout, centre, mark, primary, board.black, markRadius)
-        }
-    }
-}
-
-/**
- * Calls [onTap] for a touch that is lifted without having moved further than the system's limit for a
- * tap. Everything else gives nothing (design 5): a swipe, also one that comes back to where it began, a
- * touch that leaves the zone, and one that the system takes over, such as a back gesture.
- */
-private suspend fun PointerInputScope.detectTaps(onTap: (Offset) -> Unit) = awaitEachGesture {
-    val down = awaitFirstDown()
-    down.consume()
-    while (true) {
-        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-        // A touch cancelled by the system arrives as already consumed.
-        val cancelled = change.isConsumed || change.isOutOfBounds(size, Size.Zero)
-        val distance = (change.position - down.position).getDistance()
-        if (cancelled || !isTap(distance, viewConfiguration.touchSlop)) return@awaitEachGesture
-        if (change.changedToUp()) {
-            change.consume()
-            onTap(change.position)
-            return@awaitEachGesture
         }
     }
 }

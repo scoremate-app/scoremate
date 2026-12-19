@@ -263,7 +263,7 @@ internal fun UndoButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifie
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        modifier = modifier.size(56.dp),
+        modifier = modifier.size(UNDO_BUTTON.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = colors.secondaryContainer,
             contentColor = colors.onSecondaryContainer,

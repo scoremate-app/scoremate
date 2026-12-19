@@ -7,6 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import scoremate.app.ui.isTap
 
 /** board-input spec, "No board without room to aim": a board or the notice, never a crash. */
 class BoardRoomTest {

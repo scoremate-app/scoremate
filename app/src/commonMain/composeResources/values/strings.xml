@@ -73,6 +73,12 @@
     <string name="match_menu">Match menu</string>
     <string name="board_description">Dartboard: tap where the dart landed. Beside the board counts as a Miss.</string>
     <string name="board_no_room">Window too small for the dartboard</string>
+    <string name="keypad_no_room">Window too small for the keypad</string>
+    <string name="switch_to_keypad">Switch to keypad</string>
+    <string name="switch_to_board">Switch to dartboard</string>
+    <string name="ring_single">Single</string>
+    <string name="ring_double">Double</string>
+    <string name="ring_treble">Treble</string>
     <string name="miss">Miss</string>
     <string name="not_saved">Not saved</string>
     <string name="legs_won">Legs %1$d</string>

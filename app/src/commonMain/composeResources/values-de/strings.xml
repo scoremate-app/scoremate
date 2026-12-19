@@ -71,6 +71,12 @@
     <string name="match_menu">Match-Menü</string>
     <string name="board_description">Dartscheibe: Tippe, wo der Dart gelandet ist. Neben der Scheibe zählt als Miss.</string>
     <string name="board_no_room">Fenster zu klein für die Dartscheibe</string>
+    <string name="keypad_no_room">Fenster zu klein für das Zahlenfeld</string>
+    <string name="switch_to_keypad">Zum Zahlenfeld wechseln</string>
+    <string name="switch_to_board">Zur Dartscheibe wechseln</string>
+    <string name="ring_single">Single</string>
+    <string name="ring_double">Double</string>
+    <string name="ring_treble">Treble</string>
     <string name="miss">Miss</string>
     <string name="not_saved">Nicht gespeichert</string>
     <string name="legs_won">Legs %1$d</string>

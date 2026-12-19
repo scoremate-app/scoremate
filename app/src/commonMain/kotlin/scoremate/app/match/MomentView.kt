@@ -84,8 +84,8 @@ fun playFeedback(feedback: Feedback?, onPlayed: () -> Unit): ShownMoment? {
 }
 
 /**
- * Bust, 180 or Leg won over the board zone (moments spec, "Look of Bust, 180 and Leg won"). Taps go
- * through it to the board, so nothing here may be a Surface: that swallows touches.
+ * Bust, 180 or Leg won over the input area (moments spec, "Look of Bust, 180 and Leg won"). Taps go
+ * through it to the board or the Keypad, so nothing here may be a Surface: that swallows touches.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

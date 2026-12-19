@@ -5,6 +5,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.CoroutineDispatcher
 import scoremate.store.MatchStore
 import scoremate.store.ProfileStore
+import scoremate.store.SettingsStore
 import scoremate.store.scoreMateDatabase
 
 /**
@@ -23,4 +24,5 @@ class AppGraph(
     private val database = scoreMateDatabase(driver)
     val profiles = ProfileStore(database)
     val matches = MatchStore(database)
+    val settings = SettingsStore(database)
 }

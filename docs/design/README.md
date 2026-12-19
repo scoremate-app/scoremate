@@ -48,7 +48,7 @@ Every screen is checked against both:
 ## Words
 
 - One set of strings in German, English and Spanish from the first screen. The app follows the phone's language, so it has no language setting.
-- Domain words exactly as in the [glossary](../../GLOSSARY.md): Match, Leg, Visit, Dart, Side, Starter, Bull-off, Checkout, Bust, Bullseye, Profile. Never "Runde", "Aufnahme", "Wurf", "Turn" or "Bull". The German UI says "am Zug" for the Side to throw.
+- Domain words exactly as in the [glossary](../../GLOSSARY.md): Match, Leg, Visit, Dart, Side, Starter, Bull-off, Checkout, Bust, Bullseye, Profile. Never "Runde", "Aufnahme", "Wurf", "Turn" or "Bull". The German UI says "am Zug" for the Side to throw and "Zahlenfeld" for the Keypad; code, specs and the glossary say "Keypad".
 - Sentence case, verbs first on buttons ("Starten", "Revanche", "Rückgängig"). *Du* in German, informal *tú* in Spanish.
 - No emoji, no exclamation marks. Moments speak through shape, motion and haptics.
 - Numbers are always formatted by the core: averages show two decimals in the language's style (64,20 in German, 64.20 in English).
