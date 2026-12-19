@@ -46,7 +46,7 @@
 
 ## 4. Texts
 
-- [ ] 4.1 List the new Spanish texts for Paul (design 7). Two are already corrected by Paul on 2026-12-19: "Cambiar al teclado numérico" and "Ventana demasiado pequeña para el teclado numérico". The task stays open until Paul has reviewed all of them and any further corrections are in `values-es/strings.xml`.
+- [x] 4.1 List the new Spanish texts for Paul (design 7). Two are already corrected by Paul on 2026-12-19: "Cambiar al teclado numérico" and "Ventana demasiado pequeña para el teclado numérico". The task stays open until Paul has reviewed all of them and any further corrections are in `values-es/strings.xml`.
 
 ## 5. Integration
 
@@ -55,10 +55,10 @@
   - `PRAGMA user_version` was 1 before and is 2 afterwards
   - the rows of the four old tables are the same before and after
   - Profiles, the remembered setup and the open Match are there in the app, and the Match can be finished with the Keypad
-- [ ] 5.3 Prepare Paul's phone, which has only 0.2.0 from Play and no debug version. Install a debug build of the tag `v0.2.0` on it, built on the same computer as the new one so that both have the same debug key. In it, Paul creates a Profile, begins a Match, leaves it open in the middle of a Visit, and notes the score and the Darts. Verify:
+- [x] 5.3 Prepare Paul's phone, which has only 0.2.0 from Play and no debug version. Install a debug build of the tag `v0.2.0` on it, built on the same computer as the new one so that both have the same debug key. In it, Paul creates a Profile, begins a Match, leaves it open in the middle of a Visit, and notes the score and the Darts. Verify:
   - `adb shell dumpsys package de.scoremate.app.debug` shows the version of 0.2.0
   - the Play version `de.scoremate.app` is still installed beside it, with its data unchanged
-- [ ] 5.4 Only after 5.3: install the new debug build over it with `adb install -r`, without uninstalling, and Paul plays a Match with the Keypad. Verified when Paul confirms:
+- [x] 5.4 Only after 5.3: install the new debug build over it with `adb install -r`, without uninstalling, and Paul plays a Match with the Keypad. Verified when Paul confirms:
   - the Profile and the Match from 5.3 are still there, with the same score and Darts, and the Match can be played on and finished
   - large cards and a comfortable key size in portrait on the Pixel 11 Pro
   - landscape, and switching in the middle of a Visit
@@ -70,3 +70,4 @@
 - Archive the change once 5.4 is confirmed; `keypad-input` then becomes a main spec.
 - After archive, change the Purpose of `openspec/specs/match-screen/spec.md` so that it names Board and Keypad input.
 - Next change: Settings and colour themes, using the same `settings` table. It also carries the release of v0.3.0 with version numbers, release note and the "Update check" in `docs/release.md`.
+- Fix in the same change, as decided by Paul on 2026-12-19: at the largest font size, "Legs 0" is cut off on the large cards in portrait (`PortraitCard` in `Scores.kt`). The fault is already in 0.2.0. It was seen on the emulator at font scale 2.0.
