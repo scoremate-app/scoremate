@@ -99,4 +99,24 @@
     <string name="moment_bust">Bust</string>
     <string name="moment_checkout">Checkout</string>
     <string name="moment_180">180</string>
+
+    <!-- Einstellungen -->
+    <string name="settings">Einstellungen</string>
+    <string name="colour">Farbe</string>
+    <string name="colour_indigo">Indigo</string>
+    <string name="colour_green">Grün</string>
+    <string name="colour_amber">Bernstein</string>
+    <string name="colour_slate">Schiefer</string>
+    <string name="brightness">Helligkeit</string>
+    <string name="brightness_system">System</string>
+    <string name="brightness_dark">Dunkel</string>
+    <string name="brightness_light">Hell</string>
+    <string name="licences">Lizenzen</string>
+    <string name="version">Version</string>
+    <string name="source_code">Quellcode</string>
+    <string name="libraries">Bibliotheken</string>
+    <plurals name="modules">
+        <item quantity="one">%1$d Modul</item>
+        <item quantity="other">%1$d Module</item>
+    </plurals>
 </resources>

@@ -52,7 +52,7 @@
 
 `ScoreMateTheme(look)` picks one of eight schemes; for System it asks `isSystemInDarkTheme()`. `uiMode` joins `configChanges`, so a switch by the phone only recomposes, and dialogs, sheets and a running Moment stay. On phones without a dark mode `isSystemInDarkTheme()` is false, so System means light.
 
-The system bar icons follow the scheme through `isAppearanceLightStatusBars` and `isAppearanceLightNavigationBars`, set beside `HideSystemBars` in `SystemBars.android.kt`. They stay set while the bars are hidden, so swiped-in bars are right too. Sheets and dialogs are windows of their own, so they are checked separately (task 6.3).
+The system bar icons follow the scheme through `isAppearanceLightStatusBars` and `isAppearanceLightNavigationBars`, set beside `HideSystemBars` in `SystemBars.android.kt`. While the bars are hidden, their icons are light in every variant: Android lays a dark veil under swiped-in bars, and dark buttons of the three-button navigation cannot be read on it. `enableEdgeToEdge` puts back its first style at every change of the configuration, so a hidden view in the window sets the icons again after it. Sheets and dialogs are windows of their own, so they are checked separately (task 6.3).
 
 ### 5. Eight schemes in code, and roles with a name
 
@@ -76,6 +76,8 @@ The ring keys keep `primary` because they are keys that are pressed all the time
 The dot's colour depends on the colour but not on the brightness, so it becomes a value in `ScoreMateTokens`: the `primary` of the dark scheme.
 
 Tonal buttons and filled Dart slots stay `secondary-container`. They are not choices.
+
+The ⋯ menu in the Match and the menu "Mehr" in the Setup use `surface-container-highest`, as the dialogs do. Material's own role for menus, `surface-container`, is also the colour of the cards, and in the dark variants the menus hardly stood out (Paul, 2026-12-20).
 
 ### 6. The contrast test
 
@@ -139,18 +141,25 @@ No library in the app brings a NOTICE file that would have to be shown as well. 
 
 ### 10. "Legs 0" at the largest font size
 
-The row of name and Legs in `PortraitCard` is 52 dp high, for 28 + 16 = 44 sp of text. At a large font size the text needs more, and the second line is cut off. Both lines get a fixed share of the 52 dp and shrink into it with `TextAutoSize`, with relative line heights, as `CompactCards` does for its scores. Up to the size at which 44 sp fit into 52 dp, nothing changes. The card's height is a constant that `matchLayoutFor` uses, so it must not grow: otherwise the board shrinks or the layout changes.
+The row of name and Legs in `PortraitCard` is 52 dp high, for 28 + 16 = 44 sp of text. At a large font size the text needs more, and the second line is cut off. Both lines shrink by the same share, so that together they fit into the 52 dp. `TextAutoSize` is not used for the name, because it would also shrink a long name that is only too wide; such a name still ends with an ellipsis at its normal size. Up to the size at which 44 sp fit into 52 dp, nothing changes. The card's height is a constant that `matchLayoutFor` uses, so it must not grow: otherwise the board shrinks or the layout changes.
 
 `CompactCards` and `LandscapeCard` use the same "Legs" line and are looked at too. If it is cut off there, it is fixed the same way.
 
+**The Visit** has the same fault, found while looking at the screenshots and added after Paul's review:
+
+- The total in the Visit row has a fixed width of 48 dp and did not shrink, so "180" showed as "18". It now shrinks to that width. The width stays fixed, so the Dart slots do not move when the total appears.
+- In landscape, "Bullseye" in a Dart slot was cut off, because its smallest size of 6 sp grows with the phone's font size. The limit is now 3 sp, which is 6 dp at the largest font size: what the narrowest card (148 dp) needs.
+- The total on the landscape cards takes the width it needs from the name and was never cut off.
+- The name beside it broke inside words ("M" / "ax"), because `TextAutoSize` counts such a break as fitting. `fitName` now chooses size and lines itself: the largest size at which the words fit on two lines, down to 9 dp, then "…". The limit is in dp, so it does not grow with the phone's font size. At 9 dp "Maximilian" fits beside "180" on the 148 dp card at the largest font size. Screen readers always get the whole name.
+
 ### 11. Words
 
-| German | English | Spanish (proposal, Paul reviews) |
+| German | English | Spanish (reviewed by Paul) |
 |---|---|---|
 | Einstellungen | Settings | Ajustes |
 | Farbe | Colour | Color |
 | Indigo, Grün, Bernstein, Schiefer | Indigo, Green, Amber, Slate | Índigo, Verde, Ámbar, Pizarra |
-| Helligkeit | Brightness | Brillo |
+| Helligkeit | Brightness | Apariencia |
 | System, Dunkel, Hell | System, Dark, Light | Sistema, Oscuro, Claro |
 | Lizenzen | Licences | Licencias |
 | Quellcode | Source code | Código fuente |

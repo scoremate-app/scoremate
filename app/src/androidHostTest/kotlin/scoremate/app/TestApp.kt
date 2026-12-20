@@ -50,7 +50,17 @@ class TestApp(
 
     var now = 1_000L
 
-    val graph = AppGraph(driver, clock = { now++ }, random = FixedRandom(drawnSide), io = io)
+    /** What the build lists as the app's libraries; `null` for a list that cannot be read. */
+    var libraryReport: String? = "[]"
+
+    val graph = AppGraph(
+        driver,
+        clock = { now++ },
+        random = FixedRandom(drawnSide),
+        io = io,
+        version = "1.2.3",
+        libraryReport = { libraryReport ?: error("no report") },
+    )
 
     /** Lets everything that waits for the database happen, when it is slow. */
     fun finishSaving() = dispatcher.scheduler.advanceUntilIdle()

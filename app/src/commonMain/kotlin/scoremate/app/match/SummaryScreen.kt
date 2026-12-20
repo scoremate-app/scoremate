@@ -48,6 +48,7 @@ import scoremate.app.resources.wins
 import scoremate.app.text
 import scoremate.app.theme.tabular
 import scoremate.app.theme.tokens
+import scoremate.app.ui.OneLine
 import scoremate.core.Language
 import scoremate.core.format
 

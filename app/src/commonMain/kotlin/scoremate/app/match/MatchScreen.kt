@@ -296,7 +296,11 @@ private fun MatchMenu(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { onOpen(false) }) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { onOpen(false) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
             DropdownMenuItem(
                 text = { Text(stringResource(if (input == InputMethod.Keypad) Res.string.switch_to_board else Res.string.switch_to_keypad)) },
                 onClick = { onOpen(false); onSwitchInput() },

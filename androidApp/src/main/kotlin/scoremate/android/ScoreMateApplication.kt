@@ -14,6 +14,9 @@ class ScoreMateApplication : Application() {
             clock = System::currentTimeMillis,
             random = Random.Default,
             io = Dispatchers.IO,
+            version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(),
+            // Made by Licensee (build.gradle.kts).
+            libraryReport = { assets.open("app/cash/licensee/artifacts.json").bufferedReader().use { it.readText() } },
         )
     }
 }

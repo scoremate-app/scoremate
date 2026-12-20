@@ -100,4 +100,24 @@
     <string name="moment_bust">Bust</string>
     <string name="moment_checkout">Checkout</string>
     <string name="moment_180">180</string>
+
+    <!-- Ajustes -->
+    <string name="settings">Ajustes</string>
+    <string name="colour">Color</string>
+    <string name="colour_indigo">Índigo</string>
+    <string name="colour_green">Verde</string>
+    <string name="colour_amber">Ámbar</string>
+    <string name="colour_slate">Pizarra</string>
+    <string name="brightness">Apariencia</string>
+    <string name="brightness_system">Sistema</string>
+    <string name="brightness_dark">Oscuro</string>
+    <string name="brightness_light">Claro</string>
+    <string name="licences">Licencias</string>
+    <string name="version">Versión</string>
+    <string name="source_code">Código fuente</string>
+    <string name="libraries">Bibliotecas</string>
+    <plurals name="modules">
+        <item quantity="one">%1$d módulo</item>
+        <item quantity="other">%1$d módulos</item>
+    </plurals>
 </resources>

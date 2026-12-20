@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The background of the start picture: `surface` of each variant. They repeat ColorSchemes.kt, because
+     Android draws the start picture before any code runs; StartThemesTest compares them.
+     `…_system` follows the phone: light here, dark in values-night. -->
+<resources>
+    <color name="start_indigo_dark">#12131A</color>
+    <color name="start_indigo_light">#FBF8FF</color>
+    <color name="start_indigo_system">@color/start_indigo_light</color>
+    <color name="start_green_dark">#0F1511</color>
+    <color name="start_green_light">#F5FBF4</color>
+    <color name="start_green_system">@color/start_green_light</color>
+    <color name="start_amber_dark">#18130A</color>
+    <color name="start_amber_light">#FFF8F3</color>
+    <color name="start_amber_system">@color/start_amber_light</color>
+    <color name="start_slate_dark">#131315</color>
+    <color name="start_slate_light">#FBF9FA</color>
+    <color name="start_slate_system">@color/start_slate_light</color>
+
+    <!-- Whether the start picture is light with System. -->
+    <bool name="start_system_is_light">true</bool>
+</resources>

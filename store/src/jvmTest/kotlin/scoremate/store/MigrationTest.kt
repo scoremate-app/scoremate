@@ -155,8 +155,40 @@ class MigrationTest {
     fun settingsAreEmptyAfterVersion1() = withMigrated(1) { f ->
         val settings = SettingsStore(f.db)
         assertEquals(InputMethod.Board, settings.inputMethod())
+        assertEquals(Look(ColorTheme.Indigo, Brightness.Dark), settings.look())
+        for (key in listOf("input_method", "color_theme", "brightness")) {
+            assertEquals(null, f.db.settingsQueries.valueOf(key).executeAsOneOrNull(), key)
+        }
         settings.setInputMethod(InputMethod.Keypad)
         assertEquals(InputMethod.Keypad, settings.inputMethod())
+    }
+
+    // --- Version 2, as the last build before the colours wrote it
+
+    @Test
+    fun keypadAndOpenMatchOfVersion2() = withMigrated(2) { f ->
+        val settings = SettingsStore(f.db)
+        assertEquals(InputMethod.Keypad, settings.inputMethod())
+        assertEquals(Look(ColorTheme.Indigo, Brightness.Dark), settings.look())
+        settings.setColor(ColorTheme.Green)
+        assertEquals(InputMethod.Keypad, settings.inputMethod())
+
+        val stored = f.matches.openMatches().single()
+        assertEquals(listOf("Paul", "Max"), stored.players.map { it.name })
+        assertEquals(Format(301, 2, null, InRule.Straight, OutRule.Double), stored.format)
+        assertEquals(
+            listOf(
+                tap(Dart.treble(20), 0, 1017, 1797775401892),
+                tap(Dart.single(18), 719, 1349, 1797775402205),
+                keypad(Dart.treble(19), 1797775412622),
+                keypad(Dart.treble(20), 1797775620345),
+            ),
+            stored.match.intents,
+        )
+        val state = stored.match.state
+        assertEquals("A", state.sideToThrow)
+        assertEquals(listOf(241, 166), state.sides.map { it.remaining })
+        assertEquals(listOf(Dart.treble(20)), state.currentVisit)
     }
 
     private fun tap(dart: Dart, x: Int, y: Int, at: Long) = board(dart, x, y, at)

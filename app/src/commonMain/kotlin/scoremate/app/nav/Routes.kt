@@ -18,3 +18,13 @@ data class MatchRoute(val matchId: String) : NavKey
 
 @Serializable
 data class SummaryRoute(val matchId: String) : NavKey
+
+@Serializable
+data object SettingsRoute : NavKey
+
+@Serializable
+data object LicencesRoute : NavKey
+
+/** The text of one licence; [id] as in `licenceTextPath`, [title] its name as shown on the Licences page. */
+@Serializable
+data class LicenceTextRoute(val id: String, val title: String) : NavKey

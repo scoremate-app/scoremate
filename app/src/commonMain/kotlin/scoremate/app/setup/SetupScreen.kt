@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -21,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,7 +38,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scoremate.app.PlayerName
 import scoremate.app.resources.Res
-import scoremate.app.resources.back
 import scoremate.app.resources.bull_off
 import scoremate.app.resources.choose_player
 import scoremate.app.resources.draw
@@ -63,11 +60,16 @@ import scoremate.app.resources.start
 import scoremate.app.resources.start_score
 import scoremate.app.resources.who_starts
 import scoremate.app.text
+import scoremate.app.theme.RoleColors
+import scoremate.app.theme.avatar
+import scoremate.app.theme.highlightedAvatar
 import scoremate.app.theme.tokens
 import scoremate.app.ui.BullOffDialog
 import scoremate.app.ui.CentredColumn
 import scoremate.app.ui.ChoiceChip
 import scoremate.app.ui.ConnectedGroup
+import scoremate.app.ui.ScreenHeader
+import scoremate.app.ui.SectionLabel
 import scoremate.core.InRule
 import scoremate.core.OutRule
 import scoremate.store.PlayerChoice
@@ -86,17 +88,7 @@ fun SetupScreen(viewModel: SetupViewModel, onBack: () -> Unit, onStarted: (Strin
             .padding(start = t.space4, end = t.space4, top = t.space6, bottom = t.space4),
         verticalArrangement = Arrangement.spacedBy(t.space4),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // As in the artboard: the 48 dp back button reaches 12 dp into the margin.
-            IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = stringResource(Res.string.back))
-            }
-            Text(
-                stringResource(Res.string.play_new_match),
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.offset(x = (-12).dp + t.space2),
-            )
-        }
+        ScreenHeader(stringResource(Res.string.play_new_match), onBack)
         if (!state.loaded) return@CentredColumn
 
         Column(
@@ -203,7 +195,7 @@ fun SetupScreen(viewModel: SetupViewModel, onBack: () -> Unit, onStarted: (Strin
 @Composable
 private fun Section(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(tokens.space2)) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(label)
         content()
     }
 }
@@ -215,7 +207,11 @@ private fun MoreScores(current: Int, onPick: (Int) -> Unit) {
     val other = current !in SetupViewModel.CHIP_START_SCORES
     Box {
         ChoiceChip(if (other) current.toString() else stringResource(Res.string.more), other, onClick = { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
             for (score in SetupViewModel.ALL_START_SCORES) {
                 DropdownMenuItem(text = { Text(score.toString()) }, onClick = { open = false; onPick(score) })
             }
@@ -230,7 +226,7 @@ private fun PlayerRow(side: Int, choice: PlayerChoice?, name: PlayerName?, shape
     Surface(onClick = onClick, shape = shape, color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth().height(64.dp)) {
         Row(Modifier.padding(horizontal = t.space4), verticalAlignment = Alignment.CenterVertically) {
             val label = name?.text()
-            Avatar(label, highlighted = side == 0)
+            Avatar(label, if (side == 0) colors.highlightedAvatar else colors.avatar)
             Spacer(Modifier.size(t.space3))
             Column(Modifier.weight(1f)) {
                 Text(label ?: stringResource(Res.string.player_number, side + 1), style = MaterialTheme.typography.titleLarge)
@@ -257,12 +253,11 @@ private fun PlayerRow(side: Int, choice: PlayerChoice?, name: PlayerName?, shape
 
 /** A round initial, as in the artboards. */
 @Composable
-fun Avatar(name: String?, highlighted: Boolean) {
-    val colors = MaterialTheme.colorScheme
+fun Avatar(name: String?, role: RoleColors) {
     Surface(
         shape = CircleShape,
-        color = if (highlighted) colors.primaryContainer else colors.surfaceContainerHighest,
-        contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        color = role.container,
+        contentColor = role.content,
         modifier = Modifier.size(40.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {

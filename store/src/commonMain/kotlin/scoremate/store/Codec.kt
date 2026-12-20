@@ -57,4 +57,23 @@ internal object Codec {
     }
 
     fun starterFoundBy(text: String) = StarterFoundBy.entries.single { starterFoundBy(it) == text }
+
+    fun color(color: ColorTheme) = when (color) {
+        ColorTheme.Indigo -> "indigo"
+        ColorTheme.Green -> "green"
+        ColorTheme.Amber -> "amber"
+        ColorTheme.Slate -> "slate"
+    }
+
+    /** `null` for a text this version does not know, as after a restored backup of a later version. */
+    fun color(text: String) = ColorTheme.entries.find { color(it) == text }
+
+    fun brightness(brightness: Brightness) = when (brightness) {
+        Brightness.System -> "system"
+        Brightness.Dark -> "dark"
+        Brightness.Light -> "light"
+    }
+
+    /** `null` for a text this version does not know. */
+    fun brightness(text: String) = Brightness.entries.find { brightness(it) == text }
 }

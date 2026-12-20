@@ -61,7 +61,7 @@ fun DartBoard(
     modifier: Modifier = Modifier,
 ) {
     val board = tokens.board
-    val primary = MaterialTheme.colorScheme.primary
+    val dot = tokens.dartDot
     val outline = MaterialTheme.colorScheme.outlineVariant
     val measurer = rememberTextMeasurer()
     val numberStyle = MaterialTheme.typography.labelLarge.merge(
@@ -121,7 +121,7 @@ fun DartBoard(
                 )
                 drawText(text, topLeft = at)
             }
-            for (mark in marks) drawMark(layout, centre, mark, primary, board.black, markRadius)
+            for (mark in marks) drawMark(layout, centre, mark, dot, board.black, markRadius)
         }
     }
 }
@@ -146,4 +146,5 @@ private fun DrawScope.drawMark(layout: BoardLayout, centre: Offset, mark: BoardM
 }
 
 private const val SEGMENT_SWEEP = 18f
-private const val DIMMED = 0.45f
+/** How opaque the dots of a finished Visit are. */
+internal const val DIMMED = 0.45f

@@ -54,6 +54,10 @@ import scoremate.app.resources.name_too_long
 import scoremate.app.resources.play_as_guest
 import scoremate.app.resources.play_as_guest_named
 import scoremate.app.resources.use_as_new_profile
+import scoremate.app.theme.avatar
+import scoremate.app.theme.avatarOnChosenOption
+import scoremate.app.theme.chosenOption
+import scoremate.app.theme.sheetOption
 import scoremate.app.theme.tokens
 import scoremate.store.Profile
 
@@ -82,7 +86,7 @@ fun PlayerSheetView(
         onDismissRequest = onDismiss,
         // Only fully open or hidden: the name field and the list need the room.
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = colors.surfaceContainerLow,
+        containerColor = colors.sheetOption.container,
     ) {
         Column(
             Modifier
@@ -173,16 +177,17 @@ private fun SheetRow(
 ) {
     val t = tokens
     val colors = MaterialTheme.colorScheme
+    val role = if (chosen) colors.chosenOption else colors.sheetOption
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(t.radiusMd),
-        color = if (chosen) colors.secondaryContainer else Color.Transparent,
-        contentColor = if (chosen) colors.onSecondaryContainer else colors.onSurface,
+        color = role.container,
+        contentColor = role.content,
         modifier = Modifier.fillMaxWidth().height(56.dp),
     ) {
         Row(Modifier.padding(horizontal = t.space3), verticalAlignment = Alignment.CenterVertically) {
             if (initial != null) {
-                Avatar(initial, highlighted = chosen)
+                Avatar(initial, if (chosen) colors.avatarOnChosenOption else colors.avatar)
             } else {
                 Icon(painterResource(Res.drawable.ic_add), contentDescription = null, modifier = Modifier.size(40.dp).padding(8.dp))
             }

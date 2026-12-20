@@ -10,6 +10,13 @@ import androidx.compose.runtime.Composable
 @Composable
 expect fun HideSystemBars()
 
+/**
+ * Makes the window follow the app's look: system bar icons that can be read on it, and the theme's
+ * `surface` behind everything, so that no other colour shows through while rotating or resizing.
+ */
+@Composable
+expect fun WindowFollowsLook(dark: Boolean)
+
 /** The room the system bars take when they are visible, whether or not they are right now. */
 @get:Composable
 expect val systemBarsWhenVisible: WindowInsets

@@ -13,6 +13,9 @@ sqldelight = "2.4.1"
 # Build-time only: uploads release bundles to Play (change release-signing, design 4).
 # 4.x is the line that supports AGP 9.
 gradle-play-publisher = "4.1.2"
+# Build-time only: checks the licences of the app's libraries and lists them for the Licences
+# page (change settings-and-colours, design 8).
+licensee = "1.14.1"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
 
@@ -45,6 +48,7 @@ sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -55,3 +59,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 gradle-play-publisher = { id = "com.github.triplet.play", version.ref = "gradle-play-publisher" }
+licensee = { id = "app.cash.licensee", version.ref = "licensee" }

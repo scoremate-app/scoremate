@@ -53,11 +53,18 @@ Introduced by the OpenSpec change `release-signing` (archived as `openspec/chang
 - **What starts it:** pushing a tag `v<versionName>`. The workflow `.github/workflows/release.yml` runs every check first. Then it builds and uploads in the environment `play`. It stops if the tag does not match `versionName` in `androidApp/build.gradle.kts`.
 - **How CI signs in to Google:** no Google key exists. The workflow exchanges its GitHub identity token for a short-lived token of a service account through Workload Identity Federation. The provider accepts only tokens from this repository, from a `v*` tag and from a job in the environment `play`.
 - **What the service account may do:** in the Play Console it sees only this app. It can view it and release to testing tracks. It cannot release to production, has no account permissions and is no admin. In Google Cloud it has no role and no key.
-- **CI checks on the release variant:** `./gradlew check` runs two release checks on every branch push, every pull request, and every release tag (through `ci.yml`):
+- **CI checks on the release variant:** `./gradlew check` runs these release checks on every branch push, every pull request, and every release tag (through `ci.yml`):
   - `checkNoProprietaryDependencies` covers both the debug and the release runtime classpath.
   - `checkReleasePermissions` fails if the merged release manifest requests any permission besides the app's own `de.scoremate.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds.
+  - `licenseeAndroidDebug` and `licenseeAndroidRelease` (from [Licensee](https://github.com/cashapp/licensee)) fail if a library in the app states no licence or one that is not allowed.
+  - `checkLicenceTexts` fails if a licence that is in use has no text in the app.
 
-  Neither check needs a key.
+  If one of the two licence checks fails for a new library:
+  1. Check whether its licence fits GPL-3.0-or-later. If it does not, or if the library states none, the library cannot be used.
+  2. Add the licence's SPDX identifier as `allow("…")` to `licensee { }` in `androidApp/build.gradle.kts`.
+  3. Add its full text as `app/src/commonMain/composeResources/files/licences/<SPDX identifier>.txt`. The Licences page then lists it without any other change.
+
+  None of these checks needs a key.
 
 ### Releasing a version
 

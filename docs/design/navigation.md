@@ -5,7 +5,7 @@
 The app shows one [Space](../../GLOSSARY.md#identity) at a time: the offline Space on this device, or a server Space. A switcher in the top right, like the account avatar in Google apps, picks it. The rules are in [domain-decisions.md](../domain-decisions.md#spaces-offline-and-servers); in short:
 
 - Every tab shows only the selected Space's content, never mixed.
-- The same menu holds the settings. Colour and Caller apply to the whole device; logging in and out applies per server; Operator screens appear only for an Operator.
+- Once the switcher exists, its menu holds the [Settings](#settings), which the gear opens until then. Colour and Caller apply to the whole device; logging in and out applies per server; Operator screens appear only for an Operator.
 - The app remembers the last Space. An unreachable server shows a notice with a button back to Offline, but never on the Match screen.
 - The browser client is a server Space without the switcher.
 
@@ -34,6 +34,17 @@ The list of recent Matches lives in Stats, not on Play.
 
 In landscape, Play is one centred column of at most 560 dp, like the Setup.
 
+## Settings
+
+A gear at the top right of Play opens Settings directly, without a menu. It scrolls with the title. Settings is one page with a back arrow:
+
+1. **Colour** (Farbe): four circles, one for each [colour theme](README.md#colour).
+2. **Brightness** (Helligkeit): System, Dark or Light.
+3. **Licences** (Lizenzen): a page with ScoreMate's own licence and source code, the font, the icons and every library in the app. Each licence opens its full text, also without a network.
+4. **Version**.
+
+A tap on a colour or a brightness applies at once, so there is no save button. Switching between Board and Keypad stays in the Match's ⋯ menu, and the language follows the phone.
+
 ## Back and leaving
 
 - The back gesture on the Match screen returns to Play without a dialog (in landscape it takes [two swipes](match-screen.md#landscape)). Every Dart is already saved, so the Match is simply open.
@@ -41,7 +52,7 @@ In landscape, Play is one centred column of at most 560 dp, like the Setup.
 
 ## What exists when
 
-- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty for the switcher.
-- **Step 3:** the top-right menu arrives, holding only Settings (colour theme, light and dark).
+- **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty.
+- **Step 3:** the gear at the top right of Play, which opens Settings with colour, brightness, licences and version.
 - **Step 4:** the tab bar with Stats (statistics, Match history, Profile management, export).
-- **Later:** Tournaments, Practice games, and the Space switcher with the first online change.
+- **Later:** Tournaments, Practice games, and the Space switcher with the first online change. It takes the gear's place, and Settings moves into its menu.

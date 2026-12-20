@@ -28,7 +28,7 @@ A **Rematch** skips the setup: same Sides and format, and the Side that did not 
 - The board (or the Keypad) in the middle, the first Side's card on the left and the second's on the right. The Side to throw is highlighted by colour, not by size.
 - Each card holds the Side's name and Legs, the remaining score in `score-xl`, the Checkout route under it, and three Dart slots: the current Visit for the Side to throw, the last Visit's Darts, dimmed, for the Side that threw it.
 - The Visit's total stands at the top right of the card in `title`, as tall as the name, so nobody takes it for the remaining score. After a Bust it is 0 in `error`.
-- Text that does not fit a narrow card gets smaller, never cut off or broken into two lines. Only a long name may take two.
+- Text that does not fit a narrow card gets smaller, never cut off or broken into two lines. Only a name of several words may take two, and it breaks between words, never inside one. A single word that is too long even at the smallest size ends in "…".
 - The round Undo button sits at the bottom right of the input area, ⋯ at its top right. Neither covers a scoring area or a key, and neither moves when the input is switched.
 - The status and navigation bars are hidden, so the board or the Keypad gets the full height. A swipe from the edge shows them briefly. While they are hidden, going back takes two swipes: Android uses the first one to show the bars.
 - Nothing sits under the camera cutout, whichever side it is on.

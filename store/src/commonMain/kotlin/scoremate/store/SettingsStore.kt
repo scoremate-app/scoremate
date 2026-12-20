@@ -17,7 +17,25 @@ class SettingsStore(private val db: ScoreMateDatabase) {
         queries.put(INPUT, Codec.input(method))
     }
 
+    /** The colour and the brightness chosen last, each on its own; the default for one without a choice the app knows. */
+    fun look(): Look = Look(
+        color = queries.valueOf(COLOR).executeAsOneOrNull()?.let(Codec::color) ?: Look.DEFAULT.color,
+        brightness = queries.valueOf(BRIGHTNESS).executeAsOneOrNull()?.let(Codec::brightness) ?: Look.DEFAULT.brightness,
+    )
+
+    /** Remembers [color]. Throws if the write fails; then nothing changes. */
+    fun setColor(color: ColorTheme) {
+        queries.put(COLOR, Codec.color(color))
+    }
+
+    /** Remembers [brightness]. Throws if the write fails; then nothing changes. */
+    fun setBrightness(brightness: Brightness) {
+        queries.put(BRIGHTNESS, Codec.brightness(brightness))
+    }
+
     private companion object {
         const val INPUT = "input_method"
+        const val COLOR = "color_theme"
+        const val BRIGHTNESS = "brightness"
     }
 }

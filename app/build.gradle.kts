@@ -40,6 +40,7 @@ kotlin {
             implementation(libs.androidx.navigation3.ui)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.core)
+            implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -59,7 +60,12 @@ compose.resources {
     publicResClass = false
 }
 
-// The strings parity test reads the three strings.xml files from the source tree.
+// Some host tests compare the code with files: the three strings.xml, the fonts and licence texts,
+// the repository's LICENSE, the design tokens, and the start themes of :androidApp.
 tasks.withType<Test>().configureEach {
     systemProperty("scoremate.composeResources", file("src/commonMain/composeResources").absolutePath)
+    systemProperty("scoremate.repository", rootDir.absolutePath)
+    inputs.dir("src/commonMain/composeResources").withPropertyName("composeResources").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("../LICENSE", "../docs/design/tokens.json", fileTree("../androidApp/src/main/res") { include("values*/*.xml") })
+        .withPropertyName("repositoryFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }

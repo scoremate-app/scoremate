@@ -47,8 +47,11 @@ import scoremate.app.resources.ring_double
 import scoremate.app.resources.ring_single
 import scoremate.app.resources.ring_treble
 import scoremate.app.text
+import scoremate.app.theme.chosenRingKey
+import scoremate.app.theme.ringKey
 import scoremate.app.theme.tabular
 import scoremate.app.theme.tokens
+import scoremate.app.ui.OneLine
 import scoremate.app.ui.NoRoomNotice
 import scoremate.app.ui.detectTaps
 import scoremate.core.Dart
@@ -135,10 +138,10 @@ private fun Rings(chosen: Ring, enabled: Boolean, onRing: (Ring) -> Unit, modifi
                     Ring.Treble -> ButtonGroupDefaults.connectedTrailingButtonShapes(RoundedCornerShape(inner, outer, outer, inner))
                 },
                 colors = ToggleButtonDefaults.colors(
-                    containerColor = colors.secondaryContainer,
-                    contentColor = colors.onSecondaryContainer,
-                    checkedContainerColor = colors.primary,
-                    checkedContentColor = colors.onPrimary,
+                    containerColor = colors.ringKey.container,
+                    contentColor = colors.ringKey.content,
+                    checkedContainerColor = colors.chosenRingKey.container,
+                    checkedContentColor = colors.chosenRingKey.content,
                 ),
                 contentPadding = PaddingValues(horizontal = t.space1),
                 modifier = Modifier.weight(1f).fillMaxHeight().semantics { role = Role.RadioButton },

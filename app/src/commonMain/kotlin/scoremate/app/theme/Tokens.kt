@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class ScoreMateTokens(
     val board: BoardColors = BoardColors(),
+    /** A Dart's dot on the board, see [dartDotFor]. */
+    val dartDot: Color = Color.Unspecified,
     val space1: Dp = 4.dp,
     val space2: Dp = 8.dp,
     val space3: Dp = 12.dp,

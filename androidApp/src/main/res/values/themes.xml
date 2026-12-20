@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window until the app draws: indigo dark, the look without a choice. On Android 8 to 11 it may
+         show briefly, also with Light chosen. From Android 12 on it is covered by the start picture. -->
+    <style name="Theme.ScoreMate" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/start_indigo_dark</item>
+    </style>
+</resources>

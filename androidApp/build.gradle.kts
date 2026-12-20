@@ -1,5 +1,7 @@
+import app.cash.licensee.LicenseeTask
 import com.android.build.api.artifact.SingleArtifact
 import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+import groovy.json.JsonSlurper
 
 // The Android application (docs/release.md). It holds no screens: those live in :app.
 // AGP 9 compiles Kotlin itself, so no Kotlin plugin is applied here.
@@ -7,6 +9,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.gradle.play.publisher)
+    alias(libs.plugins.licensee)
 }
 
 // Release builds are signed with the upload key (docs/release.md, change release-signing,
@@ -88,6 +91,15 @@ dependencies {
     implementation(projects.store)
     implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.core)
+}
+
+// Checks the licence of every library in the app and puts the list into the app as the asset
+// app/cash/licensee/artifacts.json, which the Licences page reads (change settings-and-colours,
+// design 8). `check` fails for a library whose licence is missing or not allowed here. Before
+// allowing another one, see "CI checks on the release variant" in docs/release.md.
+licensee {
+    allow("Apache-2.0")
+    bundleAndroidAsset.set(true)
 }
 
 // Fails a release build that would otherwise come out unsigned, naming the missing properties.
@@ -185,4 +197,35 @@ androidComponents {
     }
 }
 
-tasks.named("check") { dependsOn(checkNoProprietaryDependencies, checkReleasePermissions) }
+// Every licence in Licensee's report has its text in the app, where the Licences page opens it
+// (change settings-and-colours, design 9). The texts are named after the SPDX identifier.
+val checkLicenceTexts = tasks.register("checkLicenceTexts") {
+    group = "verification"
+    description = "Fails if a library's licence has no text in the app."
+    val reports = files(tasks.withType<LicenseeTask>().named { it.startsWith("licenseeAndroid") }.map { it.jsonOutput })
+    val texts = fileTree(project(":app").file("src/commonMain/composeResources/files/licences")) { include("*.txt") }
+    inputs.files(reports).withPropertyName("reports").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(texts).withPropertyName("texts").withPathSensitivity(PathSensitivity.RELATIVE)
+    doLast {
+        val available = texts.files.filter { it.length() > 0 }.map { it.name.removeSuffix(".txt") }.toSet()
+        check(reports.files.isNotEmpty()) { "Licensee made no report." }
+        for (report in reports.files) {
+            // Libraries by the licence they need a text for; one without an SPDX identifier is named as it is.
+            val needed = (JsonSlurper().parse(report) as List<*>).map { it as Map<*, *> }.flatMap { library ->
+                val module = "${library["groupId"]}:${library["artifactId"]}"
+                val known = (library["spdxLicenses"] as? List<*>).orEmpty().map { (it as Map<*, *>)["identifier"].toString() }
+                val unknown = (library["unknownLicenses"] as? List<*>).orEmpty().map { (it as Map<*, *>).values.joinToString(" ") }
+                (known + unknown).ifEmpty { listOf("no licence stated") }.map { it to module }
+            }.groupBy({ it.first }, { it.second })
+            val missing = needed.filterKeys { it !in available }
+            check(missing.isEmpty()) {
+                missing.entries.joinToString("\n", prefix = "No text in app/src/commonMain/composeResources/files/licences/ for:\n") { (licence, modules) ->
+                    "  $licence (${modules.take(3).joinToString()}${if (modules.size > 3) " and ${modules.size - 3} more" else ""})"
+                }
+            }
+            println("${report.parentFile.name}: ${needed.keys.joinToString()} of ${needed.values.flatten().size} libraries in the app.")
+        }
+    }
+}
+
+tasks.named("check") { dependsOn(checkNoProprietaryDependencies, checkReleasePermissions, checkLicenceTexts) }

@@ -20,9 +20,14 @@ class AppGraph(
     val random: Random,
     /** Where the database is read and written; never the main thread. */
     val io: CoroutineDispatcher,
+    /** The version name of the installed app, for Settings. */
+    val version: String,
+    /** Reads the list of libraries that the build put into the app. Called on [io]; may throw. */
+    val libraryReport: () -> String,
 ) {
     private val database = scoreMateDatabase(driver)
     val profiles = ProfileStore(database)
     val matches = MatchStore(database)
     val settings = SettingsStore(database)
+    val look = LookSettings(settings, io)
 }

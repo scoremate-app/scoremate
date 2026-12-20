@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The start picture from Android 12 on, one theme for each choice (settings-and-colours, design 3).
+     Android remembers the last one set with SplashScreen.setSplashScreenTheme BY ITS NAME, also across
+     updates: never rename or remove one. -->
+<resources>
+    <style name="Start" parent="@style/Theme.ScoreMate">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Start.Indigo.System" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_indigo_system</item>
+        <item name="android:windowBackground">@color/start_indigo_system</item>
+        <item name="android:windowLightStatusBar">@bool/start_system_is_light</item>
+        <item name="android:windowLightNavigationBar">@bool/start_system_is_light</item>
+    </style>
+
+    <style name="Start.Indigo.Dark" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_indigo_dark</item>
+        <item name="android:windowBackground">@color/start_indigo_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Start.Indigo.Light" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_indigo_light</item>
+        <item name="android:windowBackground">@color/start_indigo_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Start.Green.System" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_green_system</item>
+        <item name="android:windowBackground">@color/start_green_system</item>
+        <item name="android:windowLightStatusBar">@bool/start_system_is_light</item>
+        <item name="android:windowLightNavigationBar">@bool/start_system_is_light</item>
+    </style>
+
+    <style name="Start.Green.Dark" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_green_dark</item>
+        <item name="android:windowBackground">@color/start_green_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Start.Green.Light" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_green_light</item>
+        <item name="android:windowBackground">@color/start_green_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Start.Amber.System" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_amber_system</item>
+        <item name="android:windowBackground">@color/start_amber_system</item>
+        <item name="android:windowLightStatusBar">@bool/start_system_is_light</item>
+        <item name="android:windowLightNavigationBar">@bool/start_system_is_light</item>
+    </style>
+
+    <style name="Start.Amber.Dark" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_amber_dark</item>
+        <item name="android:windowBackground">@color/start_amber_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Start.Amber.Light" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_amber_light</item>
+        <item name="android:windowBackground">@color/start_amber_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Start.Slate.System" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_slate_system</item>
+        <item name="android:windowBackground">@color/start_slate_system</item>
+        <item name="android:windowLightStatusBar">@bool/start_system_is_light</item>
+        <item name="android:windowLightNavigationBar">@bool/start_system_is_light</item>
+    </style>
+
+    <style name="Start.Slate.Dark" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_slate_dark</item>
+        <item name="android:windowBackground">@color/start_slate_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Start.Slate.Light" parent="@style/Start">
+        <item name="android:windowSplashScreenBackground">@color/start_slate_light</item>
+        <item name="android:windowBackground">@color/start_slate_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- System on a dark phone, see values/start_colors.xml. -->
+<resources>
+    <color name="start_indigo_system">@color/start_indigo_dark</color>
+    <color name="start_green_system">@color/start_green_dark</color>
+    <color name="start_amber_system">@color/start_amber_dark</color>
+    <color name="start_slate_system">@color/start_slate_dark</color>
+    <bool name="start_system_is_light">false</bool>
+</resources>

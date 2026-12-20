@@ -52,6 +52,15 @@ In the player sheet, the row of the chosen Profile SHALL be filled with `seconda
 - **WHEN** Paul is Player 1 and the sheet for Player 1 is opened in light indigo
 - **THEN** Paul's row stands out from the sheet, and the avatar with its letter stands out from the row
 
+### Requirement: Menus stand out
+
+The ⋯ menu in the Match and the menu "Mehr" in the Setup SHALL have the same background as the dialogs, `surface-container-highest`, in all eight variants.
+
+#### Scenario: Menu in a dark variant
+
+- **WHEN** the ⋯ menu is opened over the board in dark slate
+- **THEN** it stands out from the cards and the area around the board
+
 ### Requirement: Contrast limits
 
 In all eight variants, text SHALL have at least 4.5:1 contrast to its background. At least 3:1 SHALL be kept by Dart dots, current and dimmed, against the board's black, by the ring of the current dots against the other fields, by "Starten" against its card, by everything chosen (option, Profile, ring key) against what is not, and by the chosen Profile's avatar against its row. The build SHALL fail when a variant falls below a limit.
@@ -77,7 +86,7 @@ From the first frame the app draws, it SHALL show the chosen look. Until the cho
 
 ### Requirement: System bars can be read
 
-The icons of the status and navigation bars SHALL be dark in light variants and light in dark ones, following the app's look and not the phone's. This SHALL also hold for bars that are swiped in over the landscape Match screen, and while a sheet or dialog is open.
+The icons of the status and navigation bars SHALL be dark in light variants and light in dark ones, following the app's look and not the phone's. This SHALL also hold while a sheet or dialog is open. Bars that are swiped in over the landscape Match screen SHALL have light icons in every variant, because Android lays a dark veil under them.
 
 #### Scenario: Light app on a dark phone
 

@@ -17,7 +17,7 @@ Every library in the app also asks that its licence is passed on with the app. S
   - Chosen options use `secondary`: in chips, in connected groups and for the chosen Profile in the player sheet. Today's role is as weak as 1.05:1 against what is next to it. The avatar in the chosen Profile's row gets the two colours the other way round. Single, Double and Treble on the Keypad keep `primary`.
 - **A licence list that keeps itself correct.** It is made from the app's real dependencies at build time with [Licensee](https://github.com/cashapp/licensee) (Apache-2.0). `check` fails when a library has a licence that is missing or not allowed. Only the font and the symbols are listed by hand, and a test fails for a font file without a licence text.
 - **An automatic contrast test** for all eight variants; its limits are below.
-- **Bug fix:** at the largest font size, "Legs 0" is no longer cut off on the large cards in portrait. The fault is already in 0.2.0.
+- **Bug fix:** at the largest font size, "Legs 0" is no longer cut off on the large cards in portrait. The same goes for the total of the Visit in portrait ("180" showed as "18") and for "Bullseye" in the Dart slots in landscape. Names on the landscape cards no longer break inside a word. These faults are already in 0.2.0.
 - **Release 0.3.0** with version code 12. Its German release note covers the Keypad and the colours. The [update check](../../../docs/release.md#update-check) is done for the first time, with an open Match in 0.2.0 from Play.
 
 ### Contrast limits
@@ -70,7 +70,7 @@ The test proves the colour pairs, not what a screen does with them. So every exi
 - `android-app`: the look is no longer fixed to indigo dark.
 - `play-screen`: the top-right corner holds the gear, and "Starten" has inverted colours.
 - `board-input`: the colour of the Dart dots.
-- `match-screen`: the largest font size cuts nothing off on the portrait cards.
+- `match-screen`: the largest font size cuts nothing off on the portrait cards, nor the Darts and the total of a Visit, and no name breaks inside a word in landscape.
 - `match-storage`: colour and brightness are remembered, and what an update from 0.2.0 keeps.
 - `android-release`: the licence check is one of the checks a release must pass.
 

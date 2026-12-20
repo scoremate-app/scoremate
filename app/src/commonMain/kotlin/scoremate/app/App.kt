@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
@@ -23,20 +25,28 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
+import scoremate.app.licences.LicenceTextScreen
+import scoremate.app.licences.LicencesScreen
+import scoremate.app.licences.LicencesViewModel
 import scoremate.app.match.MatchScreen
 import scoremate.app.match.MatchViewModel
 import scoremate.app.match.MatchWonMoment
 import scoremate.app.match.MatchWonOverlay
 import scoremate.app.match.SummaryScreen
+import scoremate.app.nav.LicenceTextRoute
+import scoremate.app.nav.LicencesRoute
 import scoremate.app.nav.MatchRoute
 import scoremate.app.nav.PlayRoute
+import scoremate.app.nav.SettingsRoute
 import scoremate.app.nav.SetupRoute
 import scoremate.app.nav.SummaryRoute
 import scoremate.app.play.PlayScreen
 import scoremate.app.play.PlayViewModel
+import scoremate.app.settings.SettingsScreen
 import scoremate.app.setup.SetupScreen
 import scoremate.app.setup.SetupViewModel
 import scoremate.app.theme.ScoreMateTheme
+import scoremate.app.theme.isDark
 
 /**
  * The routes for saving the back stack: when Android ends the app in the background, the same
@@ -49,14 +59,23 @@ private val routes = SavedStateConfiguration {
             subclass(SetupRoute::class)
             subclass(MatchRoute::class)
             subclass(SummaryRoute::class)
+            subclass(SettingsRoute::class)
+            subclass(LicencesRoute::class)
+            subclass(LicenceTextRoute::class)
         }
     }
 }
 
-/** The whole app: Play, Setup, Match and summary on one saved back stack (design 7). */
+/**
+ * The whole app: Play, Setup, Match, summary and Settings on one saved back stack (design 7). It shows
+ * nothing until the chosen look is read; then, with the first frame it wants drawn, it calls [onReady].
+ */
 @Composable
-fun App(graph: AppGraph) {
-    ScoreMateTheme {
+fun App(graph: AppGraph, onReady: () -> Unit) {
+    val look = graph.look.look.collectAsState().value ?: return
+    ScoreMateTheme(look) {
+        WindowFollowsLook(dark = look.isDark)
+        SideEffect(onReady)
         val language = languageFor(LocalLocale.current.language)
         val backStack = rememberNavBackStack(routes, PlayRoute)
         val matchWon = remember { MatchWonMoment() }
@@ -75,6 +94,7 @@ fun App(graph: AppGraph) {
                             onResume = { backStack.add(MatchRoute(it)) },
                             onNewMatch = { backStack.add(SetupRoute) },
                             onStarted = { backStack.add(MatchRoute(it)) },
+                            onSettings = { backStack.open(SettingsRoute) },
                         )
                     }
                     entry<SetupRoute> { route ->
@@ -92,6 +112,26 @@ fun App(graph: AppGraph) {
                             onLeave = { backStack.remove(route) },
                         )
                     }
+                    entry<SettingsRoute> { route ->
+                        SettingsScreen(
+                            look = look,
+                            version = graph.version,
+                            onColor = graph.look::choose,
+                            onBrightness = graph.look::choose,
+                            onLicences = { backStack.open(LicencesRoute) },
+                            onBack = { backStack.remove(route) },
+                        )
+                    }
+                    entry<LicencesRoute> { route ->
+                        LicencesScreen(
+                            viewModel = viewModel { LicencesViewModel(graph) },
+                            onText = { id, title -> backStack.open(LicenceTextRoute(id, title)) },
+                            onBack = { backStack.remove(route) },
+                        )
+                    }
+                    entry<LicenceTextRoute> { route ->
+                        LicenceTextScreen(route.id, route.title, graph.io, onBack = { backStack.remove(route) })
+                    }
                     // No transition: the Match-won Moment leads here, or nothing does.
                     entry<SummaryRoute>(metadata = NavDisplay.transitionSpec { EnterTransition.None togetherWith ExitTransition.None }) { route ->
                         SummaryScreen(
@@ -107,6 +147,11 @@ fun App(graph: AppGraph) {
             MatchWonOverlay(matchWon)
         }
     }
+}
+
+/** Opens [route] once, also when it is tapped twice before it is shown. */
+private fun NavBackStack<NavKey>.open(route: NavKey) {
+    if (lastOrNull() != route) add(route)
 }
 
 /** Puts [new] where [old] is; does nothing if [old] is gone already, so a repeated call is harmless. */
