@@ -1,2 +1,4 @@
-Querformat: Alle Bildschirme drehen mit. Im Querformat nutzt die Scheibe die volle Höhe, die Systemleisten sind dabei ausgeblendet. Wischen über die Scheibe trägt keinen Dart ein. Auch im geteilten Bildschirm und in kleinen Fenstern lässt sich spielen.
-Reaktionen: Bust, 180, Checkout und der Sieg im Match werden mit Animation und Vibration gezeigt. Sie halten nichts auf, der nächste Dart lässt sich sofort eintragen.
+Zahlenfeld: Darts lassen sich jetzt auch per Zahlenfeld eintragen. Im Match wechselst du über das ⋯-Menü, deine Wahl bleibt gespeichert.
+Farben: Indigo, Grün, Bernstein oder Schiefer, jeweils dunkel, hell oder passend zum System.
+Einstellungen: Über das Zahnrad findest du Farbe, Helligkeit und die Lizenzen.
+Große Schrift: Legs, Summe und Darts sind im Match auch bei größter Schrift ganz zu lesen.

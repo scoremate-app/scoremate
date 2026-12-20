@@ -31,7 +31,6 @@
         <item quantity="one">%1$d Leg per Set</item>
         <item quantity="other">%1$d Legs per Set</item>
     </plurals>
-    <string name="in_straight">Straight In</string>
     <string name="in_double">Double In</string>
     <string name="in_master">Master In</string>
     <string name="out_straight">Straight Out</string>

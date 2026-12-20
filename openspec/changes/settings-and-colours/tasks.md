@@ -97,7 +97,7 @@
   - `checkReleasePermissions` still allows only the app's own permission
   - `git diff v0.2.0 -- core/src` is empty
 - [x] 7.2 On the emulator, install a debug build of the tag `v0.2.0`, create a Profile and leave a Match open in the middle of a Visit. Install the new debug build over it with `adb install -r`. Verify that Profile, setup and Match are unchanged, the board is shown, and the app is indigo and dark.
-- [ ] 7.3 On Paul's phone, only the debug version is touched; **0.2.0 from Play stays installed as it is.** In the debug version with the Keypad, Paul chooses the Keypad and leaves a Match open. Then install the new debug build over it with `adb install -r`. Verified when Paul confirms:
+- [x] 7.3 On Paul's phone, only the debug version is touched; **0.2.0 from Play stays installed as it is.** In the debug version with the Keypad, Paul chooses the Keypad and leaves a Match open. Then install the new debug build over it with `adb install -r`. Verified when Paul confirms:
   - the Match is unchanged and opens with the Keypad
   - all four colours in both brightnesses, also outside in bright light, and System when the phone changes
   - the start without a flash, and Licences with its texts
@@ -105,11 +105,18 @@
 
 ## 8. Release 0.3.0
 
-- [ ] 8.1 Read the highest used version code in the Play Console, then set `versionCode = 12` and `versionName = "0.3.0"`. Write the German release note: Keypad, colours with light and dark, Settings with licences, and the fix for the largest font size, at most 500 characters. Verify:
+- [x] 8.1 Read the highest used version code in the Play Console, then set `versionCode = 12` and `versionName = "0.3.0"`. Write the German release note: Keypad, colours with light and dark, Settings with licences, and the fix for the largest font size, at most 500 characters. Verify:
   - no version code of 12 or higher is used yet; otherwise ask Paul
   - `./gradlew -q :androidApp:printVersionName` prints `0.3.0`, and `:androidApp:bundleRelease` passes, signed with the upload key `6D:4A:…`
   - the note has at most 500 characters (`wc -m`)
-- [ ] 8.2 **Before the tag,** Paul prepares the update check in 0.2.0 from Play ([release.md](../../../docs/release.md#update-check)): a Profile, a setup that differs from the default, and a Match open in the middle of a Visit. Verify that `adb shell dumpsys package de.scoremate.app` shows 0.2.0, and that score, Darts, turn and setup are written down here.
+- [x] 8.2 **Before the tag,** Paul prepares the update check in 0.2.0 from Play ([release.md](../../../docs/release.md#update-check)): a Profile, a setup that differs from the default, and a Match open in the middle of a Visit. Verify that `adb shell dumpsys package de.scoremate.app` shows 0.2.0, and that score, Darts, turn and setup are written down here.
+
+  Prepared on 2026-12-20 with 0.2.0 (version code 11) installed from Play, read with `dumpsys`; the values are Paul's:
+  - Players: PartyPaul (Profile) against Guest 1
+  - Setup: 501, First to 3 Legs, Straight In, Double Out, Starter by Bull-off. Only the Bull-off and the Players differ from the default, so the remembered setup is recognised by these.
+  - Score: PartyPaul 116, Guest 1 141, Legs 0 : 0
+  - Open Visit: PartyPaul to throw, with 20 and 5 thrown and the third Dart missing
+  - Last Visit of Guest 1: T20, T20, T20
 - [ ] 8.3 Only after 8.2: Paul starts the release with the tag `v0.3.0`, following [release.md](../../../docs/release.md#releasing-a-version). Verify that the workflow is green, the Play Console shows 0.3.0 with version code 12 in the internal track, and nothing but the known de-DE listing change is waiting.
 - [ ] 8.4 Paul updates from Play, **without uninstalling and without clearing data.** Verified when Paul confirms on the release build:
   - the Match from 8.2 has the same score, Darts and turn, and can be continued and finished

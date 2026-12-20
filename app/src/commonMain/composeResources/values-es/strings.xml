@@ -30,7 +30,6 @@
         <item quantity="one">%1$d leg por set</item>
         <item quantity="other">%1$d legs por set</item>
     </plurals>
-    <string name="in_straight">Entrada simple</string>
     <string name="in_double">Entrada doble</string>
     <string name="in_master">Entrada máster</string>
     <string name="out_straight">Salida simple</string>
