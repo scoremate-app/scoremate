@@ -88,3 +88,20 @@ SELECT id FROM matches ORDER BY started_at DESC, rowid DESC LIMIT 1;
 
 latestStarterChoice:
 SELECT starter_found_by FROM matches WHERE starter_found_by != 'rematch' ORDER BY started_at DESC, rowid DESC LIMIT 1;
+
+-- A Profile's finished Matches for its statistics, with their Sides; the intents are read Match by
+-- Match with intentsOf (match-figures design 6). Only finished Matches; the core keeps only those too.
+finishedOf:
+SELECT m.* FROM matches m
+WHERE m.phase = 'finished' AND m.id IN (SELECT match_id FROM match_sides WHERE profile_id = :profileId)
+ORDER BY m.id;
+
+sidesOfFinished:
+SELECT s.*, p.name AS profile_name
+FROM match_sides s
+LEFT JOIN profiles p ON p.id = s.profile_id
+WHERE s.match_id IN (
+  SELECT m.id FROM matches m JOIN match_sides o ON o.match_id = m.id
+  WHERE m.phase = 'finished' AND o.profile_id = :profileId
+)
+ORDER BY s.match_id, s.position;

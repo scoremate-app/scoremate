@@ -9,6 +9,7 @@ import scoremate.core.InputMethod
 import scoremate.core.Intent
 import scoremate.core.OutRule
 import scoremate.core.Phase
+import scoremate.core.ProfileFigures
 import scoremate.store.db.ScoreMateDatabase
 import java.io.File
 import java.sql.DriverManager
@@ -86,6 +87,28 @@ class MigrationTest {
         // With the mis-tap, its Undo and the confirmation.
         assertEquals(15, stored.match.intents.size)
         assertEquals(BoardPosition(-17, -7), stored.match.effectiveThrows[4].position)
+    }
+
+    @Test
+    fun finishedMatchOfVersion1CountsForItsProfile() = withMigrated(1) { f ->
+        // Saved by 0.2.0 and migrated to schema 2, which 0.3.1 still uses (profile-statistics, "Matches from earlier versions").
+        val found = f.matches.finishedMatchesOf(paul).single()
+        assertEquals(finished, found.stored.id)
+        assertEquals(paul, found.playerId)
+        val figures = ProfileFigures.of(listOf(found.played))
+        assertEquals(1, figures.matchesPlayed)
+        assertEquals(1, figures.matchesWon)
+        assertEquals(2, figures.legsWon)
+        assertEquals(202L to 6L, figures.pointsScored to figures.dartsCounted)
+        // Master Out: the Bullseye at 50, the Single Bull at 40 and T5 at 15 are attempts; two are Checkouts.
+        assertEquals(2 to 3, figures.checkouts to figures.checkoutAttempts)
+        assertEquals(101, figures.highestCheckout!!.value)
+        assertEquals(2, figures.bestLeg!!.value)
+        assertEquals(1, figures.count100)
+        assertEquals(emptyList(), figures.doubles)
+        assertEquals(1797588071953, figures.progression.single().finishedAt)
+        assertTrue(BoardPosition(-17, -7) in figures.heatmap.map { it.position })
+        assertEquals(1, f.matches.finishedMatchesOf(max).size)
     }
 
     @Test

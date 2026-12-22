@@ -57,4 +57,45 @@ class NumberFormattingTest {
     fun ratiosAreKeptInLowestTerms() {
         assertEquals(Ratio(83, 1), Ratio(498, 6))
     }
+
+    // --- Percentages (number-formatting, "Percentages")
+
+    @Test
+    fun percentGerman() = assertEquals("37,50\u00A0%", Ratio(3, 8).formatPercent(Language.DE))
+
+    @Test
+    fun percentEnglish() = assertEquals("37.50%", Ratio(3, 8).formatPercent(Language.EN))
+
+    @Test
+    fun percentSpanish() = assertEquals("37,50\u00A0%", Ratio(3, 8).formatPercent(Language.ES))
+
+    @Test
+    fun percentExactlyHalfway() = assertEquals("0.13%", Ratio(1, 800).formatPercent(Language.EN))
+
+    @Test
+    fun percentRepeatingDecimal() = assertEquals("38,46\u00A0%", Ratio(5, 13).formatPercent(Language.DE))
+
+    @Test
+    fun percentAllAndNone() {
+        assertEquals("100.00%", Ratio(1, 1).formatPercent(Language.EN))
+        assertEquals("0.00%", Ratio(0, 1).formatPercent(Language.EN))
+    }
+
+    @Test
+    fun percentSignNeverAfterAPlainSpace() {
+        for (language in Language.entries) {
+            val text = Ratio(3, 8).formatPercent(language)
+            assertEquals(false, " %" in text, "$language: $text")
+        }
+        assertEquals(true, '\u00A0' in Ratio(3, 8).formatPercent(Language.DE))
+        assertEquals(true, '\u00A0' in Ratio(3, 8).formatPercent(Language.ES))
+    }
+
+    // --- Whole numbers (number-formatting, "Whole numbers")
+
+    @Test
+    fun largeCount() {
+        assertEquals("1234", formatWhole(1234))
+        assertEquals("1234", formatWhole(1234L))
+    }
 }

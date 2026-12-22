@@ -376,6 +376,182 @@ val GOLDEN_CASES: List<String> = listOf(
         A remaining 0 legs 2 sets 0 in yes | avg de 65,75 en 65.75 es 65,75
         B remaining 101 legs 1 sets 0 in no | avg de 30,30 en 30.30 es 30,30
     """,
+    // --- Figures (rules-parity: First 9 Average, Checkouts, counts and Best Leg)
+
+    """
+        case: figures-first-nine-bust
+        # First 9 Average with a Bust within the first nine Darts: 45, a Bust on the second Dart, 30.
+        # Both T20 at 36 and the last S10 at 36 are Checkout attempts at Double 18; the Bust is a busting attempt.
+        setup: 101 legs=1 sets=- in=straight out=double starter=A
+        darts S15 S15 S15 -> ok
+        darts M M M -> ok
+        darts S20 T20 -> ok
+        darts M M M -> ok
+        darts S10 S10 S10 -> ok
+        darts M M M -> ok
+        abandon -> ok
+        expect:
+        phase abandoned | set - | leg 1 | starter A | turn - | visit - | winner - | route -
+        last B M M M =0
+        A remaining 26 legs 0 sets 0 in yes | avg de 25,00 en 25.00 es 25,00
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+        a figures | f9 de 25,00 en 25.00 es 25,00 | co 0/2 de 0,00_% en 0.00% es 0,00_% | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles D18 0/2
+        b figures | f9 de 0,00 en 0.00 es 0,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+    """,
+    """
+        case: figures-first-nine-double-in-short-leg
+        # Darts before the In Rule count with 0 points (A's S20 T19). Leg 1 ends before B's third Visit,
+        # Leg 2 before A's second: those Legs count with the Visits thrown. D1 is ordered first by its 2 attempts.
+        setup: 101 legs=2 sets=- in=double out=double starter=A
+        darts S20 T19 D16 -> ok
+        darts M M M -> ok
+        darts T19 S10 M -> ok
+        darts M M M -> ok
+        dart D1 -> ok
+        darts D20 S20 S20 -> ok
+        darts M M M -> ok
+        darts S1 D10 -> ok
+        abandon -> ok
+        expect:
+        phase abandoned | set - | leg 3 | starter A | turn - | visit - | winner - | route -
+        last B S1 D10 =21
+        A remaining 101 legs 1 sets 0 in no | avg de 30,30 en 30.30 es 30,30
+        B remaining 101 legs 1 sets 0 in no | avg de 27,55 en 27.55 es 27,55
+        a figures | f9 de 30,30 en 30.30 es 30,30 | co 1/3 de 33,33_% en 33.33% es 33,33_% | hc 2 | bl 7 | legs 1 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles D1 1/2 D6 0/1
+        b figures | f9 de 27,55 en 27.55 es 27,55 | co 1/1 de 100,00_% en 100.00% es 100,00_% | hc 21 | bl 5 | legs 1 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles D10 1/1
+    """,
+    """
+        case: figures-checkout-attempts-double-out
+        # S10 at 50 is an attempt at the Bullseye and leaves 40, so the next two Darts are attempts at Double 20.
+        # S20 at 20 busts and is an attempt. The undone D10 is no attempt. Doubles with equal attempts: the higher first.
+        setup: 101 legs=1 sets=- in=straight out=double starter=A
+        darts S1 T16 S2 -> ok
+        darts M M M -> ok
+        darts S10 M S20 -> ok
+        darts M M M -> ok
+        dart S20 -> ok
+        darts M M M -> ok
+        dart D10 -> ok
+        undo -> ok
+        darts S10 D5 -> ok
+        confirm -> ok
+        expect:
+        phase finished | set - | leg 1 | starter A | turn - | visit S10 D5 =20 | winner A | route -
+        last B M M M =0
+        A remaining 0 legs 1 sets 0 in yes | avg de 27,55 en 27.55 es 27,55
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+        a figures | f9 de 27,00 en 27.00 es 27,00 | co 1/6 de 16,67_% en 16.67% es 16,67_% | hc 20 | bl 11 | legs 1 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles D20 0/2 D10 0/2 DB 0/1 D5 1/1
+        b figures | f9 de 0,00 en 0.00 es 0,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+    """,
+    """
+        case: figures-attempts-master-out
+        # Master Out: 36 and 24 are attempts, 23 is not, 21 is (Treble 7). No list per Double.
+        setup: 101 legs=1 sets=- in=straight out=master starter=A
+        darts M T20 S5 -> ok
+        darts M M M -> ok
+        darts S12 S1 S2 -> ok
+        darts M M M -> ok
+        dart T7 -> ok
+        confirm -> ok
+        expect:
+        phase finished | set - | leg 1 | starter A | turn - | visit T7 =21 | winner A | route -
+        last B M M M =0
+        A remaining 0 legs 1 sets 0 in yes | avg de 43,29 en 43.29 es 43,29
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+        a figures | f9 de 43,29 en 43.29 es 43,29 | co 1/3 de 33,33_% en 33.33% es 33,33_% | hc 21 | bl 7 | legs 1 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+        b figures | f9 de 0,00 en 0.00 es 0,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+    """,
+    """
+        case: figures-attempts-straight-out
+        # Straight Out: 41 is no attempt; 25 (Single Bull), 24 and 20 are.
+        setup: 101 legs=1 sets=- in=straight out=straight starter=A
+        darts M T20 S16 -> ok
+        darts M M M -> ok
+        darts S1 M S4 -> ok
+        darts M M M -> ok
+        dart S20 -> ok
+        confirm -> ok
+        expect:
+        phase finished | set - | leg 1 | starter A | turn - | visit S20 =20 | winner A | route -
+        last B M M M =0
+        A remaining 0 legs 1 sets 0 in yes | avg de 43,29 en 43.29 es 43,29
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+        a figures | f9 de 43,29 en 43.29 es 43,29 | co 1/4 de 25,00_% en 25.00% es 25,00_% | hc 20 | bl 7 | legs 1 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+        b figures | f9 de 0,00 en 0.00 es 0,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+    """,
+    """
+        case: figures-checkout-rate-halfway
+        # A leaves 40, then misses 31 times at Double 20 and hits with the 32nd attempt:
+        # 1 / 32 is exactly 3.125 %, which rounds up to 3.13 %.
+        setup: 101 legs=1 sets=- in=straight out=double starter=A
+        darts M T20 S1 -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M M M -> ok
+        darts M D20 -> ok
+        confirm -> ok
+        expect:
+        phase finished | set - | leg 1 | starter A | turn - | visit M D20 =40 | winner A | route -
+        last B M M M =0
+        A remaining 0 legs 1 sets 0 in yes | avg de 8,66 en 8.66 es 8,66
+        B remaining 101 legs 0 sets 0 in no | avg de 0,00 en 0.00 es 0,00
+        a figures | f9 de 20,33 en 20.33 es 20,33 | co 1/32 de 3,13_% en 3.13% es 3,13_% | hc 40 | bl 35 | legs 1 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles D20 1/32
+        b figures | f9 de 0,00 en 0.00 es 0,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 0 | doubles -
+    """,
+    """
+        case: figures-counts-and-best-leg
+        # A: a 180, a Bust on the second Dart, a Checkout of 121 that counts as 100+; Best Leg 9 with the Bust.
+        # B: a 140, then T20 T20 T20 that busts and counts as no 180.
+        setup: 301 legs=1 sets=- in=straight out=double starter=A
+        darts T20 T20 T20 -> ok
+        darts T20 T20 S20 -> ok
+        darts T20 T20 -> ok
+        darts T20 T20 T20 -> ok
+        darts T20 T17 D5 -> ok
+        confirm -> ok
+        expect:
+        phase finished | set - | leg 1 | starter A | turn - | visit T20 T17 D5 =121 | winner A | route -
+        last B T20 T20 T20 bust
+        A remaining 0 legs 1 sets 0 in yes | avg de 100,33 en 100.33 es 100,33
+        B remaining 161 legs 0 sets 0 in yes | avg de 70,00 en 70.00 es 70,00
+        a figures | f9 de 100,33 en 100.33 es 100,33 | co 1/1 de 100,00_% en 100.00% es 100,00_% | hc 121 | bl 9 | legs 1 | 100 1 | 140 0 | 180 1 | bnb 0 | doubles D5 1/1
+        b figures | f9 de 70,00 en 70.00 es 70,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 1 | 180 0 | bnb 0 | doubles -
+    """,
+    """
+        case: figures-bed-and-breakfast
+        # A's Bed and Breakfast before the In Rule scores nothing but counts; B's comes in another order.
+        setup: 501 legs=1 sets=- in=double out=double starter=A
+        darts S20 S5 S1 -> ok
+        darts D20 T20 T20 -> ok
+        darts D1 S20 S20 -> ok
+        darts S5 S1 S20 -> ok
+        abandon -> ok
+        expect:
+        phase abandoned | set - | leg 1 | starter A | turn - | visit - | winner - | route -
+        last B S5 S1 S20 =26
+        A remaining 459 legs 0 sets 0 in yes | avg de 21,00 en 21.00 es 21,00
+        B remaining 315 legs 0 sets 0 in yes | avg de 93,00 en 93.00 es 93,00
+        a figures | f9 de 21,00 en 21.00 es 21,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 0 | 180 0 | bnb 1 | doubles -
+        b figures | f9 de 93,00 en 93.00 es 93,00 | co 0/0 - | hc - | bl - | legs 0 | 100 0 | 140 1 | 180 0 | bnb 1 | doubles -
+    """,
 ).map { it.trimIndent() }
 
 class GoldenCasesTest {

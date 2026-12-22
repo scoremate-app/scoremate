@@ -20,6 +20,14 @@ package scoremate.core
  *   last <A|B> <Darts> =<points> | last <A|B> <Darts> bust | last -
  *   A remaining <n> legs <n> sets <n> in <yes|no> | avg <de … en … es …|->
  *   B …
+ *   a figures | f9 <de … en … es …|-> | co <checkouts>/<attempts> <de … en … es …|-> | hc <n|-> | bl <n|->
+ *     | legs <n> | 100 <n> | 140 <n> | 180 <n> | bnb <n> | doubles <D20 hits/attempts …|->   (one line)
+ *   b figures …
+ *
+ * The two figure lines (match-statistics, rules-parity) are optional: a case that has an "a figures"
+ * line gets both rendered and compared, a case without gets none. f9 is the First 9 Average, co the
+ * Checkout rate, hc the Highest Checkout, bl Best Leg, bnb Bed and Breakfast; DB is the Bullseye.
+ * In a percentage, "_" stands for the no-break space (U+00A0) the core writes before "%".
  *
  * Darts: M (Miss), S1–S20, D1–D20, T1–T20, SB (Single Bull), DB (Bullseye); TB etc. parse
  * but are rejected by the rules. A Dart alone is Keypad input. A Dart with a position, such as
@@ -70,7 +78,17 @@ private fun renderGoldenCase(lines: List<String>): List<String> {
     }
     out += "expect:"
     out += renderState(match.state)
+    if (lines.any { it.startsWith("a figures") }) out += renderFigures(match)
     return out
+}
+
+/** The Match a golden case ends with, for tests that check more than the rendered text. */
+fun goldenMatch(text: String): Match {
+    val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+    var match = (Match.start(parseSetup(lines[1].removePrefix("setup:").trim())) as StartResult.Started).match
+    val clock = Clock()
+    for (line in lines.subList(2, lines.indexOf("expect:"))) match = runCommand(match, line.substringBefore("->").trim(), clock).first
+    return match
 }
 
 /** Synthetic times: each intent's time is its index in the case, because times never change the state. */
@@ -167,4 +185,17 @@ private fun renderState(state: MatchState): List<String> {
         val avg = if (average == null) "-" else Language.entries.joinToString(" ") { "${it.name.lowercase()} ${average.format(it)}" }
         "${side.sideId} remaining ${side.remaining} legs ${side.legsWon} sets ${side.setsWon} in ${if (side.isIn) "yes" else "no"} | avg $avg"
     }
+}
+
+private fun renderFigures(match: Match): List<String> = match.setup.sides.map { side ->
+    val f = match.figures.player(side.playerId)
+    fun inLanguages(value: Ratio?, write: (Ratio, Language) -> String) =
+        if (value == null) "-" else Language.entries.joinToString(" ") { "${it.name.lowercase()} ${write(value, it).replace('\u00A0', '_')}" }
+    val doubles = if (f.doubles.isEmpty()) "-" else f.doubles.joinToString(" ") {
+        "D${if (it.segment == 25) "B" else it.segment.toString()} ${it.hits}/${it.attempts}"
+    }
+    "${side.playerId} figures | f9 ${inLanguages(f.firstNineAverage) { r, l -> r.format(l) }}" +
+        " | co ${f.checkouts}/${f.checkoutAttempts} ${inLanguages(f.checkoutRate) { r, l -> r.formatPercent(l) }}" +
+        " | hc ${f.highestCheckout ?: "-"} | bl ${f.bestLeg ?: "-"} | legs ${f.legsWon}" +
+        " | 100 ${f.count100} | 140 ${f.count140} | 180 ${f.count180} | bnb ${f.bedAndBreakfast} | doubles $doubles"
 }

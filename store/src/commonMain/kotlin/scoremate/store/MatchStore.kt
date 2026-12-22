@@ -1,6 +1,5 @@
 package scoremate.store
 
-import scoremate.core.ApplyResult
 import scoremate.core.BoardPosition
 import scoremate.core.Dart
 import scoremate.core.Intent
@@ -8,8 +7,11 @@ import scoremate.core.Match
 import scoremate.core.MatchSetup
 import scoremate.core.Phase
 import scoremate.core.ProfileNames
+import scoremate.core.RestoreResult
 import scoremate.core.Side
 import scoremate.core.StartResult
+import scoremate.store.db.Intents
+import scoremate.store.db.Matches
 import scoremate.store.db.ScoreMateDatabase
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -95,6 +97,29 @@ class MatchStore(
         val players = queries.sidesOf(id).executeAsList().map {
             MatchPlayer(it.side_id, it.player_id, it.profile_id, it.profile_name ?: it.guest_name)
         }
+        return rebuild(row, players, queries.intentsOf(id).executeAsList())
+    }
+
+    /**
+     * Every finished Match in which Profile [profileId] played, rebuilt by replay, with the Player who
+     * is the Profile in it (match-storage, "A Profile's finished Matches"). Reads the Matches and their
+     * Sides in one query each, then the intents Match by Match, and changes nothing. One query for all
+     * intents is slower on Android, where a result far larger than the cursor window is read in pieces
+     * (match-figures design 6).
+     */
+    fun finishedMatchesOf(profileId: String): List<ProfileMatch> {
+        val rows = queries.finishedOf(profileId).executeAsList()
+        val players = queries.sidesOfFinished(profileId).executeAsList().groupBy({ it.match_id }) {
+            MatchPlayer(it.side_id, it.player_id, it.profile_id, it.profile_name ?: it.guest_name)
+        }
+        return rows.map { row ->
+            val stored = rebuild(row, players.getValue(row.id), queries.intentsOf(row.id).executeAsList())
+            ProfileMatch(stored, stored.players.first { it.profileId == profileId }.playerId)
+        }
+    }
+
+    private fun rebuild(row: Matches, players: List<MatchPlayer>, storedIntents: List<Intents>): StoredMatch {
+        val id = row.id
         val setup = MatchSetup(
             startScore = row.start_score.toInt(),
             legsToWin = row.legs_to_win.toInt(),
@@ -104,9 +129,8 @@ class MatchStore(
             sides = players.map { Side(it.sideId, it.playerId) },
             starter = row.starter_side,
         )
-        var match = (Match.start(setup) as? StartResult.Started)?.match ?: error("stored Match $id has an invalid setup")
-        for (stored in queries.intentsOf(id).executeAsList()) {
-            val intent = when (stored.kind) {
+        val intents = storedIntents.map { stored ->
+            when (stored.kind) {
                 KIND_DART -> Intent.ThrowDart(
                     dart = Dart(stored.segment!!.toInt(), Codec.ring(stored.ring!!)),
                     input = Codec.input(stored.input!!),
@@ -118,10 +142,12 @@ class MatchStore(
                 KIND_ABANDON -> Intent.Abandon(stored.at)
                 else -> error("unknown intent kind ${stored.kind} in Match $id")
             }
-            match = when (val result = match.apply(intent)) {
-                is ApplyResult.Accepted -> result.match
-                is ApplyResult.Rejected -> error("stored intent ${stored.seq} of Match $id is rejected: ${result.reason}")
-            }
+        }
+        val match = when (val result = Match.restore(setup, intents)) {
+            is RestoreResult.Restored -> result.match
+            is RestoreResult.SetupRejected -> error("stored Match $id has an invalid setup")
+            is RestoreResult.Rejected ->
+                error("stored intent ${storedIntents[result.index].seq} of Match $id is rejected: ${result.reason}")
         }
         return StoredMatch(id, players, Codec.starterFoundBy(row.starter_found_by), row.started_at, row.last_played_at, match)
     }

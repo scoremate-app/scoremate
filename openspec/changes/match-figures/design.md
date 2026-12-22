@@ -42,7 +42,7 @@
 
 `OutRule` gets `isFinishableWithOneDart(remaining)`, written from the three lists in the spec (match-statistics, "Scores one Dart can finish"). A test compares each list with all 62 Darts of the board: a score is in the list exactly when some Dart reaches 0 with it and meets the Out Rule. Under Double Out, the Double an attempt counts for is `remaining / 2` for 2 to 40, and the Bullseye for 50.
 
-Sources: (1) the PDC publishes no single formula, but its analyses count Checkout attempts as darts at a double and break them down by the Double aimed at ([best double hitters on every segment](https://www.pdc.tv/node/18549), [three darts at a double](https://www.pdc.tv/node/17923)); (2) DartCounter counts Checkout attempts automatically from the remaining score ([DartCounter statistics](https://dartcounter.net/darts-manual/dartcounter-statistics)). A set-up Dart at 50 therefore counts, as Paul accepted (docs/domain-decisions.md, Statistics).
+Sources: (1) the PDC publishes no single formula, but its analyses count Checkout attempts as darts at a double and break them down by the Double aimed at ([best double hitters on every segment](https://www.pdc.tv/node/18549), [three darts at a double](https://www.pdc.tv/node/17923)); (2) DartCounter counts Checkout attempts automatically from the remaining score ([DartCounter statistics](https://dartcounter.net/darts-manual/dartcounter-statistics)). A set-up Dart at 50 therefore counts, as Paul accepted (match-statistics, "Set-up Dart at 50").
 
 ### 3. A Profile's figures are a function of its Matches
 
@@ -71,11 +71,15 @@ An absent figure is `-`. If a case has no figure lines, they are not rendered, s
 
 Profile figures are tested in plain common tests, which also run on every target.
 
-### 6. The store reads a Profile's finished Matches in three queries
+### 6. The store reads a Profile's finished Matches with one intents query per Match
 
-New queries in `Match.sq`, using what is there: `finishedOf(profileId)` (matches joined with `match_sides` on `profile_id`, `phase = 'finished'`), `sidesOfFinished(profileId)` and `intentsOfFinished(profileId)` (ordered by `match_id, seq`). `MatchStore.finishedMatchesOf(profileId)` groups the rows in Kotlin and rebuilds each Match by replay. Three queries instead of three per Match keep 1000 Matches from costing 3000 round trips.
+New queries in `Match.sq`, using what is there: `finishedOf(profileId)` (matches joined with `match_sides` on `profile_id`, `phase = 'finished'`) and `sidesOfFinished(profileId)`. The intents come from the existing `intentsOf(matchId)`, one query per Match. `MatchStore.finishedMatchesOf(profileId)` groups the Sides in Kotlin and rebuilds each Match with `Match.restore`.
 
-No index and no new table: either would change the schema (decision 7). The primary key `(match_id, seq)` already serves the join on `intents`.
+The plan was three queries in all, with an `intentsOfFinished(profileId)` for every intent at once. The first load test measured it on API 26: reading the one large result (about 183,000 rows) took about 1.9 s, because Android reads a result far larger than its cursor window in pieces and starts each piece again from the top. 1000 small queries took about 0.6 s. Batches of 25 to 200 Matches per query (`IN ?`) were slower than one per Match (0.65 to 1.6 s), so they are not used.
+
+`Match.restore(setup, intents)` is a new core function for the store. It replays all intents in one pass and refuses an intent with the same reason `apply` would, giving its index. Rebuilding with `apply` per intent replays the whole Match for each one, which took about 1.9 s for 1000 Matches. `RestoreTest` compares `restore` with `apply` on every golden case and on 400 random intent sequences.
+
+No index and no new table: either would change the schema (decision 7). The primary key `(match_id, seq)` already serves `intentsOf`.
 
 ### 7. The load test, and what happens if it fails
 
@@ -88,14 +92,16 @@ The limit of 1 second is (3), my own choice, based on Jakob Nielsen's limit at w
 
 **If the median is over 1 second:** first find where the time goes (reading, replay or figures) and fix what does not need a schema change. If it is still over, the work stops at that task and Paul decides. The fallback already settled is a cache of each Match's figures per Player (ADR-0004), as schema 3 with a migration test on real version 2 data, and in the same migration each Match's time zone (docs/domain-decisions.md, Profiles and data).
 
+**Measured (task 3.3):** the first run had a median of 3962.6 ms: about 1.9 s reading, 1.9 s replay, 0.1 to 0.2 s for the Match figures and under 0.1 s for the Profile's figures. Both fixes in decision 6 need no schema change; with them the median is 842.9 ms.
+
 *Alternative:* measure in the app with a debug-only button. Rejected: not repeatable, and nobody would run it again after a change to the core.
 
 ### 8. The summary's table
 
-- **Data:** `SummaryPlayer` is replaced by `PlayerFigures` per Player; the view model builds `SummaryRow`s (label, a value and an optional detail per Player), leaving out count rows that are 0 for both. Formatting happens in the view model through the core's functions, with `"–"` for absent values, so the screen only lays out text.
+- **Data:** `SummaryPlayer` is replaced by `PlayerFigures` per Player; the view model builds `SummaryRow`s (label, a value and an optional detail per Player), leaving out count rows that are 0 for both. Formatting happens in the view model through the core's functions (`Summary.rows(language)`, as the language comes from the screen), with `"–"` for absent values, so the screen only lays out text and the labels.
 - **Portrait:** a `Column` with a scrolling part (badge, winner, format, table) of `weight(1f)` and the fixed buttons below. The badge keeps reporting its place to the Match-won Moment (`onBadgePlaced`), also when the page has been scrolled before it shrinks in.
 - **Landscape:** the left column as today (it scrolls on its own if the window is too low for it); on the right the table in a `Surface` of `weight(1f)` with its own `verticalScroll`, then the buttons. This keeps both buttons visible at 640 × 360 dp.
-- **Rows:** the grid of the sketch: Player A at the left, the label in the middle, Player B at the right, values in `titleLarge` with tabular figures, the detail ("3 / 8") in `bodySmall` under the value. Values that do not fit shrink with the existing `OneLine` down to 12 sp, as the averages do today. Each row is one semantics node (`mergeDescendants`) with a content description built from the label and both values (match-screen, "The figures table with a screen reader").
+- **Rows:** the grid of the sketch: Player A at the left, the label in the middle, Player B at the right, values in `titleLarge` with tabular figures, the detail ("3 / 8") in `bodySmall` under the value. Values that do not fit shrink down to 12 sp, as the averages do today; a number never breaks, "14 Darts" may take a second line. The middle column is the sketch's 1.3 share, or wider when the longest word of a name needs it, so no name breaks mid-word. If a value would then get less than 56 dp, as with the largest font size at 360 dp width, every row puts its name above the two values instead. Each row is one semantics node (`clearAndSetSemantics`) with a content description built from the label and both values (match-screen, "The figures table with a screen reader"); a value with a detail is read with it, as "37,50 % 3 / 8".
 - **Strings** (new; Spanish for Paul to review):
 
 | Key | Deutsch | English | Español |
@@ -105,7 +111,7 @@ The limit of 1 second is (3), my own choice, based on Jakob Nielsen's limit at w
 | `highest_checkout` | Höchster Checkout | Highest checkout | Checkout más alto |
 | `best_leg` | Best Leg | Best leg | Mejor leg |
 | `bed_and_breakfast` | Idioten | Bed and breakfast | Bed and Breakfast |
-| `darts_count` (plural) | %d Darts | %d darts | %d dardos |
+| `darts_count` (plural) | %1$d Darts | %1$d darts | %1$d dardos |
 | `figure_row_description` | %1$s, %2$s %3$s, %4$s %5$s | same | same |
 
 `three_dart_average` exists. "180", "140+" and "100+" are written the same in every language and are no strings. The detail "3 / 8" is built from two whole numbers formatted by the core (number-formatting, "Whole numbers").
