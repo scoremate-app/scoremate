@@ -117,13 +117,15 @@
   - Score: PartyPaul 116, Guest 1 141, Legs 0 : 0
   - Open Visit: PartyPaul to throw, with 20 and 5 thrown and the third Dart missing
   - Last Visit of Guest 1: T20, T20, T20
-- [ ] 8.3 Only after 8.2: Paul starts the release with the tag `v0.3.0`, following [release.md](../../../docs/release.md#releasing-a-version). Verify that the workflow is green, the Play Console shows 0.3.0 with version code 12 in the internal track, and nothing but the known de-DE listing change is waiting.
-- [ ] 8.4 Paul updates from Play, **without uninstalling and without clearing data.** Verified when Paul confirms on the release build:
+- [x] 8.3 Only after 8.2: Paul starts the release with the tag `v0.3.0`, following [release.md](../../../docs/release.md#releasing-a-version). Verify that the workflow is green, the Play Console shows 0.3.0 with version code 12 in the internal track, and nothing but the known de-DE listing change is waiting.
+- [x] 8.4 Paul updates from Play, **without uninstalling and without clearing data.** Verified when Paul confirms on the release build:
   - the Match from 8.2 has the same score, Darts and turn, and can be continued and finished
   - the Profiles and the remembered setup are still there
   - the app opens in indigo and dark, with the board
   - Keypad, colours, a start in light, Licences and the four Moments work (R8 may remove something the debug build has)
-- [ ] 8.5 Record the result of 8.4 with both version numbers in `docs/release.md` and replace the note "Still open". Verify that it says "not checked" for anything that could not be checked.
+- [x] 8.5 Record the result of 8.4 with both version numbers in `docs/release.md` and replace the note "Still open". Verify that it says "not checked" for anything that could not be checked.
+
+  Result: recorded in [release.md](../../../docs/release.md#update-check) for the update from 0.2.0 (11) to 0.3.0 (12) on 2026-12-20, 20:02. Every point of 8.4 passed, including the turn and finishing the Match.
 
 ## Workflow follow-up
 

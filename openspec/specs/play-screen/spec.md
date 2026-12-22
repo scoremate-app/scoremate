@@ -8,12 +8,17 @@ Defines the Play screen of the offline Space, where the app opens: continuing op
 
 ### Requirement: Play is where the app opens
 
-The app SHALL open on Play, titled "Spielen" (German), "Play" (English) or "Jugar" (Spanish). Until the tab bar and the Space switcher exist, Play SHALL show no tab bar, and its top-right corner SHALL stay empty.
+The app SHALL open on Play, titled "Spielen" (German), "Play" (English) or "Jugar" (Spanish). Until the tab bar and the Space switcher exist, Play SHALL show no tab bar, and its top-right corner SHALL hold only the gear that opens Settings (settings).
 
 #### Scenario: Cold start
 
 - **WHEN** the app is started
-- **THEN** it shows Play, without a tab bar
+- **THEN** it shows Play, without a tab bar and with the gear at the top right
+
+#### Scenario: Gear while scrolling
+
+- **WHEN** many Matches are open and Play is scrolled down
+- **THEN** the title and the gear scroll away together, and are back at the top
 
 ### Requirement: Continue the newest open Match
 
@@ -45,7 +50,7 @@ When more than one Match is open, Play SHALL list the other open Matches below t
 
 ### Requirement: Start like last time
 
-When a Match was started before, Play SHALL offer "Wie zuletzt" with the Players and the format of the most recently started Match. One tap SHALL start a new Match with that setup. If that setup used a random draw, the app draws the Starter and the Match screen opens at once. If it used a Bull-off, the app first asks which Side won the Bull-off.
+When a Match was started before, Play SHALL offer "Wie zuletzt" with the Players and the format of the most recently started Match. One tap SHALL start a new Match with that setup. If that setup used a random draw, the app draws the Starter and the Match screen opens at once. If it used a Bull-off, the app first asks which Side won the Bull-off. The card is `primary-container`; its button "Starten" SHALL have the inverted colours, `on-primary-container` with text in `primary-container`.
 
 #### Scenario: Draw
 
@@ -62,6 +67,11 @@ When a Match was started before, Play SHALL offer "Wie zuletzt" with the Players
 - **WHEN** no Match was ever started
 - **THEN** Play shows no "Wie zuletzt"
 
+#### Scenario: Button in every variant
+
+- **WHEN** Play shows "Wie zuletzt" in any of the eight colour variants
+- **THEN** "Starten" stands out from its card as a filled button
+
 ### Requirement: New Match
 
 Play SHALL always offer "Neues Match", which opens the Setup.
@@ -69,4 +79,4 @@ Play SHALL always offer "Neues Match", which opens the Setup.
 #### Scenario: Empty app
 
 - **WHEN** the app has no Profiles and no Matches
-- **THEN** Play shows only the title and "Neues Match"
+- **THEN** Play shows only the title, the gear and "Neues Match"

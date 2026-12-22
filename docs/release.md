@@ -92,7 +92,23 @@ A local release bundle is built with `./gradlew :androidApp:bundleRelease`. It n
 
 Part of every release. It checks on a real phone that saved data survives an update from Play, as the requirement "Saved data survives app updates" in [match-storage](../openspec/specs/match-storage/spec.md) demands.
 
-**Still open:** this has never been checked. For 0.2.0 the app was uninstalled before the update, so the data was gone. The next release after 0.2.0 is the first chance to check it.
+Results so far:
+
+| Update | Date | Result |
+|---|---|---|
+| 0.1.0 (10) → 0.2.0 (11) | 2026-12-18 | Not checked: the app was uninstalled before the update, so the data was gone. |
+| 0.2.0 (11) → 0.3.0 (12) | 2026-12-20, 20:02 | Passed, on Paul's phone, updated from Play without uninstalling. |
+
+Details of the update to 0.3.0, as Paul reported them:
+
+- **Passed:**
+  - The open Match was unchanged: PartyPaul 116 against Guest 1 141, Legs 0 : 0, with the Darts 20 and 5 of the open Visit.
+  - PartyPaul was still to throw, with the third Dart open, seen on a screenshot taken with adb on the phone.
+  - Paul continued exactly this Match after the update and played it to the win.
+  - The remembered setup was there: PartyPaul and Guest 1, starter by Bull-off. 501, First to 3 Legs, Straight In and Double Out are also the defaults, so they do not show that the setup was kept.
+  - The Profile PartyPaul was there, as part of the remembered setup.
+  - The app opened in indigo and dark, with the board, as nothing had been chosen in 0.2.0.
+  - On the release build, the Keypad, the colours, a start in light, the Licences and all four Moments worked.
 
 Before pushing the tag, with the previous version installed from Play (not the debug build):
 

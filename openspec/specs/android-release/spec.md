@@ -73,11 +73,16 @@ A release SHALL be started only by pushing a git tag `v<versionName>`. The versi
 
 ### Requirement: A release passes every check first
 
-A release SHALL publish nothing unless all checks pass for the tagged commit: the tests on every local target, the floating-point guard, lint, the dependency check and the permission check.
+A release SHALL publish nothing unless all checks pass for the tagged commit: the tests on every local target, the floating-point guard, lint, the dependency check, the licence check and the permission check.
 
 #### Scenario: A failing test
 
 - **WHEN** a `v*` tag is pushed on a commit where one test fails
+- **THEN** the release stops and nothing is uploaded
+
+#### Scenario: A library without an allowed licence
+
+- **WHEN** a `v*` tag is pushed on a commit where a library in the app has no allowed licence
 - **THEN** the release stops and nothing is uploaded
 
 ### Requirement: Published to the internal test track

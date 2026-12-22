@@ -60,7 +60,7 @@ A tap on the number ring or beside the board, anywhere in the board zone, SHALL 
 
 ### Requirement: Each Dart is confirmed and marked
 
-Each accepted Dart SHALL be confirmed with exactly one haptic: a light tick, or the haptic of the Moment that the Dart triggers (moments). A tap that enters no Dart SHALL give no haptic. Each accepted Dart SHALL be marked by a dot in `primary` where it was tapped. The dots of the current Visit SHALL stay until the Visit ends. The dots of a finished Visit SHALL stay dimmed until the next Dart. After an Undo, the dot of the taken-back Dart SHALL disappear.
+Each accepted Dart SHALL be confirmed with exactly one haptic: a light tick, or the haptic of the Moment that the Dart triggers (moments). A tap that enters no Dart SHALL give no haptic. Each accepted Dart SHALL be marked by a dot where it was tapped. The dots of the current Visit SHALL stay until the Visit ends. The dots of a finished Visit SHALL stay dimmed until the next Dart. After an Undo, the dot of the taken-back Dart SHALL disappear.
 
 #### Scenario: Third Dart
 
@@ -143,3 +143,17 @@ Only a tap SHALL enter a Dart. A touch that moves further than the system's limi
 
 - **WHEN** a finger moves less than the system's limit for a tap before it is lifted
 - **THEN** the Dart is entered as usual
+
+### Requirement: Dots have the light tone in every variant
+
+A Dart's dot SHALL be in the light tone of the chosen colour, which is the `primary` of its dark variant, also when the app is light. It SHALL have a ring in the board's black, so it can be seen on every field.
+
+#### Scenario: Dot in a light variant
+
+- **WHEN** the app is in amber and light, and a Dart is entered on a black field
+- **THEN** its dot has the same colour as in amber and dark
+
+#### Scenario: Dot on a cream field
+
+- **WHEN** a Dart is entered on a cream field in any of the eight colour variants
+- **THEN** its black ring sets the dot apart from the field
