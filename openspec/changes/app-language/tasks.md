@@ -65,11 +65,12 @@
 
 ## 6. Release 0.3.1
 
-- [ ] 6.1 Read the highest used version code in the Play Console, then set `versionCode = 13` and `versionName = "0.3.1"`. Write the German release note: language in Settings, also through Android's own setting, at most 500 characters. Verify:
+- [x] 6.1 Read the highest used version code in the Play Console, then set `versionCode = 13` and `versionName = "0.3.1"`. Write the German release note: language in Settings, also through Android's own setting, at most 500 characters. Verify:
   - no version code of 13 or higher is used yet; otherwise ask Paul
   - `./gradlew -q :androidApp:printVersionName` prints `0.3.1`, and `:androidApp:bundleRelease` passes, signed with the upload key `6D:4A:…`
   - the bundle contains `res/xml/locales_config.xml` and its manifest points to it (`bundletool dump manifest`)
   - the note has at most 500 characters (`wc -m`)
+  - Result 2026-12-22: Paul read 12 (0.3.0) as the highest version code in the Play Console. `printVersionName` prints `0.3.1`; the bundle is signed with `6D:4A:9B:F6:…:6A:45`; it holds `base/res/xml/locales_config.xml`, and `bundletool dump manifest` (1.18.3 from the Gradle cache) shows versionCode 13, versionName 0.3.1 and `android:localeConfig="@xml/locales_config"`; the debug-only "D" icon is not in it. The note has 414 characters.
 - [ ] 6.2 **Before the tag,** Paul prepares the update check in 0.3.0 from Play ([release.md](../../../docs/release.md#update-check)): a Profile, a setup that differs from the default, a colour and brightness other than indigo and dark, the Keypad, and a Match open in the middle of a Visit. Verify that `adb shell dumpsys package de.scoremate.app` shows 0.3.0, and that score, Darts, turn, setup, colour, brightness and input are written down here.
 - [ ] 6.3 Only after 6.2: Paul starts the release with the tag `v0.3.1`, following [release.md](../../../docs/release.md#releasing-a-version). Verify that the workflow is green, the Play Console shows 0.3.1 with version code 13 in the internal track, and nothing but the known de-DE listing change is waiting.
 - [ ] 6.4 Paul updates from Play, **without uninstalling and without clearing data.** Verified when Paul confirms on the release build:

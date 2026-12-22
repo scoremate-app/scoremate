@@ -1,4 +1,3 @@
-Zahlenfeld: Darts lassen sich jetzt auch per Zahlenfeld eintragen. Im Match wechselst du über das ⋯-Menü, deine Wahl bleibt gespeichert.
-Farben: Indigo, Grün, Bernstein oder Schiefer, jeweils dunkel, hell oder passend zum System.
-Einstellungen: Über das Zahnrad findest du Farbe, Helligkeit und die Lizenzen.
-Große Schrift: Legs, Summe und Darts sind im Match auch bei größter Schrift ganz zu lesen.
+Sprache: In den Einstellungen wählst du jetzt die Sprache der App: System, Deutsch, English oder Español. System folgt wie bisher der Sprache des Handys. Die Wahl gilt sofort, ein offenes Match bleibt dabei erhalten.
+Ab Android 13 ist das dieselbe Einstellung wie unter Einstellungen › Apps › ScoreMate › Sprache.
+Zahlen wie der Average folgen der gewählten Sprache, also 64,20 auf Deutsch und 64.20 auf Englisch.
