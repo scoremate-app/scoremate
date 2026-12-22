@@ -14,6 +14,8 @@ Sketchbook: [design system](https://claude.ai/artifact/5EZ1FgYsDC3hyAPFqjdvpP) a
 Every screen is checked against both:
 
 1. **Clean and minimal.** Nothing on a screen that is not needed right now. If a screen needs explaining, it has too much on it.
+
+   Deliberate exception: the Tournaments tab exists before Tournaments do and shows only "Kommt bald", so the tab bar has its final shape from the start and does not change when Tournaments arrive ([navigation.md](navigation.md#tabs)).
 2. **Intuitive, with as few taps as possible.** The most common path is the shortest one, and nothing asks for a confirmation that Undo could replace.
 
 ## Foundations
@@ -47,6 +49,14 @@ Every screen is checked against both:
 - Spacing `space-1` (4) to `space-8` (32); screen edges `space-4`; keys `space-2` apart.
 - Corners: `radius-sm` for Dart slots, `radius-md` for keys and cards, `radius-lg` for panels and sheets, `radius-full` for buttons and chips. Pressed keys morph one step rounder.
 - Every touch target is at least 48 px.
+
+### Charts
+
+- Where Material 3 Expressive has a ready-made component, use it, with its own animations: the progress ring (also wavy) for the Checkout rate, chips, cards and the tab bar.
+- Draw only what has no ready-made component: the line chart of "Entwicklung", the double ring and the board heatmap. Drawn charts take their colours from the theme and move with the Material 3 motion scheme, so they behave like the rest.
+- Charts are drawn by the app itself, without a chart library. Vico (Apache-2.0) is the fallback if that turns out to cost too much.
+- Every number and label in a chart comes formatted from the core, like everywhere else.
+- These rules go into the design.md of the change that brings the charts.
 
 ## Words
 

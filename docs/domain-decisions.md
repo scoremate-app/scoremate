@@ -55,11 +55,32 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
   - Master-Out: even 2–40, multiples of 3 up to 60, or 50 (Single Bull 25 does not finish).
   - Straight-Out: 1–20, even up to 40, multiples of 3 up to 60, 25, or 50.
 - A Dart that busts still counts as a Checkout attempt. Accepted trade-off: a set-up Dart at 50 (e.g. Single 10, then Double 20) counts as an attempt.
+- What decides an attempt is the remaining score right before that Dart, also within a Visit: on 60, Treble 20 is no attempt; after Single 20 leaves 40, the next Dart is one. A Dart taken back by Undo is no attempt.
+- A Player's Checkouts are their Checkout Darts, so every Checkout is also an attempt and the Checkout rate never exceeds 100 %. It is shown as a percentage with two decimals, formatted by the core for the language, next to Checkouts / attempts ("5 / 13").
+- The Checkout rate per Double counts a Checkout attempt for the Double that the remaining score requires: 40 for Double 20, 32 for Double 16, 50 for the Bullseye. Only Darts under Double Out count, because under Master or Straight Out the target is not clear (36 could be Double 18 or Treble 12); they still count in the overall Checkout rate. The Doubles are sorted by attempts, and a Double without an attempt is not shown. The PDC counts by remaining score in the same way.
+- Darts thrown before the Side met the In Rule count as Darts with no points, in the 3-Dart Average and in the First 9 Average: they are among the Player's first nine Darts of the Leg.
+- A figure without a value is shown as "–", never as 0: the 3-Dart Average without Darts, the Checkout rate without an attempt, the Highest Checkout without a Checkout, Best Leg without a Leg won. The same in Stats and in the summary.
 - Best Leg counts the Side's Darts in a Leg the Side won, so doubles Best Legs only compare with other doubles Legs.
 - A Side's combined figures are shown in the Match but are nobody's personal statistics.
 - Bed and Breakfast is labelled "Idiot" / "Idioten" in the German UI.
 - Trebleless Visits are not tracked.
 - Filters: time period, Match kind (Solo / standalone / Tournament, and which Tournament), Start score, Out Rule, opponent (head-to-head).
+- A Profile's statistics show: Matches played and won, Legs won, 3-Dart Average, First 9 Average, Checkout rate (with Checkouts and Checkout attempts), Highest Checkout, Best Leg, 100+, 140+, 180 and Bed and Breakfast. Hold and Break are not shown for now.
+- They also show:
+  - the win rate as Matches won of Matches played ("7 von 12");
+  - records: the best 3-Dart Average of a single Match, the Highest Checkout and Best Leg, each with its Match and date;
+  - the top Checkouts as a list, each with its date;
+  - the progression over time, switchable between 3-Dart Average, First 9 Average and Checkout rate;
+  - the Checkout rate per Double;
+  - a heatmap of the Darts on the board, from Darts with a position only (today Board input, later Camera input too).
+- "Entwicklung" has one point per finished Match, for the last 20 Matches, the oldest on the left. A Match without a Checkout attempt has no point for the Checkout rate; the line joins its neighbours. Weeks or months come with the time-period filter.
+- The top Checkouts are the 5 highest; between equal ones the newer comes first.
+- The heatmap shows the last 300 Darts with a position from finished Matches, Misses beside the board included. A cloud of every Dart would turn into one blot after a few months.
+- Figures, records and the Match history come first; charts and filters follow in later changes. The charts follow Material 3 Expressive (lines, bars, rings, the board heatmap).
+- They first cover all time only. The filters above come later, in a change of their own.
+- Only finished Matches count toward a Profile's statistics. An open Match counts once it is finished, an Abandoned Match never. A Match against a Guest counts for the Profile.
+- A figure over several Matches is computed from all their Darts together, never as the mean of each Match's figure: the 3-Dart Average is all points divided by all Darts, times three.
+- The summary after a Match shows the same figures for that Match, as far as they apply to a single Match.
 
 ## Checkout routes
 
@@ -72,7 +93,23 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - A Guest's typed name is saved with the Match, so it shows in the Match history. It creates no Profile and is not suggested again. Without a typed name, a Guest is shown as "Guest 1", "Guest 2".
 - Setting up a Match starts from the last Match's setup: Players, Start score, format, In and Out Rule, and draw or Bull-off. The fixed defaults (501, First to 3 Legs, Straight In, Double Out, random draw) apply only to the very first Match.
 - Deleting a Profile deletes its statistics.
+- A Profile is managed from its Stats page: rename, merge and delete. There is no separate "new Profile": Profiles are still created by typing a name in the Setup.
+- Renaming follows the Profile name rules (profile-names); changing only the case of the Profile's own name is allowed. The new name shows everywhere, also in old Matches.
+- Deleting a Profile keeps its Matches: wherever it played, a Guest with the old name takes its place, so its opponents keep their Matches and statistics. An open Match goes on with that Guest, and "Wie zuletzt" shows the Guest too. Nothing is asked: a snackbar "Profil gelöscht · Rückgängig" brings the Profile back for a few seconds.
+- Merging one Profile into another moves all of its Matches to the other Profile and removes it, again with a snackbar to undo it. Two Profiles that played each other cannot be merged, because a Profile cannot play against itself; a short notice says so. Merging is needed because typing mistakes, and later imports, create duplicate Profiles.
 - Export and import of all Profiles with their Matches, in an open table format that spreadsheets can read, for backup, moving devices and your own analysis. This is not sync.
+- The export holds everything of the offline Space: the Profiles, every Match (open and abandoned ones too) with its Sides and Players, and the whole intent record as the truth. For analysis it adds `darts.csv` (one row per Dart that counts: Match, Set, Leg, Visit, Player, value, position, input method, time), the figures per Match and Player, and the figures per Profile, each with the whole numbers behind them (points, Darts, attempts). Device settings such as colour and language are not exported.
+- The CSV files follow RFC 4180: comma as separator, point as decimal mark, English column names, whatever the app's language. They are UTF-8 with a byte order mark, so that Excel shows umlauts and ñ.
+- The manifest holds the version of the export format and the app version, so that a later import recognises older files.
+- Every time is written in ISO 8601 with its offset, such as 2026-12-22T17:40:00+01:00.
+- Exporting lives in Settings ("Daten exportieren"), because it covers the whole Space. It saves through the system's "save as" picker, with a suggested name such as `scoremate-2026-12-22.zip`; there is no share sheet for now.
+- Import comes in its own change right after the export, so both halves share one format spec. Its rules for equal Profile names and Matches imported twice are settled there.
+- Statistics, the Match history and Profile management need no change to the stored data (schema 2). Every figure is derived by replaying the saved intents, so Matches from before 0.4.0 count at once. The first statistics change carries a load test with 1000 generated Matches on the slowest supported emulator (API 26) against a fixed time limit.
+- Only if that test fails do the figures get a cache per Match and Player (allowed by ADR-0004, recomputed when the core's version changes). That cache would be schema 3, with a migration test on real version 2 data, and the same migration would also store each Match's time zone, so that from then on the export's offsets are exact.
+- Until then the export derives each time's offset from the device's time zone at that instant, summer time included. The instant is always right; only a Match played in another time zone shows the home offset.
+- A deletion that a snackbar can undo is written only once the snackbar is gone. If the app is ended before, nothing is deleted, so at worst something stays and nothing is lost. Deleting the most recently started Match makes "Wie zuletzt" show the Match before it.
+- The Profile last selected on Stats is kept with the device's other settings.
+- The update check for 0.4.0 (docs/release.md) also checks that Matches from 0.1 to 0.3.1 appear in Stats and the Match history with the right figures, and that a Match left open in 0.3.1 shows as "Offen", can be finished and then counts.
 
 ## Tournaments
 
@@ -109,6 +146,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 
 - Online play is neither a separate section nor a second app. A switcher in the top right (like the account avatar in Google apps) picks the Space: "Offline (this device)" or one of the servers the user has an Account on.
 - The same three tabs (Play · Tournaments · Stats) show only the content of the selected Space, never mixed (ADR-0001). The offline Space has Profiles and Guests; a server Space has Accounts and Guests.
+- All three tabs arrive together with the tab bar, before Tournaments exist. Until then the Tournaments tab only says "Coming soon", with no buttons and no function, so the tab bar keeps the same shape when Tournaments arrive.
 - Practice games exist only in the offline Space; in a server Space they are hidden.
 - Settings live in the same menu as the switcher. Colour and Caller apply to the whole device; logging in and out applies per server. Operator screens appear only for an Operator of that server.
 - A server is added mainly through an invite, with the fallback "+ Add server" and the server address:
@@ -134,4 +172,8 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 ## History
 
 - Every finished Match can be viewed Dart by Dart: each Leg, each Visit, the Standings.
+- The Match history is sorted like the open Matches on Play: by the time a Match was last played, newest first.
+- A row shows the date, the opponents (Guests by their name), the result such as "3 : 1" and the format. Finished and abandoned rows also show, small at the right, the selected Profile's 3-Dart Average in that Match. An open Match is marked "Offen" and resumes on a tap; an abandoned one is marked "Abgebrochen" with the score it was stopped at.
+- A Match's details show the same figures table as the summary, then each Leg (grouped by Set when the Match has Sets) with its Starter and winner, and its Visits with points, remaining score and the three Darts. An abandoned Match looks the same without a result; its figures are shown there but count nowhere.
+- Finished and abandoned Matches can be deleted from the ⋯ menu of their details; open Matches cannot (they are abandoned on the Match screen). Deleting asks nothing: the Match disappears at once, and a snackbar "Match gelöscht · Rückgängig" brings it back for a few seconds. A deleted Match's figures are gone for every Profile in it.
 - A big-screen display (a TV at the venue) is a Spectator using a different layout, not a separate role.

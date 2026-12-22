@@ -67,6 +67,10 @@ _Avoid_: Revenge, Return match, Revanche (the German UI label, not the term)
 A Match stopped for good before it was finished; it has no result and counts toward no statistics.
 _Avoid_: Cancelled match, Aborted match
 
+**Match history**:
+All Matches of a Space, open, finished and abandoned, most recently played first.
+_Avoid_: History (on its own), Game log, Archive, Recent games
+
 ## Practice games
 
 **Practice game**:
