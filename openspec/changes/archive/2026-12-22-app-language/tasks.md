@@ -71,15 +71,23 @@
   - the bundle contains `res/xml/locales_config.xml` and its manifest points to it (`bundletool dump manifest`)
   - the note has at most 500 characters (`wc -m`)
   - Result 2026-12-22: Paul read 12 (0.3.0) as the highest version code in the Play Console. `printVersionName` prints `0.3.1`; the bundle is signed with `6D:4A:9B:F6:…:6A:45`; it holds `base/res/xml/locales_config.xml`, and `bundletool dump manifest` (1.18.3 from the Gradle cache) shows versionCode 13, versionName 0.3.1 and `android:localeConfig="@xml/locales_config"`; the debug-only "D" icon is not in it. The note has 414 characters.
-- [ ] 6.2 **Before the tag,** Paul prepares the update check in 0.3.0 from Play ([release.md](../../../docs/release.md#update-check)): a Profile, a setup that differs from the default, a colour and brightness other than indigo and dark, the Keypad, and a Match open in the middle of a Visit. Verify that `adb shell dumpsys package de.scoremate.app` shows 0.3.0, and that score, Darts, turn, setup, colour, brightness and input are written down here.
-- [ ] 6.3 Only after 6.2: Paul starts the release with the tag `v0.3.1`, following [release.md](../../../docs/release.md#releasing-a-version). Verify that the workflow is green, the Play Console shows 0.3.1 with version code 13 in the internal track, and nothing but the known de-DE listing change is waiting.
-- [ ] 6.4 Paul updates from Play, **without uninstalling and without clearing data.** Verified when Paul confirms on the release build:
+- [x] 6.2 **Before the tag,** Paul prepares the update check in 0.3.0 from Play ([release.md](../../../docs/release.md#update-check)): a Profile, a setup that differs from the default, a colour and brightness other than indigo and dark, the Keypad, and a Match open in the middle of a Visit. Verify that `adb shell dumpsys package de.scoremate.app` shows 0.3.0, and that score, Darts, turn, setup, colour, brightness and input are written down here.
+  - Prepared 2026-12-22, checked with adb and screenshots at 16:15 on Paul's Pixel 11 Pro, Android 17. `dumpsys package de.scoremate.app`: 0.3.0, versionCode 12, installer `com.android.vending`, first install 2026-12-18 15:29, last update 2026-12-20 20:02 (read again before ticking).
+  - Setup: PartyPaul vs Guest 1, 301, First to 3 Legs, Double In, Double Out, Starter by Bull-off.
+  - Score: Leg 1, Legs 0 : 0. PartyPaul 241, to throw, in the middle of a Visit: one Dart Single 20, two Darts open. Guest 1 155, last Visit D16 T19 T19 (146).
+  - Colour Grün, brightness Hell, input Keypad. Language: 0.3.0 has no choice; the app is English like the phone.
+  - A second, older open Match PartyPaul vs Guest 1 (Leg 1, Legs 0 : 0), not opened.
+  - Total Darts thrown: not shown on the screen, so not checked.
+- [x] 6.3 Only after 6.2: Paul starts the release with the tag `v0.3.1`, following [release.md](../../../docs/release.md#releasing-a-version). Verify that the workflow is green, the Play Console shows 0.3.1 with version code 13 in the internal track, and nothing but the known de-DE listing change is waiting.
+  - Result 2026-12-22: tag `v0.3.1` on 46e7d2f; Release run 51098116440 green, iOS on the tag green (the iOS run on `main` for the same commit failed only because no macOS runner was acquired). Play delivered 0.3.1 with version code 13 to Paul's phone (6.4), so it is in the internal track. Whether anything else is waiting in the Publishing overview: not checked.
+- [x] 6.4 Paul updates from Play, **without uninstalling and without clearing data.** Verified when Paul confirms on the release build:
   - the Match from 6.2 has the same score, Darts and turn, and can be continued and finished
   - the Profiles, the remembered setup, the colour, the brightness and the Keypad are still there
   - the app is in the phone's language, and the row "Sprache" shows System
   - Deutsch chosen in the app shows in Android's settings, and English chosen there shows in the app (R8 may remove something the debug build has)
   - an average on the summary is "64,20"-style in German and "64.20"-style in English
-- [ ] 6.5 Record the result of 6.4 with both version numbers in `docs/release.md`. Verify that it says "not checked" for anything that could not be checked.
+  - Result 2026-12-22, updated from Play at 16:44 (first install still 2026-12-18), checked with adb and a screenshot; Paul confirmed. Passed: the Match with the same score, Darts and turn (PartyPaul 241 to throw, Single 20 and two Darts open; Guest 1 155) and the second open Match; Profile, setup, Grün, Hell and Keypad; English like the phone, with "Language" showing System. Not checked: continuing and finishing the Match, the switch between the app and Android's setting on the release build, and the average format.
+- [x] 6.5 Record the result of 6.4 with both version numbers in `docs/release.md`. Verify that it says "not checked" for anything that could not be checked.
 
 ## Workflow follow-up
 

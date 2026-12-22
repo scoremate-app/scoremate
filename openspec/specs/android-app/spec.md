@@ -40,11 +40,11 @@ When Android ends the app in the background and the player returns to it, the ap
 
 ### Requirement: Three languages
 
-All text SHALL be available in German, English and Spanish. The app follows the phone's language, uses English for any other language, and has no language setting. A build SHALL fail when a text is missing in any of the three.
+All text SHALL be available in German, English and Spanish. The app follows the phone's language and uses English for any other language, unless another language is chosen for it (app-language). A build SHALL fail when a text is missing in any of the three.
 
 #### Scenario: French phone
 
-- **WHEN** the phone's language is French
+- **WHEN** the phone's language is French and no language is chosen for the app
 - **THEN** the app is shown in English
 
 #### Scenario: Missing translation

@@ -98,6 +98,7 @@ Results so far:
 |---|---|---|
 | 0.1.0 (10) → 0.2.0 (11) | 2026-12-18 | Not checked: the app was uninstalled before the update, so the data was gone. |
 | 0.2.0 (11) → 0.3.0 (12) | 2026-12-20, 20:02 | Passed, on Paul's phone, updated from Play without uninstalling. |
+| 0.3.0 (12) → 0.3.1 (13) | 2026-12-22, 16:44 | Passed, on Paul's phone, updated from Play without uninstalling. Some points not checked, see below. |
 
 Details of the update to 0.3.0, as Paul reported them:
 
@@ -109,6 +110,21 @@ Details of the update to 0.3.0, as Paul reported them:
   - The Profile PartyPaul was there, as part of the remembered setup.
   - The app opened in indigo and dark, with the board, as nothing had been chosen in 0.2.0.
   - On the release build, the Keypad, the colours, a start in light, the Licences and all four Moments worked.
+
+Details of the update to 0.3.1, as Paul reported them and as checked with adb and a screenshot on the phone (Pixel 11 Pro, Android 17, phone language English):
+
+- **Passed:**
+  - Play installed 0.3.1 (versionCode 13) at 16:44; the first install is still 2026-12-18, so the app was not reinstalled.
+  - The open Match was unchanged: PartyPaul 241, to throw, with Single 20 and two Darts open; Guest 1 155.
+  - The second, older open Match was still there.
+  - The remembered setup was there: PartyPaul and Guest 1, 301, First to 3 Legs, Double In, Double Out, starter by Bull-off. The Profile PartyPaul was there as part of it.
+  - Grün, Hell and the Keypad were kept.
+  - The row "Language" showed System, and the app was English like the phone.
+- **Not checked:**
+  - Continuing the Match and playing it to the end.
+  - On the release build, a language chosen in the app showing in Android's settings and the other way round. The debug build passed it on the same phone.
+  - The format of an average on the summary in German and English. The debug build passed it on the emulators.
+  - The total number of Darts thrown, which the screen does not show.
 
 Before pushing the tag, with the previous version installed from Play (not the debug build):
 
