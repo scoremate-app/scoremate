@@ -5,6 +5,7 @@ import scoremate.core.Match
 import scoremate.core.MatchSetup
 import scoremate.core.NameRejection
 import scoremate.core.OutRule
+import scoremate.core.PlayedMatch
 import scoremate.core.RejectionReason
 
 /** How the Starter of a Match's first Leg was found. */
@@ -86,4 +87,10 @@ sealed interface StartOutcome {
 
     /** The core refused the setup, so nothing was saved. */
     data class SetupRejected(val reasons: List<RejectionReason>) : StartOutcome
+}
+
+/** A finished Match of a Profile, with the Player who is the Profile in it. */
+data class ProfileMatch(val stored: StoredMatch, val playerId: String) {
+    /** What the core's ProfileFigures needs. */
+    val played: PlayedMatch get() = PlayedMatch(stored.id, stored.match, playerId)
 }

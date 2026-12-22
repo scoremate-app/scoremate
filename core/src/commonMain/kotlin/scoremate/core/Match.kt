@@ -34,39 +34,13 @@ class Match private constructor(
         replay(setup, effectiveDarts, confirmed = last is Intent.ConfirmCheckout, abandoned = last is Intent.Abandon)
     }
 
+    /** Every figure of match-statistics for each Player, from the Darts that still count. */
+    val figures: MatchFigures by lazy { matchFigures(this) }
+
     /** Asks the rules to apply [intent]. A rejected intent changes nothing and is not recorded. */
     fun apply(intent: Intent): ApplyResult {
-        val rejection = rejectionOf(intent)
+        val rejection = rejectionOf(intent, state.phase, hasDarts = effectiveDarts.isNotEmpty())
         return if (rejection != null) ApplyResult.Rejected(rejection) else ApplyResult.Accepted(Match(setup, intents + intent))
-    }
-
-    private fun rejectionOf(intent: Intent): RejectionReason? {
-        if (state.phase == Phase.Finished) return RejectionReason.MatchFinished
-        if (state.phase == Phase.Abandoned) return RejectionReason.MatchAbandoned
-        return when (intent) {
-            is Intent.ThrowDart -> when {
-                state.phase == Phase.AwaitingConfirmation -> RejectionReason.AwaitingConfirmation
-                intent.dart.rejection != null -> intent.dart.rejection
-                else -> positionRejectionOf(intent)
-            }
-            is Intent.Undo -> if (effectiveDarts.isEmpty()) RejectionReason.NothingToUndo else null
-            is Intent.ConfirmCheckout ->
-                if (state.phase == Phase.AwaitingConfirmation) null else RejectionReason.NothingToConfirm
-            is Intent.Abandon -> null
-        }
-    }
-
-    /** Board and Camera input carry a valid position that gives the Dart; Keypad input carries none. */
-    private fun positionRejectionOf(intent: Intent.ThrowDart): RejectionReason? {
-        val position = intent.position
-        val needsPosition = intent.input != InputMethod.Keypad
-        return when {
-            needsPosition != (position != null) -> RejectionReason.InvalidPosition
-            position == null -> null
-            !position.isValid -> RejectionReason.InvalidPosition
-            Board.dartAt(position) != intent.dart -> RejectionReason.PositionMismatch
-            else -> null
-        }
     }
 
     /**
@@ -89,7 +63,81 @@ class Match private constructor(
             val rejections = setup.rejections()
             return if (rejections.isEmpty()) StartResult.Started(Match(setup, emptyList())) else StartResult.Rejected(rejections)
         }
+
+        /**
+         * Rebuilds a saved Match from its setup and intents. Each intent is checked by the same rules as
+         * [apply], with the same result, but in one pass through the Darts instead of a replay of the whole
+         * Match for every intent (match-figures, task 3.3).
+         */
+        fun restore(setup: MatchSetup, intents: List<Intent>): RestoreResult {
+            val setupRejections = setup.rejections()
+            if (setupRejections.isNotEmpty()) return RestoreResult.SetupRejected(setupRejections)
+            var replay = Replay(setup)
+            val darts = mutableListOf<Dart>()
+            var confirmed = false
+            var abandoned = false
+            intents.forEachIndexed { index, intent ->
+                val phase = when {
+                    abandoned -> Phase.Abandoned
+                    confirmed -> Phase.Finished
+                    replay.isMatchWon -> Phase.AwaitingConfirmation
+                    else -> Phase.InProgress
+                }
+                rejectionOf(intent, phase, hasDarts = darts.isNotEmpty())?.let { return RestoreResult.Rejected(index, it) }
+                when (intent) {
+                    is Intent.ThrowDart -> {
+                        replay.throwDart(intent.dart)
+                        darts += intent.dart
+                    }
+                    is Intent.Undo -> {
+                        darts.removeAt(darts.lastIndex)
+                        replay = Replay(setup).apply { darts.forEach(::throwDart) }
+                    }
+                    is Intent.ConfirmCheckout -> confirmed = true
+                    is Intent.Abandon -> abandoned = true
+                }
+            }
+            return RestoreResult.Restored(Match(setup, intents))
+        }
+
+        private fun rejectionOf(intent: Intent, phase: Phase, hasDarts: Boolean): RejectionReason? {
+            if (phase == Phase.Finished) return RejectionReason.MatchFinished
+            if (phase == Phase.Abandoned) return RejectionReason.MatchAbandoned
+            return when (intent) {
+                is Intent.ThrowDart -> when {
+                    phase == Phase.AwaitingConfirmation -> RejectionReason.AwaitingConfirmation
+                    intent.dart.rejection != null -> intent.dart.rejection
+                    else -> positionRejectionOf(intent)
+                }
+                is Intent.Undo -> if (hasDarts) null else RejectionReason.NothingToUndo
+                is Intent.ConfirmCheckout -> if (phase == Phase.AwaitingConfirmation) null else RejectionReason.NothingToConfirm
+                is Intent.Abandon -> null
+            }
+        }
+
+        /** Board and Camera input carry a valid position that gives the Dart; Keypad input carries none. */
+        private fun positionRejectionOf(intent: Intent.ThrowDart): RejectionReason? {
+            val position = intent.position
+            val needsPosition = intent.input != InputMethod.Keypad
+            return when {
+                needsPosition != (position != null) -> RejectionReason.InvalidPosition
+                position == null -> null
+                !position.isValid -> RejectionReason.InvalidPosition
+                Board.dartAt(position) != intent.dart -> RejectionReason.PositionMismatch
+                else -> null
+            }
+        }
     }
+}
+
+/** A saved Match rebuilt by [Match.restore], or why it cannot be. */
+sealed interface RestoreResult {
+    data class Restored(val match: Match) : RestoreResult
+
+    /** The intent at [index] (counted from 0) is refused by the rules. */
+    data class Rejected(val index: Int, val reason: RejectionReason) : RestoreResult
+
+    data class SetupRejected(val reasons: List<RejectionReason>) : RestoreResult
 }
 
 sealed interface StartResult {

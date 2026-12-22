@@ -22,8 +22,8 @@ A Player's First 9 Average SHALL be the 3-Dart Average over the Player's first t
 
 #### Scenario: Bust within the first nine Darts
 
-- **WHEN** a Player's first three Visits of the only Leg are 60, a Bust on its second Dart, and 45
-- **THEN** the Player's First 9 Average is 105 × 3 / 9 = 35
+- **WHEN** in a 101 Match, a Player's first three Visits of the Leg are 45, a Bust on its second Dart, and 30
+- **THEN** the Player's First 9 Average is 75 × 3 / 9 = 25
 
 #### Scenario: Darts before the In Rule
 

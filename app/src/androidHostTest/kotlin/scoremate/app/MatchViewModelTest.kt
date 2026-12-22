@@ -10,13 +10,18 @@ import kotlin.test.assertTrue
 import scoremate.app.TestApp.Companion.SHORT
 import scoremate.app.TestApp.Companion.SHORT_FIRST_TO_3
 import scoremate.app.TestApp.Companion.tapOn
+import scoremate.app.match.Figure
+import scoremate.app.match.FigureValue
 import scoremate.app.match.MatchViewModel
+import scoremate.app.match.Summary
 import scoremate.app.match.VisitRow
+import scoremate.core.CheckoutVisit
 import scoremate.core.Dart
 import scoremate.core.InRule
 import scoremate.core.Language
 import scoremate.core.OutRule
 import scoremate.core.Phase
+import scoremate.core.PlayerFigures
 import scoremate.core.format
 import scoremate.store.Format
 import scoremate.store.StarterFoundBy
@@ -280,9 +285,94 @@ class MatchViewModelTest {
         assertEquals(listOf(1, 0), summary.result)
         assertEquals(PlayerName.Given("Paul"), summary.winner)
         assertEquals(SHORT, summary.format)
-        // 101 in two Darts: 151.5 per three Darts; Max threw none.
-        assertEquals("151,50", summary.players[0].threeDartAverage?.format(Language.DE))
-        assertNull(summary.players[1].threeDartAverage)
+        assertEquals(listOf(PlayerName.Given("Paul"), PlayerName.Given("Max")), summary.names)
+        // 101 in two Darts: 151.5 per three Darts, the Bullseye at 50 the one attempt; Max threw none.
+        val rows = summary.rows(Language.DE)
+        assertEquals(
+            listOf(Figure.ThreeDartAverage, Figure.CheckoutRate, Figure.FirstNineAverage, Figure.HighestCheckout, Figure.BestLeg, Figure.Count100),
+            rows.map { it.figure },
+        )
+        assertEquals(
+            listOf(
+                listOf(FigureValue("151,50"), FigureValue("–")),
+                listOf(FigureValue("100,00\u00A0%", "1 / 1"), FigureValue("–")),
+                listOf(FigureValue("151,50"), FigureValue("–")),
+                listOf(FigureValue("101"), FigureValue("–")),
+                listOf(FigureValue("2", darts = 2), FigureValue("–")),
+                listOf(FigureValue("1"), FigureValue("0")),
+            ),
+            rows.map { it.values },
+        )
+    }
+
+    /** A summary of Paul against Max with the given figures; only the rows depend on them. */
+    private fun summaryOf(paul: PlayerFigures, max: PlayerFigures) =
+        Summary(listOf(3, 0), PlayerName.Given("Paul"), Format.DEFAULT, listOf(PlayerName.Given("Paul"), PlayerName.Given("Max")), listOf(paul, max), PlayerName.Given("Max"))
+
+    private fun figures(
+        id: String,
+        points: Long = 0,
+        darts: Long = 0,
+        attempts: Int = 0,
+        checkouts: List<Int> = emptyList(),
+        bestLeg: Int? = null,
+        count100: Int = 0,
+        count140: Int = 0,
+        count180: Int = 0,
+        bedAndBreakfast: Int = 0,
+    ) = PlayerFigures(
+        playerId = id,
+        pointsScored = points,
+        dartsCounted = darts,
+        firstNinePoints = points,
+        firstNineDarts = darts,
+        checkoutAttempts = attempts,
+        checkoutVisits = checkouts.map { CheckoutVisit(it, at = 0) },
+        bestLeg = bestLeg,
+        bestLegAt = bestLeg?.let { 0L },
+        legsWon = checkouts.size,
+        count100 = count100,
+        count140 = count140,
+        count180 = count180,
+        bedAndBreakfast = bedAndBreakfast,
+        doubles = emptyList(),
+        positionedDarts = emptyList(),
+    )
+
+    @Test
+    fun allRowsInTheirOrder() {
+        val paul = figures("p", 321, 15, 8, listOf(40, 32, 100), 14, count100 = 2, count140 = 1, count180 = 1, bedAndBreakfast = 1)
+        val rows = summaryOf(paul, figures("m", 967, 60)).rows(Language.DE)
+        assertEquals(Figure.entries, rows.map { it.figure })
+    }
+
+    @Test
+    fun checkoutRateAndMissingFigures() {
+        val paul = figures("p", 321, 15, attempts = 8, checkouts = listOf(40, 32, 100), bestLeg = 14)
+        val rows = summaryOf(paul, figures("m", 967, 60, attempts = 4)).rows(Language.DE).associate { it.figure to it.values }
+        assertEquals(listOf(FigureValue("37,50\u00A0%", "3 / 8"), FigureValue("0,00\u00A0%", "0 / 4")), rows[Figure.CheckoutRate])
+        assertEquals(listOf(FigureValue("100"), FigureValue("–")), rows[Figure.HighestCheckout])
+        assertEquals(listOf(FigureValue("14", darts = 14), FigureValue("–")), rows[Figure.BestLeg])
+        assertEquals(listOf(FigureValue("64,20"), FigureValue("48,35")), rows[Figure.ThreeDartAverage])
+    }
+
+    @Test
+    fun aCountRowNobodyHas() {
+        val rows = summaryOf(figures("p", 321, 15, count180 = 1), figures("m", 967, 60)).rows(Language.DE)
+        assertEquals(listOf(Figure.ThreeDartAverage, Figure.CheckoutRate, Figure.FirstNineAverage, Figure.HighestCheckout, Figure.BestLeg, Figure.Count180), rows.map { it.figure })
+        assertEquals(listOf(FigureValue("1"), FigureValue("0")), rows.last().values)
+    }
+
+    @Test
+    fun theSameMatchInEachLanguage() {
+        val summary = summaryOf(figures("p", 321, 15, attempts = 8, checkouts = listOf(40, 32, 100), bestLeg = 14), figures("m", 967, 60, attempts = 4))
+        val texts = Language.entries.associateWith { language ->
+            summary.rows(language).flatMap { row -> row.values.flatMap { listOfNotNull(it.text, it.detail) } }
+        }
+        val counts = listOf("100", "–", "14", "–")
+        assertEquals(listOf("64,20", "48,35", "37,50\u00A0%", "3 / 8", "0,00\u00A0%", "0 / 4", "64,20", "48,35") + counts, texts[Language.DE])
+        assertEquals(listOf("64.20", "48.35", "37.50%", "3 / 8", "0.00%", "0 / 4", "64.20", "48.35") + counts, texts[Language.EN])
+        assertEquals(texts[Language.DE], texts[Language.ES])
     }
 
     @Test

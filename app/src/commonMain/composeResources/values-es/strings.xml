@@ -91,6 +91,17 @@
     <!-- Resumen -->
     <string name="wins">%1$s gana</string>
     <string name="three_dart_average">Promedio de 3 dardos</string>
+    <string name="checkout_rate">% de checkout</string>
+    <string name="first_nine_average">Promedio primeros 9</string>
+    <string name="highest_checkout">Checkout más alto</string>
+    <string name="best_leg">Mejor leg</string>
+    <string name="bed_and_breakfast">Bed and Breakfast</string>
+    <plurals name="darts_count">
+        <item quantity="one">%1$d dardo</item>
+        <item quantity="other">%1$d dardos</item>
+    </plurals>
+    <!-- A row of the summary's table for a screen reader: the figure, then each Player with the value. -->
+    <string name="figure_row_description">%1$s, %2$s %3$s, %4$s %5$s</string>
     <string name="rematch">Revancha</string>
     <string name="rematch_caption">Misma configuración · empieza %1$s</string>
     <string name="done">Listo</string>

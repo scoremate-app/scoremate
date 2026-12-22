@@ -1,6 +1,6 @@
 # Domain decisions
 
-Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes, profile-names, and the Android app's android-app, play-screen, match-setup, match-screen, board-input, match-storage).
+Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes, profile-names, and the Android app's android-app, play-screen, match-setup, match-screen, board-input, match-storage)). A Profile's statistics are specified in [profile-statistics](../openspec/changes/match-figures/specs/profile-statistics/spec.md), part of the match-figures change until it is archived.
 
 ## Match setup
 
@@ -50,17 +50,7 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 ## Statistics
 
 - Solo Matches must be clearly identifiable and filterable in statistics.
-- Checkout attempts are counted automatically, with no prompt. A one-Dart finishable score is:
-  - Double-Out: even 2–40, or 50.
-  - Master-Out: even 2–40, multiples of 3 up to 60, or 50 (Single Bull 25 does not finish).
-  - Straight-Out: 1–20, even up to 40, multiples of 3 up to 60, 25, or 50.
-- A Dart that busts still counts as a Checkout attempt. Accepted trade-off: a set-up Dart at 50 (e.g. Single 10, then Double 20) counts as an attempt.
-- What decides an attempt is the remaining score right before that Dart, also within a Visit: on 60, Treble 20 is no attempt; after Single 20 leaves 40, the next Dart is one. A Dart taken back by Undo is no attempt.
-- A Player's Checkouts are their Checkout Darts, so every Checkout is also an attempt and the Checkout rate never exceeds 100 %. It is shown as a percentage with two decimals, formatted by the core for the language, next to Checkouts / attempts ("5 / 13").
-- The Checkout rate per Double counts a Checkout attempt for the Double that the remaining score requires: 40 for Double 20, 32 for Double 16, 50 for the Bullseye. Only Darts under Double Out count, because under Master or Straight Out the target is not clear (36 could be Double 18 or Treble 12); they still count in the overall Checkout rate. The Doubles are sorted by attempts, and a Double without an attempt is not shown. The PDC counts by remaining score in the same way.
-- Darts thrown before the Side met the In Rule count as Darts with no points, in the 3-Dart Average and in the First 9 Average: they are among the Player's first nine Darts of the Leg.
-- A figure without a value is shown as "–", never as 0: the 3-Dart Average without Darts, the Checkout rate without an attempt, the Highest Checkout without a Checkout, Best Leg without a Leg won. The same in Stats and in the summary.
-- Best Leg counts the Side's Darts in a Leg the Side won, so doubles Best Legs only compare with other doubles Legs.
+- Stats shows a figure without a value as "–", never as 0, as the summary does.
 - A Side's combined figures are shown in the Match but are nobody's personal statistics.
 - Bed and Breakfast is labelled "Idiot" / "Idioten" in the German UI.
 - Trebleless Visits are not tracked.
@@ -73,14 +63,9 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
   - the progression over time, switchable between 3-Dart Average, First 9 Average and Checkout rate;
   - the Checkout rate per Double;
   - a heatmap of the Darts on the board, from Darts with a position only (today Board input, later Camera input too).
-- "Entwicklung" has one point per finished Match, for the last 20 Matches, the oldest on the left. A Match without a Checkout attempt has no point for the Checkout rate; the line joins its neighbours. Weeks or months come with the time-period filter.
-- The top Checkouts are the 5 highest; between equal ones the newer comes first.
-- The heatmap shows the last 300 Darts with a position from finished Matches, Misses beside the board included. A cloud of every Dart would turn into one blot after a few months.
+- In "Entwicklung", a Match without a Checkout rate has no point on the Checkout-rate line, and the line joins its neighbours. Weeks or months come with the time-period filter.
 - Figures, records and the Match history come first; charts and filters follow in later changes. The charts follow Material 3 Expressive (lines, bars, rings, the board heatmap).
 - They first cover all time only. The filters above come later, in a change of their own.
-- Only finished Matches count toward a Profile's statistics. An open Match counts once it is finished, an Abandoned Match never. A Match against a Guest counts for the Profile.
-- A figure over several Matches is computed from all their Darts together, never as the mean of each Match's figure: the 3-Dart Average is all points divided by all Darts, times three.
-- The summary after a Match shows the same figures for that Match, as far as they apply to a single Match.
 
 ## Checkout routes
 

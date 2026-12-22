@@ -240,4 +240,44 @@ class MatchStoreTest {
         assertEquals(emptyList(), f.profiles.recentFirst())
         assertEquals(emptyList(), f.matches.openMatches())
     }
+
+    // --- A Profile's finished Matches
+
+    @Test
+    fun paulsFinishedMatches() {
+        val againstMax = f.play(f.start(format = SHORT, now = 100), *winShort(101), Intent.ConfirmCheckout(200))
+        val paul = f.profiles.sameNameAs("Paul")!!.id
+        val max = f.profiles.sameNameAs("Max")!!.id
+        val againstGuest = f.start(players = f.named("Paul") + PlayerChoice.Guest("Onkel Udo"), format = SHORT, now = 300)
+        f.play(againstGuest, *winShort(301), Intent.ConfirmCheckout(400))
+        val withoutPaul = f.start(players = f.named("Max") + PlayerChoice.Guest(null), format = SHORT, now = 500)
+        f.play(withoutPaul, *winShort(501), Intent.ConfirmCheckout(600))
+        f.start(format = SHORT, now = 700) // open
+        f.play(f.start(format = SHORT, now = 800), keypad(Dart.single(20), 801), Intent.Abandon(802))
+
+        val found = f.matches.finishedMatchesOf(paul)
+        assertEquals(setOf(againstMax.id, againstGuest.id), found.map { it.stored.id }.toSet())
+        assertTrue(found.all { Phase.Finished == it.stored.match.state.phase })
+        assertEquals(listOf(paul, paul), found.map { it.playerId })
+        assertEquals(found.map { it.stored }, found.map { f.matches.load(it.stored.id) })
+        assertEquals(setOf(againstMax.id, withoutPaul.id), f.matches.finishedMatchesOf(max).map { it.stored.id }.toSet())
+    }
+
+    @Test
+    fun readingChangesNothing() {
+        val stored = f.play(f.start(format = SHORT, now = 100), *winShort(101), Intent.ConfirmCheckout(200))
+        val paul = f.profiles.sameNameAs("Paul")!!.id
+        val phases = f.matches.cachedPhases()
+        val before = f.matches.load(stored.id)
+        repeat(2) { f.matches.finishedMatchesOf(paul) }
+        assertEquals(phases, f.matches.cachedPhases())
+        assertEquals(before, f.matches.load(stored.id))
+        assertEquals(9L, f.db.matchQueries.intentCount(stored.id).executeAsOne())
+    }
+
+    @Test
+    fun aProfileWithoutFinishedMatches() {
+        f.start(format = SHORT)
+        assertEquals(emptyList(), f.matches.finishedMatchesOf(f.profiles.sameNameAs("Paul")!!.id))
+    }
 }

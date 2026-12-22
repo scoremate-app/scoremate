@@ -23,11 +23,16 @@ import scoremate.core.BoardPosition
 import scoremate.core.Dart
 import scoremate.core.InputMethod
 import scoremate.core.Intent
+import scoremate.core.Language
 import scoremate.core.Phase
+import scoremate.core.PlayerFigures
 import scoremate.core.Ratio
 import scoremate.core.RejectionReason
 import scoremate.core.RematchResult
 import scoremate.core.Ring
+import scoremate.core.format
+import scoremate.core.formatPercent
+import scoremate.core.formatWhole
 import scoremate.store.Format
 import scoremate.store.MatchStore
 import scoremate.store.NewMatch
@@ -67,18 +72,59 @@ data class VisitRow(
     }
 }
 
-/** What the summary shows of one Player. */
-data class SummaryPlayer(val name: PlayerName, val threeDartAverage: Ratio?)
+/** A row of the summary's table, in the order the table shows them (match-screen, "Rows of the figures table"). */
+enum class Figure { ThreeDartAverage, CheckoutRate, FirstNineAverage, HighestCheckout, BestLeg, Count180, Count140, Count100, BedAndBreakfast }
+
+/**
+ * One Player's value in a row of the summary's table, formatted by the core: "–" for a figure without
+ * a value. [detail] goes under it, as "3 / 8" under the Checkout rate. [darts] is set for Best Leg,
+ * which the screen writes with the word for Darts.
+ */
+data class FigureValue(val text: String, val detail: String? = null, val darts: Int? = null)
+
+/** A row of the summary's table: one value per Player, in Side order. */
+data class SummaryRow(val figure: Figure, val values: List<FigureValue>)
 
 data class Summary(
     /** Legs, or Sets when the Match has Sets, of the Sides in Side order. */
     val result: List<Int>,
     val winner: PlayerName,
     val format: Format,
-    val players: List<SummaryPlayer>,
+    /** The Players' names and figures, in Side order. */
+    val names: List<PlayerName>,
+    val figures: List<PlayerFigures>,
     /** Who starts the Rematch. */
     val rematchStarter: PlayerName,
-)
+) {
+    /**
+     * The rows of the table, with every number written for [language] (match-screen, "The figures
+     * table"). A count row is left out when it is 0 for every Player; the other rows are always there.
+     */
+    fun rows(language: Language): List<SummaryRow> = buildList {
+        fun row(figure: Figure, value: (PlayerFigures) -> FigureValue) = add(SummaryRow(figure, figures.map(value)))
+        fun ratio(value: Ratio?) = FigureValue(value?.format(language) ?: ABSENT)
+        fun count(figure: Figure, count: (PlayerFigures) -> Int) {
+            if (figures.any { count(it) > 0 }) row(figure) { FigureValue(formatWhole(count(it))) }
+        }
+        row(Figure.ThreeDartAverage) { ratio(it.threeDartAverage) }
+        row(Figure.CheckoutRate) { p ->
+            p.checkoutRate?.let { FigureValue(it.formatPercent(language), "${formatWhole(p.checkouts)} / ${formatWhole(p.checkoutAttempts)}") }
+                ?: FigureValue(ABSENT)
+        }
+        row(Figure.FirstNineAverage) { ratio(it.firstNineAverage) }
+        row(Figure.HighestCheckout) { FigureValue(it.highestCheckout?.let(::formatWhole) ?: ABSENT) }
+        row(Figure.BestLeg) { p -> p.bestLeg?.let { FigureValue(formatWhole(it), darts = it) } ?: FigureValue(ABSENT) }
+        count(Figure.Count180) { it.count180 }
+        count(Figure.Count140) { it.count140 }
+        count(Figure.Count100) { it.count100 }
+        count(Figure.BedAndBreakfast) { it.bedAndBreakfast }
+    }
+
+    private companion object {
+        /** Shown for a figure without a value, never 0 (match-screen, "The figures table"). */
+        const val ABSENT = "–"
+    }
+}
 
 data class MatchUiState(
     val loaded: Boolean = false,
@@ -308,9 +354,8 @@ class MatchViewModel(private val graph: AppGraph, private val matchId: String) :
                 result = state.sides.map { if (hasSets) it.setsWon else it.legsWon },
                 winner = winnerName(state.winner!!),
                 format = match.format,
-                players = match.players.mapIndexed { i, p ->
-                    SummaryPlayer(names[i], state.player(p.playerId).threeDartAverage)
-                },
+                names = names,
+                figures = match.players.map { match.match.figures.player(it.playerId) },
                 rematchStarter = winnerName(rematchStarter),
             )
         } else {
