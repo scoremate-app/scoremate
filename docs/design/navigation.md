@@ -40,10 +40,11 @@ A gear at the top right of Play opens Settings directly, without a menu. It scro
 
 1. **Colour** (Farbe): four circles, one for each [colour theme](README.md#colour).
 2. **Brightness** (Helligkeit): System, Dark or Light.
-3. **Licences** (Lizenzen): a page with ScoreMate's own licence and source code, the font, the icons and every library in the app. Each licence opens its full text, also without a network.
-4. **Version**.
+3. **Language** (Sprache): a small menu with System, Deutsch, English and Español, each language in its own name. System, the default, follows the phone (German, English or Spanish, otherwise English). From Android 13 on the choice is the same as Android's own per-app language, so a choice in either place shows in the other.
+4. **Licences** (Lizenzen): a page with ScoreMate's own licence and source code, the font, the icons and every library in the app. Each licence opens its full text, also without a network.
+5. **Version**.
 
-A tap on a colour or a brightness applies at once, so there is no save button. Switching between Board and Keypad stays in the Match's ⋯ menu, and the language follows the phone.
+A tap on a colour, a brightness or a language applies at once, so there is no save button. Switching between Board and Keypad stays in the Match's ⋯ menu.
 
 ## Back and leaving
 
@@ -53,6 +54,6 @@ A tap on a colour or a brightness applies at once, so there is no save button. S
 ## What exists when
 
 - **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty.
-- **Step 3:** the gear at the top right of Play, which opens Settings with colour, brightness, licences and version.
+- **Step 3:** the gear at the top right of Play, which opens Settings with colour, brightness, licences and version. Version 0.3.1 adds the language.
 - **Step 4:** the tab bar with Stats (statistics, Match history, Profile management, export).
 - **Later:** Tournaments, Practice games, and the Space switcher with the first online change. It takes the gear's place, and Settings moves into its menu.

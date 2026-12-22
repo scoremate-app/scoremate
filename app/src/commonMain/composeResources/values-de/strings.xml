@@ -110,6 +110,9 @@
     <string name="brightness_system">System</string>
     <string name="brightness_dark">Dunkel</string>
     <string name="brightness_light">Hell</string>
+    <!-- The row "Sprache" in Settings and its menu (app-language). The names of the languages are in the code. -->
+    <string name="language">Sprache</string>
+    <string name="language_system">System</string>
     <string name="licences">Lizenzen</string>
     <string name="version">Version</string>
     <string name="source_code">Quellcode</string>

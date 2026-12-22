@@ -50,7 +50,7 @@ Every screen is checked against both:
 
 ## Words
 
-- One set of strings in German, English and Spanish from the first screen. The app follows the phone's language, so it has no language setting.
+- One set of strings in German, English and Spanish from the first screen. The app follows the phone's language unless a language is chosen in Settings; from Android 13 on that choice is the same as Android's own per-app language.
 - Domain words exactly as in the [glossary](../../GLOSSARY.md): Match, Leg, Visit, Dart, Side, Starter, Bull-off, Checkout, Bust, Bullseye, Profile. Never "Runde", "Aufnahme", "Wurf", "Turn" or "Bull". The German UI says "am Zug" for the Side to throw and "Zahlenfeld" for the Keypad; code, specs and the glossary say "Keypad".
 - Sentence case, verbs first on buttons ("Starten", "Revanche", "Rückgängig"). *Du* in German, informal *tú* in Spanish.
 - No emoji, no exclamation marks. Moments speak through shape, motion and haptics.

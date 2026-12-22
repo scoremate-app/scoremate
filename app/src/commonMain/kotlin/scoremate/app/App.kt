@@ -69,14 +69,17 @@ private val routes = SavedStateConfiguration {
 /**
  * The whole app: Play, Setup, Match, summary and Settings on one saved back stack (design 7). It shows
  * nothing until the chosen look is read; then, with the first frame it wants drawn, it calls [onReady].
+ * [appLanguage] is the language chosen for the app, kept by the platform (app-language, design 4).
  */
 @Composable
-fun App(graph: AppGraph, onReady: () -> Unit) {
+fun App(graph: AppGraph, appLanguage: AppLanguage, onReady: () -> Unit) {
     val look = graph.look.look.collectAsState().value ?: return
     ScoreMateTheme(look) {
         WindowFollowsLook(dark = look.isDark)
         SideEffect(onReady)
+        // Numbers follow the language the app is shown in, which the configuration carries (app-language, design 5).
         val language = languageFor(LocalLocale.current.language)
+        val chosenLanguage = appLanguage.chosen.collectAsState().value
         val backStack = rememberNavBackStack(routes, PlayRoute)
         val matchWon = remember { MatchWonMoment() }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -118,6 +121,8 @@ fun App(graph: AppGraph, onReady: () -> Unit) {
                             version = graph.version,
                             onColor = graph.look::choose,
                             onBrightness = graph.look::choose,
+                            language = chosenLanguage,
+                            onLanguage = appLanguage::choose,
                             onLicences = { backStack.open(LicencesRoute) },
                             onBack = { backStack.remove(route) },
                         )

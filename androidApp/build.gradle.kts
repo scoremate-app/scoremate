@@ -88,6 +88,7 @@ play {
 
 dependencies {
     implementation(projects.app)
+    implementation(projects.core)
     implementation(projects.store)
     implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.core)

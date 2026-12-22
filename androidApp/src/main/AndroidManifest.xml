@@ -10,13 +10,14 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="ScoreMate"
+        android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.ScoreMate">
-        <!-- Compose lays out again in place when the window or the phone's dark mode changes, so it keeps
-             open menus, dialogs and a running Moment (landscape-and-moments, design 1;
-             settings-and-colours, design 4). -->
+        <!-- Compose lays out again in place when the window, the phone's dark mode or the app's language
+             changes, so it keeps open menus, dialogs and a running Moment (landscape-and-moments, design 1;
+             settings-and-colours, design 4; app-language, design 3). A locale change needs layoutDirection too. -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|locale|layoutDirection"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

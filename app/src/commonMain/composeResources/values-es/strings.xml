@@ -111,6 +111,9 @@
     <string name="brightness_system">Sistema</string>
     <string name="brightness_dark">Oscuro</string>
     <string name="brightness_light">Claro</string>
+    <!-- The row "Sprache" in Settings and its menu (app-language). The names of the languages are in the code. -->
+    <string name="language">Idioma</string>
+    <string name="language_system">Sistema</string>
     <string name="licences">Licencias</string>
     <string name="version">Versión</string>
     <string name="source_code">Código fuente</string>
