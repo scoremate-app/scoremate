@@ -60,7 +60,8 @@
   - Result 2026-12-23 on the AVD Pixel_6_API_36.0 (Android 16), with a test database of two Matches one Dart from 3 : 0 (all nine rows) and two 101 Matches: in portrait, a finished Match showed 128,83 / 26,00, 60,00 % with 3 / 5, 140,00, 81, 11 Darts, 3 / 3 / 3 and Idioten 0 / 11, the same in English (128.83, 60.00%, 11 darts, "Bed and breakfast") and Spanish; a 101 Match without counts showed no count row. At 640 × 360 dp in landscape both buttons stay visible and the table scrolls to Idioten. At 360 dp and font size 200 % every row reads in full and both buttons stay. The Moment shrinks into the badge in portrait and in landscape (Keypad, as the board is too small at 640 × 360 dp, as before). Portrait → landscape → portrait keeps the scroll position.
   - TalkBack: the accessibility tree has one node per row, without children, read as "3-Dart-Average, Paul 128,83, Max 26,00"; TalkBack itself could not be steered by adb, so listening to it is left for 6.2 on Paul's phone.
   - Found on the emulator and fixed: at the largest font the names broke mid-word ("Checkou t") and "11 Darts" was cut. The middle column now grows to the longest word of a name; when a value would get less than 56 dp, the names go above the two values (design 8). "11 Darts" may take two lines; numbers never break.
-- [ ] 4.3 List the new Spanish texts for Paul (design 8). The task stays open until Paul has reviewed them and any corrections are in `values-es/strings.xml`.
+- [x] 4.3 List the new Spanish texts for Paul (design 8). The task stays open until Paul has reviewed them and any corrections are in `values-es/strings.xml`.
+  - Result 2026-12-30: Paul approved the six texts as listed (% de checkout, Promedio primeros 9, Checkout más alto, Mejor leg, Bed and Breakfast, dardo/dardos); no corrections.
 
 ## 5. Docs
 
@@ -90,10 +91,11 @@
   - `git diff v0.3.1 -- store/src/commonMain/sqldelight` shows only new queries in `Match.sq`, no table, index or `.sqm` file
   - `git diff v0.3.1 -- androidApp` is empty
   - Result 2026-12-23: after `clean`, `./gradlew check :androidApp:assembleDebug --no-build-cache --rerun-tasks` passes, 188 tasks executed, none from the cache. `checkReleasePermissions` prints "Release manifest requests only de.scoremate.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION." The schema diff is 17 added lines in `Match.sq`, the queries `finishedOf` and `sidesOfFinished` with their comment, nothing removed, no other file. `git diff v0.3.1 -- androidApp` is empty.
-- [ ] 6.2 On Paul's phone, only the debug version is touched; **0.3.1 from Play stays installed as it is.** Install the new debug build over the old debug build with `adb install -r`. Verified when Paul confirms:
+- [x] 6.2 On Paul's phone, only the debug version is touched; **0.3.1 from Play stays installed as it is.** Install the new debug build over the old debug build with `adb install -r`. Verified when Paul confirms:
   - a Match left open in the debug version before the install can be finished, and its summary shows the table with the right figures for its Darts
   - the table in portrait and in landscape, in the phone's language
   - the Play version is still there, unchanged
+  - Result 2026-12-30 on Paul's Pixel 11 Pro: the debug database was copied off first. `adb install -r` took the debug build from 0.3.0 (code 12) to the current one (code 13). The open Match (501, First to 3 Legs, Double Out, 23 intents) showed the same before and after, rebuilt with `Match.restore`: Leg 2, Legs 0 : 1, PartyPaul 321 to throw, Gast 1 321, last Visit T20 T20 T20 = 180. The Play version stayed 0.3.1 (code 13), last updated 2026-12-22. Paul confirmed the rest without playing the Match to its end.
 
 ## Workflow follow-up
 
