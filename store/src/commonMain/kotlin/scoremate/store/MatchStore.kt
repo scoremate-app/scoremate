@@ -10,6 +10,9 @@ import scoremate.core.ProfileNames
 import scoremate.core.RestoreResult
 import scoremate.core.Side
 import scoremate.core.StartResult
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import scoremate.store.db.Intents
 import scoremate.store.db.Matches
 import scoremate.store.db.ScoreMateDatabase
@@ -27,11 +30,25 @@ class MatchStore(
 ) {
     private val queries get() = db.matchQueries
 
+    private val _version = MutableStateFlow(0L)
+
+    /**
+     * Raised after every write that changes a Match: a start, an appended intent and a deletion. A
+     * screen that keeps what it read compares it, to know whether to read again (stats-tab design 4).
+     */
+    val version: StateFlow<Long> = _version.asStateFlow()
+
+    private fun changed() {
+        _version.value++
+    }
+
     /**
      * Starts a Match in one transaction: new Profiles, the Match and its Sides. If a new Profile's
      * name or the setup is refused, nothing is saved.
      */
-    fun start(new: NewMatch, now: Long): StartOutcome = db.transactionWithResult {
+    fun start(new: NewMatch, now: Long): StartOutcome = startInTransaction(new, now).also { if (it is StartOutcome.Started) changed() }
+
+    private fun startInTransaction(new: NewMatch, now: Long): StartOutcome = db.transactionWithResult {
         val players = new.players.mapIndexed { index, choice ->
             val sideId = SIDE_IDS[index]
             when (choice) {
@@ -77,7 +94,12 @@ class MatchStore(
      * Appends an accepted [intent] to Match [matchId], together with the [phase] it led to, in one
      * transaction. Throws if the write fails; then nothing is saved.
      */
-    fun append(matchId: String, intent: Intent, phase: Phase) = db.transaction {
+    fun append(matchId: String, intent: Intent, phase: Phase) {
+        appendInTransaction(matchId, intent, phase)
+        changed()
+    }
+
+    private fun appendInTransaction(matchId: String, intent: Intent, phase: Phase) = db.transaction {
         val seq = queries.intentCount(matchId).executeAsOne()
         when (intent) {
             is Intent.ThrowDart -> queries.insertIntent(
@@ -116,6 +138,53 @@ class MatchStore(
             val stored = rebuild(row, players.getValue(row.id), queries.intentsOf(row.id).executeAsList())
             ProfileMatch(stored, stored.players.first { it.profileId == profileId }.playerId)
         }
+    }
+
+    /**
+     * Every Match in which Profile [profileId] played, open, finished and abandoned, rebuilt by replay,
+     * with the Player who is the Profile in it, the most recently played first (match-storage, "All
+     * Matches of a Profile"). Read like [finishedMatchesOf], and changes nothing.
+     */
+    fun matchesOf(profileId: String): List<ProfileMatch> =
+        rebuildAll(
+            queries.matchesOfProfile(profileId).executeAsList(),
+            queries.sidesOfProfileMatches(profileId).executeAsList().map {
+                SidePlayer(it.match_id, MatchPlayer(it.side_id, it.player_id, it.profile_id, it.profile_name ?: it.guest_name))
+            },
+        )
+            .map { stored -> ProfileMatch(stored, stored.players.first { it.profileId == profileId }.playerId) }
+
+    /**
+     * Every Match of the offline Space, in any phase and also without a Profile, rebuilt by replay,
+     * the most recently played first (match-storage, "Every Match of the device").
+     */
+    fun allMatches(): List<StoredMatch> =
+        rebuildAll(
+            queries.allMatches().executeAsList(),
+            queries.allSides().executeAsList().map {
+                SidePlayer(it.match_id, MatchPlayer(it.side_id, it.player_id, it.profile_id, it.profile_name ?: it.guest_name))
+            },
+        )
+
+    /**
+     * Deletes the finished or abandoned Match [matchId] with its Sides and intents, in one transaction
+     * (match-storage, "Deleting a Match"). Returns whether it was deleted: an open Match, or one that
+     * does not exist, is left as it is. Throws if the write fails; then nothing is deleted.
+     */
+    fun delete(matchId: String): Boolean = db.transactionWithResult {
+        val phase = queries.byId(matchId).executeAsOneOrNull()?.phase
+        if (phase != Codec.phase(Phase.Finished) && phase != Codec.phase(Phase.Abandoned)) return@transactionWithResult false
+        queries.deleteIntentsOf(matchId)
+        queries.deleteSidesOf(matchId)
+        queries.deleteMatch(matchId)
+        true
+    }.also { if (it) changed() }
+
+    private class SidePlayer(val matchId: String, val player: MatchPlayer)
+
+    private fun rebuildAll(rows: List<Matches>, sides: List<SidePlayer>): List<StoredMatch> {
+        val players = sides.groupBy({ it.matchId }) { it.player }
+        return rows.map { row -> rebuild(row, players.getValue(row.id), queries.intentsOf(row.id).executeAsList()) }
     }
 
     private fun rebuild(row: Matches, players: List<MatchPlayer>, storedIntents: List<Intents>): StoredMatch {

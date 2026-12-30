@@ -105,3 +105,38 @@ WHERE s.match_id IN (
   WHERE m.phase = 'finished' AND o.profile_id = :profileId
 )
 ORDER BY s.match_id, s.position;
+
+-- Every Match a Profile played, in any phase, and their Sides, for the Stats page and the Match
+-- history (stats-tab design 3); the intents are read Match by Match with intentsOf.
+matchesOfProfile:
+SELECT m.* FROM matches m
+WHERE m.id IN (SELECT match_id FROM match_sides WHERE profile_id = :profileId)
+ORDER BY m.last_played_at DESC, m.started_at DESC;
+
+sidesOfProfileMatches:
+SELECT s.*, p.name AS profile_name
+FROM match_sides s
+LEFT JOIN profiles p ON p.id = s.profile_id
+WHERE s.match_id IN (SELECT match_id FROM match_sides WHERE profile_id = :profileId)
+ORDER BY s.match_id, s.position;
+
+-- Every Match of the offline Space and every Side, for "Alle Matches".
+allMatches:
+SELECT * FROM matches ORDER BY last_played_at DESC, started_at DESC;
+
+allSides:
+SELECT s.*, p.name AS profile_name
+FROM match_sides s
+LEFT JOIN profiles p ON p.id = s.profile_id
+ORDER BY s.match_id, s.position;
+
+-- Deleting a finished or abandoned Match with its Sides and intents (match-storage, "Deleting a
+-- Match"); MatchStore.delete runs the three in one transaction after checking the phase.
+deleteIntentsOf:
+DELETE FROM intents WHERE match_id = ?;
+
+deleteSidesOf:
+DELETE FROM match_sides WHERE match_id = ?;
+
+deleteMatch:
+DELETE FROM matches WHERE id = ?;

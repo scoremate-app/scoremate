@@ -280,4 +280,142 @@ class MatchStoreTest {
         f.start(format = SHORT)
         assertEquals(emptyList(), f.matches.finishedMatchesOf(f.profiles.sameNameAs("Paul")!!.id))
     }
+
+    // --- All Matches of a Profile, every Match of the device, Profiles by their last Match
+
+    @Test
+    fun paulsMatchesInEveryPhase() {
+        val abandoned = f.play(f.start(format = SHORT, now = 100), keypad(Dart.single(20), 101), Intent.Abandon(102))
+        val finished = f.play(f.start(format = SHORT, now = 300), *winShort(301), Intent.ConfirmCheckout(400))
+        val withoutPaul = f.play(f.start(players = f.named("Max") + PlayerChoice.Guest(null), format = SHORT, now = 450), *winShort(451), Intent.ConfirmCheckout(460))
+        val open = f.play(f.start(format = SHORT, now = 500), keypad(Dart.single(20), 600))
+        val paul = f.profiles.sameNameAs("Paul")!!.id
+
+        val found = f.matches.matchesOf(paul)
+        assertEquals(listOf(open.id, finished.id, abandoned.id), found.map { it.stored.id })
+        assertEquals(listOf(paul, paul, paul), found.map { it.playerId })
+        assertEquals(found.map { it.stored }, found.map { f.matches.load(it.stored.id) })
+        assertEquals(listOf(Phase.InProgress, Phase.Finished, Phase.Abandoned), found.map { it.stored.match.state.phase })
+        assertTrue(withoutPaul.id !in found.map { it.stored.id })
+    }
+
+    @Test
+    fun everyMatchOfTheDevice() {
+        val paulAndMax = f.play(f.start(format = SHORT, now = 100), *winShort(101), Intent.ConfirmCheckout(200))
+        val guests = f.play(
+            f.start(players = listOf(PlayerChoice.Guest(null), PlayerChoice.Guest(null)), format = SHORT, now = 300),
+            *winShort(301), Intent.ConfirmCheckout(400),
+        )
+        val open = f.start(format = SHORT, now = 350)
+        val all = f.matches.allMatches()
+        assertEquals(listOf(guests.id, open.id, paulAndMax.id), all.map { it.id })
+        assertEquals(all, all.map { f.matches.load(it.id) })
+        assertEquals(listOf(null, null), all.first().players.map { it.profileId })
+    }
+
+    @Test
+    fun readingEveryMatchChangesNothing() {
+        val stored = f.play(f.start(format = SHORT, now = 100), *winShort(101), Intent.ConfirmCheckout(200))
+        val paul = f.profiles.sameNameAs("Paul")!!.id
+        val phases = f.matches.cachedPhases()
+        val version = f.matches.version.value
+        repeat(2) { f.matches.matchesOf(paul); f.matches.allMatches() }
+        assertEquals(phases, f.matches.cachedPhases())
+        assertEquals(version, f.matches.version.value)
+        assertEquals(9L, f.db.matchQueries.intentCount(stored.id).executeAsOne())
+    }
+
+    @Test
+    fun profilesByTheirLastMatch() {
+        f.start(players = f.named("Paul", "Max"), format = SHORT, now = 100) // yesterday
+        f.play(f.start(players = f.named("Max") + PlayerChoice.Guest(null), format = SHORT, now = 200), keypad(Dart.single(20), 300)) // today
+        // Profiles without a Match left, as after deleting it; by name ignoring case.
+        f.db.profileQueries.insert("bob", "bob", "bob", 50)
+        f.db.profileQueries.insert("ana", "Ana", "ana", 900)
+        assertEquals(listOf("Max", "Paul", "Ana", "bob"), f.profiles.byLastMatch().map { it.name })
+    }
+
+    @Test
+    fun theVersionRisesWithEveryWrite() {
+        val v0 = f.matches.version.value
+        val stored = f.start(format = SHORT, now = 100)
+        val v1 = f.matches.version.value
+        f.play(stored, keypad(Dart.single(20), 101))
+        val v2 = f.matches.version.value
+        assertTrue(v0 < v1 && v1 < v2, "versions $v0, $v1, $v2")
+    }
+
+    // --- Deleting a Match
+
+    @Test
+    fun deletedMatch() {
+        val stored = f.play(f.start(format = SHORT, now = 100), *winShort(101), Intent.ConfirmCheckout(200))
+        val paul = f.profiles.sameNameAs("Paul")!!.id
+        val max = f.profiles.sameNameAs("Max")!!.id
+        val version = f.matches.version.value
+
+        assertTrue(f.matches.delete(stored.id))
+        assertNull(f.matches.load(stored.id))
+        assertEquals(emptyList(), f.matches.allMatches())
+        assertEquals(emptyList(), f.matches.matchesOf(paul))
+        assertEquals(emptyList(), f.matches.matchesOf(max))
+        assertEquals(0L, f.db.matchQueries.intentCount(stored.id).executeAsOne())
+        assertEquals(emptyList(), f.db.matchQueries.sidesOf(stored.id).executeAsList())
+        assertEquals(setOf("Paul", "Max"), f.profiles.byLastMatch().map { it.name }.toSet())
+        assertTrue(f.matches.version.value > version)
+    }
+
+    @Test
+    fun anAbandonedMatchCanBeDeleted() {
+        val stored = f.play(f.start(format = SHORT, now = 100), keypad(Dart.single(20), 101), Intent.Abandon(102))
+        assertTrue(f.matches.delete(stored.id))
+        assertNull(f.matches.load(stored.id))
+    }
+
+    @Test
+    fun openMatchRefused() {
+        val stored = f.play(f.start(format = SHORT, now = 100), keypad(Dart.single(20), 101))
+        val version = f.matches.version.value
+        assertEquals(false, f.matches.delete(stored.id))
+        assertEquals(stored, f.matches.load(stored.id))
+        assertEquals(version, f.matches.version.value)
+    }
+
+    @Test
+    fun awaitingConfirmationIsOpenToo() {
+        val stored = f.play(f.start(format = SHORT, now = 100), *winShort(101))
+        assertEquals(Phase.AwaitingConfirmation, stored.match.state.phase)
+        assertEquals(false, f.matches.delete(stored.id))
+        assertEquals(stored, f.matches.load(stored.id))
+    }
+
+    @Test
+    fun deletingAMissingMatchDoesNothing() {
+        assertEquals(false, f.matches.delete("missing"))
+    }
+
+    @Test
+    fun aFailedDeleteDeletesNothing() {
+        val stored = f.play(f.start(format = SHORT, now = 100), *winShort(101), Intent.ConfirmCheckout(200))
+        // The last of the three deletes fails, so the first two must be rolled back with it.
+        f.driver.execute(null, "CREATE TRIGGER refuse BEFORE DELETE ON matches BEGIN SELECT RAISE(ABORT, 'refused'); END", 0)
+        assertFailsWith<Exception> { f.matches.delete(stored.id) }
+        assertEquals(stored, f.matches.load(stored.id))
+        assertEquals(9L, f.db.matchQueries.intentCount(stored.id).executeAsOne())
+    }
+
+    @Test
+    fun deletingTheLastMatchRemembersTheOneBefore() {
+        f.start(format = SHORT, now = 100)
+        val newest = f.play(
+            f.start(players = f.named("Paul") + PlayerChoice.Guest("Onkel Udo"), format = Format.DEFAULT, by = StarterFoundBy.BullOff, now = 300),
+            keypad(Dart.single(20), 301), Intent.Abandon(302),
+        )
+        assertEquals(Format.DEFAULT, f.matches.rememberedSetup()!!.format)
+        assertTrue(f.matches.delete(newest.id))
+        val remembered = f.matches.rememberedSetup()!!
+        assertEquals(SHORT, remembered.format)
+        assertEquals(StarterFoundBy.Draw, remembered.starterFoundBy)
+        assertEquals(listOf("Paul", "Max"), remembered.players.map { (it as PlayerChoice.Existing).name })
+    }
 }

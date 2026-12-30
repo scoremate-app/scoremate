@@ -23,8 +23,11 @@ class ProfileFiguresTest {
     private fun lost(): Match = start(setup(startScore = 101, legsToWin = 1)).throwing(*m3, miss, t(20), s(1), *m3, d(20)).confirmed()
 
     /** First to 3 Legs of 101; [winners] names each Leg's winner. The Starter moves on Leg by Leg. */
-    private fun legs(winners: String): Match {
-        var match = start(setup(startScore = 101, legsToWin = 3))
+    private fun legs(winners: String): Match = legsOf(setup(startScore = 101, legsToWin = 3), winners)
+
+    /** [winners] names each Leg's winner in a Match of 101 with [setup]; the Starter moves on Leg by Leg, also across Sets. */
+    private fun legsOf(setup: MatchSetup, winners: String): Match {
+        var match = start(setup)
         winners.forEachIndexed { leg, winner ->
             if ((if (leg % 2 == 0) 'A' else 'B') != winner) match = match.throwing(*m3)
             match = match.throwing(t(20), s(1), d(20))
@@ -80,6 +83,29 @@ class ProfileFiguresTest {
         assertEquals(12, figures.matchesPlayed)
         assertEquals(7, figures.matchesWon)
         assertEquals(29, figures.legsWon)
+    }
+
+    @Test
+    fun legsPlayed() {
+        val figures = ProfileFigures.of(listOf(played("1", legs("ABAA")), played("2", legs("AABBB"))))
+        assertEquals(5, figures.legsWon)
+        assertEquals(9, figures.legsPlayed)
+    }
+
+    @Test
+    fun legsPlayedInAllSetsTogether() {
+        // First to 2 Sets of First to 2 Legs: Set 1 A 2 : 0, Set 2 B 2 : 0, Set 3 A 2 : 1.
+        val match = legsOf(setup(startScore = 101, legsToWin = 2, setsToWin = 2), "AABBABA")
+        assertEquals("A", match.state.winner)
+        val figures = ProfileFigures.of(listOf(played("1", match)))
+        assertEquals(4, figures.legsWon)
+        assertEquals(7, figures.legsPlayed)
+    }
+
+    @Test
+    fun noLegsPlayedWithoutAFinishedMatch() {
+        val open = start(setup(startScore = 101, legsToWin = 3)).throwing(t(20), s(1), d(20))
+        assertEquals(0, ProfileFigures.of(listOf(played("1", open))).legsPlayed)
     }
 
     // --- Figures over all Darts together

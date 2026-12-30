@@ -24,14 +24,38 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * The load test of profile-statistics, "Ready in time without a cache" (match-figures design 7):
- * 1000 generated finished Matches are written, then read and turned into a Profile's statistics
- * five times in a row, without a warm-up. The median must be at most 1 second.
+ * The load tests of profile-statistics, "Ready in time without a cache" (match-figures design 7), and
+ * of stats-screen, "Ready in time" (stats-tab design 3): 1000 generated finished Matches are written,
+ * then read five times in a row, without a warm-up. Each median must be at most 1 second.
  */
 @RunWith(AndroidJUnit4::class)
 class LoadTest {
     @Test
-    fun profileFiguresOf1000Matches() {
+    fun profileFiguresOf1000Matches() = measure("profile figures") { store, paul ->
+        val figures = ProfileFigures.of(store.finishedMatchesOf(paul).map { it.played })
+        assertEquals(MATCHES, figures.matchesPlayed)
+    }
+
+    /** What Paul's page reads: all his Matches, the figures of the finished ones, and what each row needs. */
+    @Test
+    fun paulsPageOf1000Matches() = measure("Paul's page") { store, paul ->
+        val matches = store.matchesOf(paul)
+        val figures = ProfileFigures.of(matches.map { it.played })
+        // Each row: the result from the state, and Paul's 3-Dart Average in that Match.
+        val rows = matches.map { m -> m.stored.match.state to m.stored.match.figures.player(m.playerId).threeDartAverage }
+        assertEquals(MATCHES, figures.matchesPlayed)
+        assertEquals(MATCHES, rows.count { (state, average) -> state.phase == Phase.Finished && average != null })
+    }
+
+    /** What "Alle Matches" reads: every Match and its state for the result. */
+    @Test
+    fun allMatchesOf1000Matches() = measure("Alle Matches") { store, _ ->
+        val all = store.allMatches()
+        assertEquals(MATCHES, all.count { it.match.state.winner != null })
+    }
+
+    /** Writes the Matches, then runs [read] five times and checks the median against the limit. */
+    private fun measure(case: String, read: (MatchStore, String) -> Unit) {
         val driver = deviceDriver("load-test.db")
         val db = scoreMateDatabase(driver)
         var ids = 0
@@ -41,13 +65,11 @@ class LoadTest {
 
         val times = List(RUNS) {
             val start = System.nanoTime()
-            val figures = ProfileFigures.of(store.finishedMatchesOf(paul).map { it.played })
-            val millis = (System.nanoTime() - start) / 1_000_000.0
-            assertEquals(MATCHES, figures.matchesPlayed)
-            millis
+            read(store, paul)
+            (System.nanoTime() - start) / 1_000_000.0
         }
         val median = times.sorted()[RUNS / 2]
-        val report = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MODEL}: " +
+        val report = "$case on Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MODEL}: " +
             "$MATCHES Matches, ${generated.darts} Darts in all (${generated.paulsDarts} by Paul), " +
             "${generated.boardDarts} with a position; runs ${times.joinToString { "%.1f ms".format(it) }}; median %.1f ms".format(median)
         Log.i("LoadTest", report)

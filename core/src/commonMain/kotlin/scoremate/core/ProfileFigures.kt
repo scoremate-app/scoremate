@@ -24,6 +24,8 @@ data class ProfileFigures(
     val matchesPlayed: Int,
     val matchesWon: Int,
     val legsWon: Int,
+    /** The Legs of the counted Matches that any Side won, in all Sets together. */
+    val legsPlayed: Int,
     val pointsScored: Long,
     val dartsCounted: Long,
     val firstNinePoints: Long,
@@ -104,6 +106,8 @@ data class ProfileFigures(
                 matchesPlayed = counted.size,
                 matchesWon = counted.count { it.won },
                 legsWon = figures.sumOf { it.legsWon },
+                // Every Side has one Player, so the Players' Legs won add up to the Legs played.
+                legsPlayed = counted.sumOf { c -> c.played.match.figures.players.sumOf { it.legsWon } },
                 pointsScored = figures.sumOf { it.pointsScored },
                 dartsCounted = figures.sumOf { it.dartsCounted },
                 firstNinePoints = figures.sumOf { it.firstNinePoints },

@@ -94,4 +94,51 @@ class SettingsStoreTest {
         val brightnesses = Brightness.entries.associateWith { settings.setBrightness(it); db.settingsQueries.valueOf("brightness").executeAsOne() }
         assertEquals(mapOf(Brightness.System to "system", Brightness.Dark to "dark", Brightness.Light to "light"), brightnesses)
     }
+
+    // --- The choice on Stats is remembered
+
+    @Test
+    fun noStatsChoiceBeforeTheFirst() = assertEquals(null, settings.statsChoice())
+
+    @Test
+    fun allMatchesAfterARestart() {
+        val file = File(createTempDirectory("scoremate").toFile(), DATABASE_NAME)
+        val first = JdbcSqliteDriver("jdbc:sqlite:${file.path}").also { ScoreMateDatabase.Schema.create(it) }
+        SettingsStore(scoreMateDatabase(first)).setStatsChoice(StatsChoice.AllMatches)
+        first.close()
+        val second = JdbcSqliteDriver("jdbc:sqlite:${file.path}")
+        assertEquals(StatsChoice.AllMatches, SettingsStore(scoreMateDatabase(second)).statsChoice())
+        second.close()
+    }
+
+    @Test
+    fun aProfileIsRemembered() {
+        db.profileQueries.insert("p1", "Paul", "paul", 1)
+        settings.setStatsChoice(StatsChoice.OfProfile("p1"))
+        assertEquals(StatsChoice.OfProfile("p1"), settings.statsChoice())
+        assertEquals("profile:p1", db.settingsQueries.valueOf("stats_choice").executeAsOne())
+    }
+
+    @Test
+    fun aProfileThatNoLongerExistsIsNoChoice() {
+        settings.setStatsChoice(StatsChoice.OfProfile("gone"))
+        assertEquals(null, settings.statsChoice())
+    }
+
+    @Test
+    fun anUnknownStatsChoiceIsNoChoice() {
+        for (value in listOf("everyone", "", "profile")) {
+            db.settingsQueries.put("stats_choice", value)
+            assertEquals(null, settings.statsChoice(), "\"$value\"")
+        }
+    }
+
+    @Test
+    fun theStatsChoiceChangesNoOtherSetting() {
+        settings.setInputMethod(InputMethod.Keypad)
+        settings.setColor(ColorTheme.Green)
+        settings.setStatsChoice(StatsChoice.AllMatches)
+        assertEquals(InputMethod.Keypad, settings.inputMethod())
+        assertEquals(Look(ColorTheme.Green, Brightness.Dark), settings.look())
+    }
 }

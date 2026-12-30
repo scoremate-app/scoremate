@@ -67,8 +67,8 @@ internal fun List<DoubleTally>.inListOrder(): List<DoubleTally> =
 
 private val BED_AND_BREAKFAST = listOf(Dart.single(1), Dart.single(5), Dart.single(20))
 
-/** One Visit made of its Darts' records. */
-private class VisitOfRecords(val records: List<DartRecord>) {
+/** One Visit made of its Darts' records; the figures and the Legs of a Match both use it. */
+internal class VisitOfRecords(val records: List<DartRecord>) {
     val side get() = records.first().side
     val leg get() = records.first().leg
     val visitInLeg get() = records.first().visitInLeg
@@ -82,7 +82,7 @@ private class VisitOfRecords(val records: List<DartRecord>) {
     val darts: Int get() = if (end == VisitEnd.Bust) 3 else records.size
 }
 
-private fun visitsOf(records: List<DartRecord>): List<VisitOfRecords> {
+internal fun visitsOf(records: List<DartRecord>): List<VisitOfRecords> {
     val visits = mutableListOf<VisitOfRecords>()
     var current = mutableListOf<DartRecord>()
     for (record in records) {

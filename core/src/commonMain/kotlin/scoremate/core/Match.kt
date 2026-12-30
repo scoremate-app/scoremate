@@ -37,6 +37,9 @@ class Match private constructor(
     /** Every figure of match-statistics for each Player, from the Darts that still count. */
     val figures: MatchFigures by lazy { matchFigures(this) }
 
+    /** Each Leg with a Dart in it, with its Starter, winner and Visits, for a Match's details (match-history). */
+    val legs: List<LegLog> by lazy { legsOf(this) }
+
     /** Asks the rules to apply [intent]. A rejected intent changes nothing and is not recorded. */
     fun apply(intent: Intent): ApplyResult {
         val rejection = rejectionOf(intent, state.phase, hasDarts = effectiveDarts.isNotEmpty())

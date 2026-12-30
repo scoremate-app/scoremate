@@ -56,7 +56,7 @@ New store reads, each rebuilding Matches with `Match.restore` and one `intentsOf
 
 - `matchesOf(profileId)`: every Match of the Profile, in any phase, ordered by `last_played_at DESC, started_at DESC`, each with the Profile's Player.
 - `allMatches()`: every Match, in the same order.
-- `profilesByLastMatch()`: Profiles with the time of their last Match. They are ordered with `ORDER BY last IS NULL, last DESC, name_key`, because Android 8's SQLite (3.18) does not know `NULLS LAST`.
+- `ProfileStore.byLastMatch()`, next to the other reads of Profiles: Profiles with the time of their last Match. They are ordered with `ORDER BY last IS NULL, last DESC, name_key`, because Android 8's SQLite (3.18) does not know `NULLS LAST`.
 - `delete(matchId)`: deletes `intents`, `match_sides` and `matches` in one transaction, only `WHERE phase IN ('finished', 'abandoned')`, and returns whether a row went.
 
 No index and no table: the subquery on `match_sides` scans at most a few thousand rows, and the schema stays at version 2.
@@ -77,7 +77,7 @@ Each is a median of five runs against 1 second (stats-screen, "Ready in time").
 - When the Stats page is shown and the version differs, or the choice changes, it reloads in `graph.io`. The old content stays until the new content is ready (stats-screen, "Loading in the background").
 - During a Match, nothing reloads, because Stats is not shown. A Dart costs nothing extra.
 
-The loading indicator is `LoadingIndicator`, centred under the header. It shows only when loading takes longer than 300 ms, so a quick load does not flash. The tabs and the header stay usable.
+The loading indicator is `LoadingIndicator`, centred under the header. It shows only when loading takes longer than 300 ms, so a quick load does not flash (confirmed by Paul on 2026-12-30). The tabs and the header stay usable.
 
 ### 5. Deleting with Undo
 
@@ -106,11 +106,11 @@ The details screen shows the head and reuses the summary's table. `FiguresTable`
 
 ### 7. The remembered choice on Stats
 
-`SettingsStore` gets `statsChoice()` and `setStatsChoice()` with the key `stats_choice` and the values `all` or `profile:<id>`. Any other value, or an id that is not among the Profiles, counts as no choice. Then Stats falls back to the first entry of `profilesByLastMatch()`, or to "Alle Matches" without Profiles. A failed write behaves like the look: the choice holds until the app ends and is logged (settings, "A choice applies at once").
+`SettingsStore` gets `statsChoice()` and `setStatsChoice()` with the key `stats_choice` and the values `all` or `profile:<id>`. Any other value, or an id that is not among the Profiles, counts as no choice. Then Stats falls back to the first entry of `ProfileStore.byLastMatch()`, or to "Alle Matches" without Profiles. A failed write behaves like the look: the choice holds until the app ends and is logged (settings, "A choice applies at once").
 
 ### 8. Dates: the platform gives the day, the core writes it
 
-The core gets `CalendarDay(year, month, day, weekday)` and `formatDay(day, today, style, language)` with three styles:
+The core gets `CalendarDay(year, month, day)`, which works out its own weekday (so the platform cannot pass a wrong one), and `formatDay(day, today, style, language)` with three styles:
 
 - `WithWeekday`: the year only when it is not the current year
 - `WithWeekdayAndYear`
@@ -142,7 +142,7 @@ The phone's results are written into the tasks. A median above 1 second on the p
 ### 10. The release
 
 - `versionCode = 14` and `versionName = "0.4.0"` in `androidApp/build.gradle.kts`.
-- **Draft release note** for Paul to change (de-DE, under 500 characters):
+- **Release note**, approved by Paul on 2026-12-30 (de-DE, 390 characters):
 
   > Statistik: Unten wechselst du jetzt zwischen Spielen, Turniere und Statistik. In der Statistik siehst du für jedes Profil Average, First 9, Siege, Checkout-Quote, Rekorde und Top-Checkouts, darunter alle Matches. Tippe ein Match an, um jedes Leg Dart für Dart zu sehen, oder lösche es über ⋯. Nach einem Match zeigt die Zusammenfassung jetzt alle Zahlen als Tabelle. Turniere kommen später.
 
@@ -150,7 +150,7 @@ The phone's results are written into the tasks. A median above 1 second on the p
 
 ### 11. New strings
 
-Spanish is for Paul to review. "Match" is "partida" in Spanish (feminine), as since android-portrait-app.
+Paul approved the Spanish on 2026-12-30, and asked for "%1$s left" in English instead of "Left %1$s". "Match" is "partida" in Spanish (feminine), as since android-portrait-app.
 
 | Key | Deutsch | English | Español |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Spanish is for Paul to review. "Match" is "partida" in Spanish (feminine), as si
 | `against` | gegen %1$s | vs %1$s | contra %1$s |
 | `leg_starts` | %1$s beginnt | %1$s starts | Empieza %1$s |
 | `leg_won_in` | %1$s in %2$s | %1$s in %2$s | %1$s en %2$s |
-| `remaining` | Rest %1$s | Left %1$s | Quedan %1$s |
+| `remaining` | Rest %1$s | %1$s left | Quedan %1$s |
 | `delete_match` | Match löschen | Delete match | Eliminar partida |
 | `match_deleted` | Match gelöscht | Match deleted | Partida eliminada |
 | `loading` | Wird geladen | Loading | Cargando |

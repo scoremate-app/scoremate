@@ -27,3 +27,14 @@ LEFT JOIN match_sides s ON s.profile_id = p.id
 LEFT JOIN matches m ON m.id = s.match_id
 GROUP BY p.id
 ORDER BY last_used DESC, p.name;
+
+-- The Profiles by the time of their last Match, the most recent first; those without a Match after
+-- them, by name ignoring case (match-storage, "Profiles by their last Match"). Android 8's SQLite
+-- (3.18) has no NULLS LAST, so "last_played IS NULL" sorts them to the end.
+byLastMatch:
+SELECT p.id, p.name, MAX(m.last_played_at) AS last_played
+FROM profiles p
+LEFT JOIN match_sides s ON s.profile_id = p.id
+LEFT JOIN matches m ON m.id = s.match_id
+GROUP BY p.id
+ORDER BY last_played IS NULL, last_played DESC, p.name_key;
