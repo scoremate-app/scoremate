@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -20,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.painterResource
@@ -38,7 +37,6 @@ import scoremate.app.formatParts
 import scoremate.app.resources.Res
 import scoremate.app.resources.awaiting_confirmation
 import scoremate.app.resources.ic_add
-import scoremate.app.resources.ic_settings
 import scoremate.app.resources.leg_number
 import scoremate.app.resources.legs_score
 import scoremate.app.resources.play_continue
@@ -48,7 +46,6 @@ import scoremate.app.resources.play_start
 import scoremate.app.resources.play_title
 import scoremate.app.resources.set_number
 import scoremate.app.resources.sets_score
-import scoremate.app.resources.settings
 import scoremate.app.resources.starter_by_bull_off
 import scoremate.app.resources.starter_by_draw
 import scoremate.app.resources.to_throw
@@ -59,12 +56,14 @@ import scoremate.app.theme.tabular
 import scoremate.app.theme.tokens
 import scoremate.app.ui.BullOffDialog
 import scoremate.app.ui.CentredColumn
+import scoremate.app.ui.TabHeader
 import scoremate.store.StarterFoundBy
 
-/** Play, where the app opens (play-screen spec). */
+/** Play, where the app opens (play-screen spec). [bottom] is the room the tabs need below the page. */
 @Composable
 fun PlayScreen(
     viewModel: PlayViewModel,
+    bottom: Dp,
     onResume: (String) -> Unit,
     onNewMatch: () -> Unit,
     onStarted: (String) -> Unit,
@@ -79,24 +78,10 @@ fun PlayScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .safeDrawingPadding()
-            .padding(start = t.space4, end = t.space4, top = t.space6, bottom = t.space4),
+            .padding(start = t.space4, end = t.space4, top = t.space6, bottom = t.space4 + bottom),
         verticalArrangement = Arrangement.spacedBy(t.space3),
     ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(
-                stringResource(Res.string.play_title),
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.weight(1f).height(48.dp).padding(top = 6.dp),
-            )
-            // As in the artboard: the 48 dp button reaches 12 dp into the margin.
-            IconButton(onClick = onSettings, modifier = Modifier.offset(x = 12.dp)) {
-                Icon(
-                    painterResource(Res.drawable.ic_settings),
-                    contentDescription = stringResource(Res.string.settings),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        TabHeader(stringResource(Res.string.play_title), onSettings)
         Spacer(Modifier.height(t.space1))
         if (!state.loaded) return@CentredColumn
 

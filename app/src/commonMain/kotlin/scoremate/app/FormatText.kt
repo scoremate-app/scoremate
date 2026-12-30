@@ -22,14 +22,7 @@ import scoremate.store.Format
  */
 @Composable
 fun formatParts(format: Format): List<String> = buildList {
-    add(format.startScore.toString())
-    val sets = format.setsToWin
-    if (sets == null) {
-        add(pluralStringResource(Res.plurals.first_to_legs, format.legsToWin, format.legsToWin))
-    } else {
-        add(pluralStringResource(Res.plurals.first_to_sets, sets, sets))
-        add(pluralStringResource(Res.plurals.legs_per_set, format.legsToWin, format.legsToWin))
-    }
+    addAll(formatLength(format))
     when (format.inRule) {
         InRule.Straight -> Unit
         InRule.Double -> add(stringResource(Res.string.in_double))
@@ -42,4 +35,20 @@ fun formatParts(format: Format): List<String> = buildList {
             OutRule.Master -> stringResource(Res.string.out_master)
         },
     )
+}
+
+/**
+ * The Start score and the Legs (and Sets) of a format, without its rules: 501 · First to 3 Legs. The
+ * rows of a Match history show only these (match-history, rows).
+ */
+@Composable
+fun formatLength(format: Format): List<String> = buildList {
+    add(format.startScore.toString())
+    val sets = format.setsToWin
+    if (sets == null) {
+        add(pluralStringResource(Res.plurals.first_to_legs, format.legsToWin, format.legsToWin))
+    } else {
+        add(pluralStringResource(Res.plurals.first_to_sets, sets, sets))
+        add(pluralStringResource(Res.plurals.legs_per_set, format.legsToWin, format.legsToWin))
+    }
 }

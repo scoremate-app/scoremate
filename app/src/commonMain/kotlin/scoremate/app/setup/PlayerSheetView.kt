@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scoremate.app.resources.Res
@@ -167,13 +168,18 @@ private fun NewProfileRow(name: String, onClick: () -> Unit) = SheetRow(
 private fun ProfileRow(profile: Profile, chosenId: String?, onClick: (Profile) -> Unit) =
     SheetRow(profile.name, initial = profile.name, chosen = profile.id == chosenId, onClick = { onClick(profile) })
 
+/**
+ * A row of a sheet that picks a Player or a page: an avatar with [initial], or [icon] without one,
+ * and a check when [chosen]. The Stats sheet uses it too, so both mark the choice the same way.
+ */
 @Composable
-private fun SheetRow(
+internal fun SheetRow(
     label: String,
     initial: String?,
     chosen: Boolean,
     onClick: () -> Unit,
     style: TextStyle = MaterialTheme.typography.titleLarge,
+    icon: DrawableResource = Res.drawable.ic_add,
 ) {
     val t = tokens
     val colors = MaterialTheme.colorScheme
@@ -189,7 +195,7 @@ private fun SheetRow(
             if (initial != null) {
                 Avatar(initial, if (chosen) colors.avatarOnChosenOption else colors.avatar)
             } else {
-                Icon(painterResource(Res.drawable.ic_add), contentDescription = null, modifier = Modifier.size(40.dp).padding(8.dp))
+                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(40.dp).padding(8.dp))
             }
             Spacer(Modifier.width(t.space3))
             Text(label, style = style, modifier = Modifier.weight(1f))

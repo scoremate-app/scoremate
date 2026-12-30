@@ -3,6 +3,7 @@ package scoremate.app
 import app.cash.sqldelight.db.SqlDriver
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineDispatcher
+import scoremate.core.CalendarDay
 import scoremate.store.MatchStore
 import scoremate.store.ProfileStore
 import scoremate.store.SettingsStore
@@ -24,6 +25,8 @@ class AppGraph(
     val version: String,
     /** Reads the list of libraries that the build put into the app. Called on [io]; may throw. */
     val libraryReport: () -> String,
+    /** The calendar day of an instant from [clock], in the device's time zone (stats-tab design 8). */
+    val dayOf: (Long) -> CalendarDay = ::calendarDayOf,
 ) {
     private val database = scoreMateDatabase(driver)
     val profiles = ProfileStore(database)

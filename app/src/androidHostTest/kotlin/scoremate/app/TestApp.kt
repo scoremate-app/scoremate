@@ -1,6 +1,7 @@
 package scoremate.app
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import java.time.ZoneId
 import java.util.Properties
 import kotlin.math.cos
 import kotlin.math.sin
@@ -37,6 +38,8 @@ class TestApp(
     drawnSide: Int = 0,
     /** Every read and write of the database waits for [finishSaving]. */
     slow: Boolean = false,
+    /** The time zone the days of the Stats page are counted in. */
+    zone: ZoneId = ZoneId.of("Europe/Berlin"),
 ) : AutoCloseable {
     private val dispatcher = UnconfinedTestDispatcher()
     private val io = if (slow) StandardTestDispatcher(dispatcher.scheduler) else dispatcher
@@ -60,21 +63,29 @@ class TestApp(
         io = io,
         version = "1.2.3",
         libraryReport = { libraryReport ?: error("no report") },
+        dayOf = { calendarDayIn(it, zone) },
     )
 
     /** Lets everything that waits for the database happen, when it is slow. */
     fun finishSaving() = dispatcher.scheduler.advanceUntilIdle()
 
-    /** Starts a Match between two Players (new Profiles, or existing ones by name) and returns its id. */
+    /**
+     * Starts a Match between two Players (new Profiles, or existing ones by name; `null` for an
+     * unnamed Guest, a name after `guest:` for a named one) and returns its id.
+     */
     fun start(
-        first: String = "Paul",
-        second: String = "Max",
+        first: String? = "Paul",
+        second: String? = "Max",
         format: Format = Format.DEFAULT,
         starter: Int = 0,
         by: StarterFoundBy = StarterFoundBy.Draw,
     ): String {
         val players = listOf(first, second).map { name ->
-            graph.profiles.sameNameAs(name)?.let { PlayerChoice.Existing(it.id, it.name) } ?: PlayerChoice.NewProfile(name)
+            when {
+                name == null -> PlayerChoice.Guest(null)
+                name.startsWith(GUEST) -> PlayerChoice.Guest(name.removePrefix(GUEST))
+                else -> graph.profiles.sameNameAs(name)?.let { PlayerChoice.Existing(it.id, it.name) } ?: PlayerChoice.NewProfile(name)
+            }
         }
         val outcome = graph.matches.start(NewMatch(players, format, starter, by), now++)
         return (outcome as StartOutcome.Started).match.id
@@ -90,6 +101,20 @@ class TestApp(
         }
     }
 
+    /** Applies [intent] (stamped now) to Match [id] and saves it, as the Match screen would. */
+    fun send(id: String, intent: (at: Long) -> Intent) {
+        val match = graph.matches.load(id)!!.match
+        val stamped = intent(now++)
+        val next = (match.apply(stamped) as ApplyResult.Accepted).match
+        graph.matches.append(id, stamped, next.state.phase)
+    }
+
+    /** Confirms the winning Checkout of Match [id]. */
+    fun confirm(id: String) = send(id) { Intent.ConfirmCheckout(it) }
+
+    /** Abandons Match [id]. */
+    fun abandon(id: String) = send(id) { Intent.Abandon(it) }
+
     override fun close() {
         driver.close()
         Dispatchers.resetMain()
@@ -102,6 +127,9 @@ class TestApp(
     }
 
     companion object {
+        /** Marks a named Guest in [start]. */
+        const val GUEST = "guest:"
+
         val SHORT = Format(101, 1, null, InRule.Straight, OutRule.Double)
         val SHORT_FIRST_TO_3 = Format(101, 3, null, InRule.Straight, OutRule.Double)
 

@@ -134,4 +134,32 @@
         <item quantity="one">%1$d module</item>
         <item quantity="other">%1$d modules</item>
     </plurals>
+
+    <!-- Tabs (tab-navigation) -->
+    <string name="tab_tournaments">Tournaments</string>
+    <string name="tab_stats">Stats</string>
+    <string name="coming_soon">Coming soon</string>
+
+    <!-- Stats page (stats-screen, match-history) -->
+    <string name="all_matches">All matches</string>
+    <string name="stats_of">Stats for</string>
+    <string name="change_profile">Change profile, selected: %1$s</string>
+    <string name="won_of">%1$d of %2$d</string>
+    <string name="wins_label">Wins</string>
+    <string name="legs_won_of">Legs %1$d of %2$d</string>
+    <string name="highest_short">Highest</string>
+    <string name="best_match_average">Best match avg.</string>
+    <string name="top_checkouts">Top checkouts</string>
+    <string name="doubles_title">Rate per double</string>
+    <string name="matches_title">Matches</string>
+    <string name="no_finished_match">No finished match yet</string>
+    <string name="no_matches">No matches yet</string>
+    <string name="open">Open</string>
+    <string name="abandoned">Abandoned</string>
+    <string name="against">vs %1$s</string>
+    <string name="loading">Loading</string>
+    <plurals name="matches_count">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
 </resources>

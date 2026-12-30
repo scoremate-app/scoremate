@@ -24,7 +24,7 @@ There is no drawer and no Profile tab: a Profile's page is its statistics.
 - **Portrait:** a floating bar like the one in Google Photos, built from Material 3's `HorizontalFloatingToolbar`. Material 3 meant that component for actions, not for navigation; we use it for the tabs on purpose. Screen readers must still announce it as tabs: each entry is a tab, says whether it is selected, and its position ("tab 2 of 3").
 - Below the last entry of every tab's page there is enough room that nothing ends up behind the floating bar.
 - **Landscape:** a collapsed `WideNavigationRail` at the left edge instead of the bar, as the Android guidelines recommend for wider windows.
-- The Match screen shows neither the bar nor the rail.
+- Only the three tab pages show the bar or the rail. The Match screen, the Setup, the summary, Settings, the licence pages and a Match's details show neither.
 
 ## Play
 
@@ -60,7 +60,7 @@ At large font sizes the Stats pages scroll, so their text may wrap. Only numbers
 
 ## Settings
 
-A gear at the top right of Play opens Settings directly, without a menu. It scrolls with the title. Once there are tabs, every tab has the gear at the same place in its title row, because the Space switcher that later takes its place must be reachable from every tab. Settings is one page with a back arrow:
+A gear at the top right of every tab page opens Settings directly, without a menu. It scrolls with the title. Every tab has the gear at the same place in its title row, because the Space switcher that later takes its place must be reachable from every tab. Settings is one page with a back arrow, and back returns to the tab page the gear was tapped on:
 
 1. **Colour** (Farbe): four circles, one for each [colour theme](README.md#colour).
 2. **Brightness** (Helligkeit): System, Dark or Light.
@@ -73,12 +73,14 @@ A tap on a colour, a brightness or a language applies at once, so there is no sa
 
 ## Back and leaving
 
-- The back gesture on the Match screen returns to Play without a dialog (in landscape it takes [two swipes](match-screen.md#landscape)). Every Dart is already saved, so the Match is simply open.
-- Abandoning a Match is in the Match screen's ⋯ menu and asks for confirmation.
+- Back on Tournaments or Stats shows Play; back on Play leaves the app. Switching tabs never piles up: after any number of switches, one back leads to Play.
+- The back gesture on the Match screen returns without a dialog to the tab page the Match was opened from: Play, or Stats (in landscape it takes [two swipes](match-screen.md#landscape)). Every Dart is already saved, so the Match is simply open.
+- "Fertig" and the back gesture on the summary return to the same tab page. A Rematch returns there too when it is left.
+- Abandoning a Match is in the Match screen's ⋯ menu, asks for confirmation, and then returns to the same tab page.
 
 ## What exists when
 
 - **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty.
 - **Step 3:** the gear at the top right of Play, which opens Settings with colour, brightness, licences and version. Version 0.3.1 adds the language.
-- **Step 4:** the tab bar with all three tabs: Play, Tournaments with only its "Kommt bald" notice, and Stats (statistics, Match history, Profile management, export).
+- **Step 4:** the tab bar with all three tabs: Play, Tournaments with only its "Kommt bald" notice, and Stats (statistics, Match history, Profile management, export). Version 0.4.0 brings the tabs, the gear on every tab page, and Stats with its figures and the Match history.
 - **Later:** Tournaments, Practice games, and the Space switcher with the first online change. It takes the gear's place, and Settings moves into its menu.

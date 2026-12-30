@@ -79,7 +79,7 @@ The Dart that would win the Match opens a small dialog over the input area: "<Si
 
 - The result (3 : 1) in a tertiary shape, the winner as headline, the format as a caption.
 - A table with one column per Player and one row per figure of the Match, most important first: 3-Dart Average, Checkout rate, First 9 Average, Highest Checkout, Best Leg, then the counts 180, 140+, 100+ and Bed and Breakfast ("Idiot"). A count row is left out when it is 0 for every Player; a figure without a value shows "–".
-- **Revanche** is the one filled button; under it the caption names who starts. **Fertig** (text) returns to Play.
+- **Revanche** is the one filled button; under it the caption names who starts. **Fertig** (text) returns to the tab page the Match was opened from.
 - In portrait the table scrolls with the page, while Revanche and Fertig stay fixed at the bottom.
 - In landscape there are two columns: the result, the winner and the format on the left; on the right the table, which scrolls inside its own panel, and below it both buttons, fixed. Both buttons are visible without scrolling on a phone of 640 × 360 dp.
 
@@ -87,3 +87,5 @@ The Dart that would win the Match opens a small dialog over the input area: "<Si
 
 - The screen stays on during a Match.
 - Rotating the phone switches between portrait and landscape at any time; nothing is lost, and an open menu or dialog stays open.
+- The Match screen and the summary show no tabs.
+- Back, "Fertig", abandoning and leaving a Rematch return to the tab page the Match was opened from: Play, or Stats.

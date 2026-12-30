@@ -33,6 +33,8 @@ The stack always starts with `PlayRoute`. A tap on Turniere or Statistik cuts th
 - **Back goes where it came from.** Back, "Fertig" and abandoning remove the top entry, and the Rematch replaces it. A Match resumed from Stats therefore returns to Stats without a single new branch (match-screen). The only change to the existing code is that `onLeave` and `onDone` stop assuming Play is below.
 - **Tab state.** Cutting the stack would drop the tab page's entry and, with it, its scroll position and view model. So the three tab pages get their view models from the activity (created in `App`, outside `NavDisplay`), and their content sits in a `SaveableStateHolder` keyed by tab. Switching away and back keeps the scroll position and the chosen Profile (tab-navigation, "Each tab keeps its place"). After the app is ended, the routes come back from the saved stack, and the Stats choice comes from the settings (decision 7).
 - **Which screens show the bar.** The bar is drawn by `TabScaffold`, which only the three tab pages use. Every other screen draws no bar, so there is no "hide the bar here" flag to forget.
+- **Switching shows the page at once.** The three tab entries carry a marker in their metadata. When both the scene left and the scene shown are tab pages, `NavDisplay` uses no transition, also for back from a tab to Play. Every other change of the stack keeps the default slide (tab-navigation, "Three tabs").
+- **The rules in code.** `nav/BackStack.kt` holds `Tab`, the selected tab of a stack, `select`, `open` and `replace`, as plain functions on a `MutableList<NavKey>`. The host tests use the same calls as `App` (task 3.1).
 
 *Alternative:* the Navigation 3 recipe with one back stack per tab. It is needed when a tab keeps its own deeper screens while another tab is shown. That cannot happen here: no sub-screen shows the bar. It was rejected because it would add a second kind of back handling.
 
@@ -45,8 +47,9 @@ The stack always starts with `PlayRoute`. A tap on Turniere or Statistik cuts th
   - Pages get a bottom content padding of the toolbar's height, plus `space-4` above and below it, plus the inset.
   - The toolbar has no scroll behaviour, so it stays where it is (tab-navigation).
 - **Landscape:** a `Row` with a collapsed `WideNavigationRail` and the page. It switches when the window is wider than it is high, the same rule as the Match screen's first layout. The page keeps its 560 dp column (`Controls.kt`, android-app).
-- **Screen readers:** the item row gets `selectableGroup()` and `collectionInfo(rowCount = 1, columnCount = 3)`. Each item gets `selectable(selected, role = Role.Tab)` and its `collectionItemInfo`. TalkBack then reads "Tab, 2 of 3" and whether it is selected, as Compose's own `TabRow` does. The rail items have the same semantics.
-- **Icons:** Material Symbols Rounded, as in the canvas tab bar, with the filled variant for the selected tab (docs/design/README.md, Foundations). Drawn as vector drawables like the existing `ic_*.xml`.
+- **Status bar:** both forms draw a strip in `surface` of the top `safeDrawing` inset over the page, so that content scrolled under the status bar does not cover the clock (Android's edge-to-edge guidance: protect the system bars). Over an unscrolled page it is surface on surface and so not seen. Paul found the overlap on the scrolled Play page in 3.4; 0.3.1 had it too.
+- **Screen readers:** the item row gets `selectableGroup()` and `collectionInfo(rowCount = 1, columnCount = 3)`. Each item gets `selectable(selected, role = Role.Tab)` and its `collectionItemInfo`. TalkBack then reads "Tab, 2 of 3" and whether it is selected, as Compose's own `TabRow` does. `WideNavigationRail` and `WideNavigationRailItem` already give the rail these semantics themselves, as a list of three with each entry in its row, so the rail gets nothing added (found on the emulator in task 3.1: an added 1 × 3 group would have wrapped Material's own 3 × 1 list).
+- **Icons:** Material Symbols Rounded `target`, `trophy` and `bar_chart`, as in the canvas tab bar, with the filled variant for the selected tab (docs/design/README.md, Foundations). Drawn as vector drawables like the existing `ic_*.xml`. Only `trophy` has a filled form of its own; `target` and `bar_chart` are the same in both variants in the official set, so their selected state shows by the pill and the bold name.
 
 *Alternative:* `ShortNavigationBar`, the component Material 3 meant for navigation. It was rejected by Paul's design decision (docs/design/navigation.md: a floating bar like Google Photos), which accepts the extra semantics work.
 
@@ -77,7 +80,16 @@ Each is a median of five runs against 1 second (stats-screen, "Ready in time").
 - When the Stats page is shown and the version differs, or the choice changes, it reloads in `graph.io`. The old content stays until the new content is ready (stats-screen, "Loading in the background").
 - During a Match, nothing reloads, because Stats is not shown. A Dart costs nothing extra.
 
+- When the choice changes, the old page is hidden at once, and the header shows the new choice: another Profile's figures under the new name would be wrong. Only a reload of the same choice keeps the old content.
+
 The loading indicator is `LoadingIndicator`, centred under the header. It shows only when loading takes longer than 300 ms, so a quick load does not flash (confirmed by Paul on 2026-12-30). The tabs and the header stay usable.
+
+### 4a. The page without stats-charts, and large text (found in task 4.2)
+
+- **Checkout rate.** Until the ring of stats-charts comes, the rate stands where the ring will be: the percentage in `headline`, with Checkouts / attempts under it. A screen reader reads both as one: "Checkout-Quote, 27,59 %, 24 von 87".
+- **Records.** The day of each record sits under its value, at the right, as the spec asks for each record's date and the artboard has no place for it.
+- **Large text.** The key figures, the count tiles, and the records beside the rate give each part at least the width of its number and of its longest word, measured with the current font. When that does not fit, fewer go side by side (four tiles become 2 + 2), instead of a cut number or a word broken in two. A number may shrink to 80 % before that happens, which keeps "7 von 12" on the row of three on a 411 dp phone.
+- **Open rows.** A tap on an open row already resumes the Match here; 5.1 keeps its tests. Finished and abandoned rows, records and top Checkouts get their tap with the details in 5.2.
 
 ### 5. Deleting with Undo
 
@@ -161,7 +173,7 @@ Paul approved the Spanish on 2026-12-30, and asked for "%1$s left" in English in
 | `stats_of` (sheet title) | Statistik von | Stats for | Estadísticas de |
 | `change_profile` | Profil wechseln, gewählt: %1$s | Change profile, selected: %1$s | Cambiar perfil, elegido: %1$s |
 | `won_of` | %1$d von %2$d | %1$d of %2$d | %1$d de %2$d |
-| `wins` (label) | Siege | Wins | Victorias |
+| `wins_label` | Siege | Wins | Victorias |
 | `matches_count` (plural) | %1$d Match / %1$d Matches | %1$d match / %1$d matches | %1$d partida / %1$d partidas |
 | `legs_won_of` | Legs %1$d von %2$d | Legs %1$d of %2$d | Legs %1$d de %2$d |
 | `highest_short` | Höchster | Highest | Más alto |

@@ -34,6 +34,15 @@ In portrait, the tabs SHALL sit in a floating bar at the bottom centre, in front
 - **WHEN** a tab page is scrolled
 - **THEN** the bar stays where it is
 
+### Requirement: Behind the status bar
+
+On every tab page, the space behind the status bar SHALL have the background `surface` as soon as content lies beneath it, so that the clock and the status icons stay readable (Android's edge-to-edge guidance). The page itself SHALL still start below the status bar.
+
+#### Scenario: Scrolled under the clock
+
+- **WHEN** Spielen is scrolled so that its title reaches the top of the screen
+- **THEN** the title goes under a strip in `surface` and does not overlap the clock
+
 ### Requirement: A rail in landscape
 
 In landscape, the tabs SHALL sit in a collapsed rail at the left edge instead of the bar, with each tab's icon and name. The page SHALL take the space beside the rail. Nothing that can be tapped SHALL sit under a camera cutout.

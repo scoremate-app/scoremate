@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.painterResource
@@ -253,12 +254,12 @@ private fun PlayerRow(side: Int, choice: PlayerChoice?, name: PlayerName?, shape
 
 /** A round initial, as in the artboards. */
 @Composable
-fun Avatar(name: String?, role: RoleColors) {
+fun Avatar(name: String?, role: RoleColors, size: Dp = 40.dp) {
     Surface(
         shape = CircleShape,
         color = role.container,
         contentColor = role.content,
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(size),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(name?.firstOrNull()?.uppercase() ?: "?", style = MaterialTheme.typography.labelLarge)
