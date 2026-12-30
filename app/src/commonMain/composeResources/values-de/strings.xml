@@ -156,6 +156,12 @@
     <string name="abandoned">Abgebrochen</string>
     <string name="against">gegen %1$s</string>
     <string name="loading">Wird geladen</string>
+    <!-- Match details and deleting (match-history) -->
+    <string name="leg_starts">%1$s beginnt</string>
+    <string name="leg_won_in">%1$s in %2$s</string>
+    <string name="remaining">Rest %1$s</string>
+    <string name="delete_match">Match löschen</string>
+    <string name="match_deleted">Match gelöscht</string>
     <plurals name="matches_count">
         <item quantity="one">%1$d Match</item>
         <item quantity="other">%1$d Matches</item>

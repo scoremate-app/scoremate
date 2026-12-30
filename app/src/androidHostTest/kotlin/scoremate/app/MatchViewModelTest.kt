@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 import scoremate.app.TestApp.Companion.SHORT
 import scoremate.app.TestApp.Companion.SHORT_FIRST_TO_3
 import scoremate.app.TestApp.Companion.tapOn
-import scoremate.app.match.Figure
-import scoremate.app.match.FigureValue
+import scoremate.app.figures.Figure
+import scoremate.app.figures.FigureValue
 import scoremate.app.match.MatchViewModel
 import scoremate.app.match.Summary
 import scoremate.app.match.VisitRow

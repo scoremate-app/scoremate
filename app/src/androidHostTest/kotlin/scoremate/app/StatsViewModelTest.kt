@@ -271,6 +271,71 @@ class StatsViewModelTest {
         assertEquals(listOf(1, 0), row.score)
     }
 
+    // The rows of match-history, by scenario
+
+    /** Paul beats Max 3 : 1 in 101, First to 3 Legs: every Leg is won by its Starter but the fourth. */
+    private fun paulBeatsMax(): String {
+        val match = app.start("Paul", "Max", format = SHORT_FIRST_TO_3)
+        app.play(match, Dart.treble(17), Dart.BULLSEYE)
+        app.play(match, Dart.treble(17), Dart.BULLSEYE)
+        app.play(match, Dart.treble(17), Dart.BULLSEYE)
+        app.play(match, Dart.MISS, Dart.MISS, Dart.MISS, Dart.treble(17), Dart.BULLSEYE)
+        app.confirm(match)
+        return match
+    }
+
+    @Test
+    fun onPaulsPage() {
+        val match = paulBeatsMax()
+        val row = assertIs<HistoryRow.Ended>(paul().profilePage().rows.single())
+        assertEquals(match, row.matchId)
+        assertEquals(listOf(PlayerName.Given("Max")), row.names)
+        assertEquals("3 : 1", StatsTexts.score(row.score))
+        assertEquals(SHORT_FIRST_TO_3, row.format)
+        // 303 points in 6 Darts.
+        assertEquals("151,50", StatsTexts.figure(row.average, Language.DE))
+    }
+
+    @Test
+    fun lostOnMaxsPage() {
+        paulBeatsMax()
+        val s = stats().also { it.choose(StatsChoice.OfProfile(id("Max"))) }
+        val row = assertIs<HistoryRow.Ended>(s.profilePage().rows.single())
+        assertEquals(listOf(PlayerName.Given("Paul")), row.names)
+        assertEquals("1 : 3", StatsTexts.score(row.score))
+    }
+
+    @Test
+    fun inAlleMatches() {
+        paulBeatsMax()
+        val row = assertIs<HistoryRow.Ended>(stats().also { it.choose(StatsChoice.AllMatches) }.page().rows.single())
+        assertEquals(listOf(PlayerName.Given("Paul"), PlayerName.Given("Max")), row.names)
+        assertEquals("3 : 1", StatsTexts.score(row.score))
+        assertNull(row.average)
+    }
+
+    @Test
+    fun namedGuest() {
+        quickWin("Paul", "guest:Onkel Udo")
+        val row = assertIs<HistoryRow.Ended>(paul().profilePage().rows.single())
+        assertEquals(listOf(PlayerName.Given("Onkel Udo")), row.names)
+    }
+
+    @Test
+    fun abandonedAtOneToTwo() {
+        val match = app.start("Paul", null, format = SHORT_FIRST_TO_3)
+        app.play(match, Dart.treble(17), Dart.BULLSEYE)
+        app.play(match, Dart.treble(17), Dart.BULLSEYE)
+        app.play(match, Dart.MISS, Dart.MISS, Dart.MISS, Dart.treble(17), Dart.BULLSEYE)
+        app.abandon(match)
+        val row = assertIs<HistoryRow.Ended>(paul().profilePage().rows.single())
+        assertTrue(row.abandoned)
+        assertEquals(listOf(PlayerName.Guest(1)), row.names)
+        assertEquals("1 : 2", StatsTexts.score(row.score))
+        // 101 points in 5 Darts.
+        assertEquals("60,60", StatsTexts.figure(row.average, Language.DE))
+    }
+
     // All Matches
 
     @Test
@@ -356,5 +421,126 @@ class StatsViewModelTest {
     fun noIndicatorForAQuickRead() {
         quickWin("Paul", "Max")
         assertEquals(false, stats().state.value.loading)
+    }
+
+    // Deleting a Match (match-history; design 5)
+
+    private fun StatsViewModel.snackbarShown() = snackbar.currentSnackbarData != null
+
+    @Test
+    fun delete() {
+        val kept = quickWin("Paul", "Max")
+        val deleted = paulBeatsMax()
+        val s = paul()
+        s.delete(deleted)
+        val page = s.profilePage()
+        assertEquals(listOf(kept), page.rows.map { it.matchId })
+        assertEquals(1, page.summary?.figures?.matchesPlayed)
+        assertEquals(2L, page.summary?.figures?.dartsCounted)
+        assertTrue(s.snackbarShown())
+        // Not written while the snackbar shows: ended now, the Match would stay.
+        assertNotNull(app.graph.matches.load(deleted))
+    }
+
+    @Test
+    fun figuresOfTheOpponent() {
+        quickWin("Max", "Paul")
+        val deleted = paulBeatsMax()
+        val s = paul()
+        s.delete(deleted)
+        s.choose(StatsChoice.OfProfile(id("Max")))
+        val page = s.profilePage()
+        assertEquals(1, page.rows.size)
+        assertEquals(1, page.summary?.figures?.matchesPlayed)
+        s.snackbar.currentSnackbarData!!.dismiss()
+        s.choose(StatsChoice.OfProfile(id("Max")))
+        assertEquals(1, s.profilePage().rows.size)
+    }
+
+    @Test
+    fun undo() {
+        quickWin("Paul", "Max")
+        val deleted = paulBeatsMax()
+        quickWin("Paul", "Max")
+        val s = paul()
+        val before = s.profilePage()
+        s.delete(deleted)
+        s.snackbar.currentSnackbarData!!.performAction()
+        assertEquals(before, s.profilePage())
+        assertNull(app.graph.pendingDeletion.pending.value)
+        assertNotNull(app.graph.matches.load(deleted))
+    }
+
+    @Test
+    fun theSnackbarGoneWritesTheDeletion() {
+        val deleted = paulBeatsMax()
+        val s = paul()
+        s.delete(deleted)
+        s.snackbar.currentSnackbarData!!.dismiss()
+        assertNull(app.graph.matches.load(deleted))
+        assertNull(app.graph.pendingDeletion.pending.value)
+        assertEquals(emptyList(), s.profilePage().rows)
+        // Written by the page itself: nothing to read again.
+        val page = s.page()
+        s.shown()
+        assertSame(page, s.page())
+    }
+
+    @Test
+    fun lastMatchDeleted() {
+        quickWin("Paul", "Max")
+        val latest = paulBeatsMax()
+        val s = paul()
+        s.delete(latest)
+        assertEquals(SHORT_FIRST_TO_3, app.graph.matches.rememberedSetup()?.format)
+        s.snackbar.currentSnackbarData!!.dismiss()
+        assertEquals(SHORT, app.graph.matches.rememberedSetup()?.format)
+    }
+
+    @Test
+    fun aSecondDeletionWritesTheFirst() {
+        val first = quickWin("Paul", "Max")
+        val second = paulBeatsMax()
+        val s = paul()
+        s.delete(first)
+        s.delete(second)
+        assertNull(app.graph.matches.load(first))
+        assertNotNull(app.graph.matches.load(second))
+        assertEquals(second, app.graph.pendingDeletion.pending.value)
+        assertTrue(s.snackbarShown())
+        assertEquals(emptyList(), s.profilePage().rows)
+        // "Rückgängig" brings back only the second.
+        s.snackbar.currentSnackbarData!!.performAction()
+        assertEquals(listOf(second), s.profilePage().rows.map { it.matchId })
+    }
+
+    @Test
+    fun leavingThePageWritesTheDeletion() {
+        val deleted = quickWin("Paul", "Max")
+        val s = paul()
+        s.delete(deleted)
+        s.leave()
+        assertNull(app.graph.matches.load(deleted))
+        assertTrue(!s.snackbarShown())
+    }
+
+    @Test
+    fun leavingWithoutADeletionWritesNothing() {
+        val match = quickWin("Paul", "Max")
+        val s = paul()
+        s.leave()
+        assertNotNull(app.graph.matches.load(match))
+    }
+
+    @Test
+    fun aFailedWriteShowsTheMatchAgain() {
+        // The store refuses to delete an open Match, as it would a failed write.
+        val open = app.start("Paul", "Max")
+        val s = paul()
+        s.delete(open)
+        assertEquals(emptyList(), s.profilePage().rows)
+        s.snackbar.currentSnackbarData!!.dismiss()
+        assertNotNull(app.graph.matches.load(open))
+        assertEquals(listOf(open), s.profilePage().rows.map { it.matchId })
     }
 }

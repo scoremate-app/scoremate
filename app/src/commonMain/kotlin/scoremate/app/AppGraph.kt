@@ -33,4 +33,5 @@ class AppGraph(
     val matches = MatchStore(database)
     val settings = SettingsStore(database)
     val look = LookSettings(settings, io)
+    val pendingDeletion = PendingDeletion()
 }

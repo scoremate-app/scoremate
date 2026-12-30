@@ -157,6 +157,12 @@
     <string name="abandoned">Abandonada</string>
     <string name="against">contra %1$s</string>
     <string name="loading">Cargando</string>
+    <!-- Match details and deleting (match-history) -->
+    <string name="leg_starts">Empieza %1$s</string>
+    <string name="leg_won_in">%1$s en %2$s</string>
+    <string name="remaining">Quedan %1$s</string>
+    <string name="delete_match">Eliminar partida</string>
+    <string name="match_deleted">Partida eliminada</string>
     <plurals name="matches_count">
         <item quantity="one">%1$d partida</item>
         <item quantity="other">%1$d partidas</item>

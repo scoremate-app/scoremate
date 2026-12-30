@@ -27,6 +27,8 @@ import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
 import androidx.savedstate.serialization.SavedStateConfiguration
+import scoremate.app.details.MatchDetailsScreen
+import scoremate.app.details.MatchDetailsViewModel
 import scoremate.app.licences.LicenceTextScreen
 import scoremate.app.licences.LicencesScreen
 import scoremate.app.licences.LicencesViewModel
@@ -37,6 +39,7 @@ import scoremate.app.match.MatchWonOverlay
 import scoremate.app.match.SummaryScreen
 import scoremate.app.nav.LicenceTextRoute
 import scoremate.app.nav.LicencesRoute
+import scoremate.app.nav.MatchDetailsRoute
 import scoremate.app.nav.MatchRoute
 import scoremate.app.nav.PlayRoute
 import scoremate.app.nav.SettingsRoute
@@ -97,7 +100,11 @@ fun App(graph: AppGraph, appLanguage: AppLanguage, onReady: () -> Unit) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             NavDisplay(
                 backStack = backStack,
-                onBack = { backStack.removeLastOrNull() },
+                onBack = {
+                    // Back from Statistik leaves the page: a pending deletion is written (stats-tab design 5).
+                    if (backStack.lastOrNull() == StatsRoute) stats.leave()
+                    backStack.removeLastOrNull()
+                },
                 transitionSpec = { if (betweenTabs) noTransition else defaultTransitionSpec<NavKey>()(this) },
                 popTransitionSpec = { if (betweenTabs) noTransition else defaultPopTransitionSpec<NavKey>()(this) },
                 predictivePopTransitionSpec = { edge -> if (betweenTabs) noTransition else defaultPredictivePopTransitionSpec<NavKey>()(this, edge) },
@@ -124,17 +131,30 @@ fun App(graph: AppGraph, appLanguage: AppLanguage, onReady: () -> Unit) {
                         }
                     }
                     entry<StatsRoute>(metadata = tabPage) {
-                        TabScaffold(Tab.Stats, onSelect = backStack::select) { bottom ->
+                        // Every way off the page writes a pending deletion first (stats-tab design 5).
+                        TabScaffold(Tab.Stats, onSelect = { if (it != Tab.Stats) stats.leave(); backStack.select(it) }) { bottom ->
                             tabStates.SaveableStateProvider(Tab.Stats.name) {
                                 StatsScreen(
                                     viewModel = stats,
                                     language = language,
                                     bottom = bottom,
-                                    onSettings = { backStack.open(SettingsRoute) },
-                                    onResume = { backStack.add(MatchRoute(it)) },
+                                    onSettings = { stats.leave(); backStack.open(SettingsRoute) },
+                                    onResume = { stats.leave(); backStack.add(MatchRoute(it)) },
+                                    onDetails = { stats.leave(); backStack.open(MatchDetailsRoute(it)) },
                                 )
                             }
                         }
+                    }
+                    entry<MatchDetailsRoute> { route ->
+                        MatchDetailsScreen(
+                            viewModel = viewModel { MatchDetailsViewModel(graph, route.matchId) },
+                            language = language,
+                            onBack = { backStack.remove(route) },
+                            onDelete = {
+                                backStack.remove(route)
+                                stats.delete(route.matchId)
+                            },
+                        )
                     }
                     entry<SetupRoute> { route ->
                         SetupScreen(

@@ -81,13 +81,23 @@
 
 ## 5. Match history, details and deleting
 
-- [ ] 5.1 Build the history rows on the Stats page and in "Alle Matches" (match-history, rows). Add host tests for the scenarios "On Paul's page", "Lost on Max's page", "In Alle Matches", "Named Guest" and "Abandoned at 1 : 2". Verify they pass, and on the emulator that a tap on an open row resumes the Match.
-- [ ] 5.2 Move `FiguresTable` and `Summary.rows` into a shared place, and build the Match details after the artboard MatchDetails: head, table, Legs and Visits (design 6). Verify:
+- [x] 5.1 Build the history rows on the Stats page and in "Alle Matches" (match-history, rows). Add host tests for the scenarios "On Paul's page", "Lost on Max's page", "In Alle Matches", "Named Guest" and "Abandoned at 1 : 2". Verify they pass, and on the emulator that a tap on an open row resumes the Match.
+  - Result: five new tests in `StatsViewModelTest`, one per scenario ("On Paul's page" with a 3 : 1 in 101 First to 3 Legs, "Lost on Max's page", "In Alle Matches", "Named Guest" with "Onkel Udo", "Abandoned at 1 : 2" with Paul's 60,60), all pass. On the emulator a tap on "Offen · Paul gegen Max · Leg 2 · Legs 0 : 1" on Paul's page opened the Match screen as it was left, and back led to Statistik.
+- [x] 5.2 Move `FiguresTable` and `Summary.rows` into a shared place, and build the Match details after the artboard MatchDetails: head, table, Legs and Visits (design 6). Verify:
   - every scenario of match-history about the details, on the Android 16 emulator, in Deutsch, English and Español
   - the summary looks the same as before, in a screenshot compared with one taken before the move, in portrait and in landscape
   - the details at 640 × 360 dp in landscape, scenario "Match details in landscape" of android-app
   - a tap on a record and on a top Checkout opens the right Match
-- [ ] 5.3 Build deleting with the snackbar (design 5). Add host tests for "Delete", "Figures of the opponent", "Undo", "Last Match deleted", a second deletion while the snackbar is shown, and leaving the page writing the deletion. Verify they pass. Verify on the emulator that a deletion followed by `adb shell am kill` while the snackbar is shown keeps the Match, and that TalkBack's longer timeout still lets "Rückgängig" be reached.
+  - Result: `Figure`, `FigureValue`, `FigureRow`, `figureRows` and `FiguresTable` are in `app/.../figures/`; the summary and the details use them. New `MatchDetailsViewModel` and `MatchDetailsScreen`, with 7 host tests in `MatchDetailsViewModelTest` (head, Checkout Visit and Bust, same figures as the summary, Leg not finished, Sets, open Match not deletable, Match gone). Core's `Match.legs` was already there from 1.3.
+    - Details on Pixel 6, Android 16: head, table, Legs and Visits as in the artboard; the first Leg open, a tap opens and closes; "Set 1" … over the Legs of the Sets Match; the abandoned Match shows "Abgebrochen 1 : 0" and its last Leg "Gast 1 beginnt" without a winner; a Bust shows "0" in `error` and the score from before. Back led to Stats at the same scroll position. Deutsch, English ("Paul vs Max", "Paul starts · Max in 15 darts", "441 left", "Sun, Dec 6, 2026") and Español ("Paul contra Max", "Empieza Paul · Max en 15 dardos", "Quedan 441", "dom, 6 dic 2026") read right.
+    - Summary before and after the move: pixel-identical below the status bar in portrait, in landscape, and in landscape scrolled.
+    - 640 × 360 dp landscape: back arrow and ⋯ stay at the top while the head, the table and all five Legs scroll.
+    - "Bester Match-Avg. 88,37 · 6. Dez." and the top Checkout "141 · 6. Dez." opened Paul's 3 : 2 against Max on 6 Dec (88,37 and 141 in its table); "Best Leg 6 Darts · 27. Dez." opened the Sets Match of 27 Dec with its 6-Dart Leg.
+- [x] 5.3 Build deleting with the snackbar (design 5). Add host tests for "Delete", "Figures of the opponent", "Undo", "Last Match deleted", a second deletion while the snackbar is shown, and leaving the page writing the deletion. Verify they pass. Verify on the emulator that a deletion followed by `adb shell am kill` while the snackbar is shown keeps the Match, and that TalkBack's longer timeout still lets "Rückgängig" be reached.
+  - Result: 9 new tests in `StatsViewModelTest` ("Delete", "Figures of the opponent", "Undo", the snackbar gone writing it, "Last Match deleted", a second deletion writing the first, leaving writing it, leaving without a deletion, a failed write showing the Match again), all pass (226 app host tests in all).
+    - Emulator, Paul's page: deleting the 6 Dec Match showed 11 Matches and 710 Darts at once with "Match gelöscht · Rückgängig"; "Rückgängig" brought back 12 Matches and 793 Darts. After the snackbar's time, and after switching to Spielen, the deletion stayed after a restart.
+    - Deleted, then Home and `adb shell am kill` 1.2 s later: after the next start the Match was still there (12 Matches).
+    - TalkBack: the snackbar stayed about 12 s instead of about 4 s, and a tap on "Rückgängig" 8.2 s after deleting brought the Match back. Taps sent with adb bypass TalkBack's own gestures, so the double tap itself could not be sent from here.
 
 ## 6. Words
 

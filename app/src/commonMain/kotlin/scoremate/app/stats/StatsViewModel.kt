@@ -1,5 +1,9 @@
 package scoremate.app.stats
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarVisuals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.time.TimeSource
@@ -11,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import scoremate.app.AppGraph
 import scoremate.app.logInfo
@@ -45,10 +51,19 @@ data class StatsUiState(
  * The Stats page (stats-screen; stats-tab design 3, 4, 7, 9). It lives as long as the activity, so
  * switching tabs keeps it. Each page is one read of its Matches, away from the main thread; it is
  * read again when the page is shown after a Match changed, or when another page is chosen.
+ *
+ * It also owns the snackbar of a deleted Match, so the snackbar survives a rotation (design 5).
  */
 class StatsViewModel(private val graph: AppGraph) : ViewModel() {
     private val _state = MutableStateFlow(StatsUiState())
     val state: StateFlow<StatsUiState> = _state.asStateFlow()
+
+    /** "Match gelöscht" with "Rückgängig", shown on the Stats page (match-history, "Deleting a Match"). */
+    val snackbar = SnackbarHostState()
+
+    /** The Matches last read, kept so a deletion or its Undo shows at once, without reading again. */
+    private var lastRead: Read? = null
+    private val writing = Mutex()
 
     /** The choice made in the sheet while the app runs; it holds even when saving it failed. */
     private var chosen: StatsChoice? = null
@@ -91,9 +106,11 @@ class StatsViewModel(private val graph: AppGraph) : ViewModel() {
                 // The choice first, which is quick, so the header shows it while the page is read.
                 val (choice, profiles) = withContext(graph.io) { resolve(chosen) }
                 _state.update { it.copy(selected = choice, profiles = profiles) }
-                val read = withContext(graph.io) { readPage(choice, profiles) }
+                val pending = graph.pendingDeletion.pending.value
+                val (read, page) = withContext(graph.io) { readPage(choice, profiles, pending) }
+                lastRead = read
                 readAt = version
-                _state.update { it.copy(page = read.page, today = read.today, loading = false) }
+                _state.update { it.copy(page = page, today = read.today, loading = false) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -105,7 +122,90 @@ class StatsViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    private class Read(val page: StatsPage, val today: CalendarDay)
+    /**
+     * The Matches of one page as read, before the pending deletion is left out: a Profile's Matches
+     * with the Player who is the Profile in each, or every Match.
+     */
+    private class Read(
+        val choice: StatsChoice,
+        val profile: Profile?,
+        val ofProfile: List<ProfileMatch>,
+        val all: List<StoredMatch>,
+        val today: CalendarDay,
+    ) {
+        fun without(matchId: String) = Read(choice, profile, ofProfile.filter { it.stored.id != matchId }, all.filter { it.id != matchId }, today)
+    }
+
+    /**
+     * "Match löschen" on the details (design 5): any earlier pending deletion is written first. The
+     * Match then leaves the page and its figures at once, and the snackbar decides: "Rückgängig" brings
+     * it back, its time running out or a swipe writes the deletion.
+     */
+    fun delete(matchId: String) {
+        viewModelScope.launch {
+            writePending()
+            graph.pendingDeletion.mark(matchId)
+            showAgain()
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(MatchDeleted)
+            if (graph.pendingDeletion.pending.value != matchId) return@launch
+            when (result) {
+                SnackbarResult.ActionPerformed -> {
+                    graph.pendingDeletion.clear(matchId)
+                    showAgain()
+                }
+                SnackbarResult.Dismissed -> writePending()
+            }
+        }
+    }
+
+    /**
+     * The Stats page is being left, by switching tabs, going back or opening a screen from it: the
+     * pending deletion is written, and the snackbar goes (design 5).
+     */
+    fun leave() {
+        if (graph.pendingDeletion.pending.value == null) return
+        snackbar.currentSnackbarData?.dismiss()
+        viewModelScope.launch { writePending() }
+    }
+
+    /**
+     * Writes the pending deletion, if there is one. A failed write is logged, and the Match shows
+     * again, because the pending id is cleared either way (design 5).
+     */
+    private suspend fun writePending() = writing.withLock {
+        val matchId = graph.pendingDeletion.pending.value ?: return@withLock
+        val before = graph.matches.version.value
+        val deleted = try {
+            withContext(graph.io) { graph.matches.delete(matchId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logWarning(TAG, "Match not deleted: ${e.message}")
+            false
+        }
+        if (deleted) {
+            lastRead = lastRead?.without(matchId)
+            // Nothing else changed since the read: the page stays as it is, without reading again.
+            if (readAt == before) readAt = graph.matches.version.value
+        } else {
+            logWarning(TAG, "Match $matchId was not deleted")
+        }
+        graph.pendingDeletion.clear(matchId)
+        showAgain()
+    }
+
+    /** Shows the page again after the pending deletion changed, from the Matches already read. */
+    private suspend fun showAgain() {
+        if (reading?.isActive == true) {
+            read()
+            return
+        }
+        val read = lastRead ?: return
+        val pending = graph.pendingDeletion.pending.value
+        val page = withContext(graph.io) { pageOf(read, pending) }
+        _state.update { it.copy(page = page) }
+    }
 
     /** The page to show and the sheet's Profiles; runs on [AppGraph.io]. */
     private fun resolve(asked: StatsChoice?): Pair<StatsChoice, List<Profile>> {
@@ -118,19 +218,32 @@ class StatsViewModel(private val graph: AppGraph) : ViewModel() {
         return choice to profiles
     }
 
-    /** Reads and computes one page; runs on [AppGraph.io]. */
-    private fun readPage(choice: StatsChoice, profiles: List<Profile>): Read {
+    /** Reads and computes one page, leaving out the Match [pending]; runs on [AppGraph.io]. */
+    private fun readPage(choice: StatsChoice, profiles: List<Profile>, pending: String?): Pair<Read, StatsPage> {
         val start = TimeSource.Monotonic.markNow()
-        val page = when (choice) {
-            StatsChoice.AllMatches -> StatsPage.All(graph.matches.allMatches().map(::rowOfAll))
-            is StatsChoice.OfProfile -> profilePage(profiles.first { it.id == choice.profileId })
+        val today = graph.dayOf(graph.clock())
+        val read = when (choice) {
+            StatsChoice.AllMatches -> Read(choice, null, emptyList(), graph.matches.allMatches(), today)
+            is StatsChoice.OfProfile -> {
+                val profile = profiles.first { it.id == choice.profileId }
+                Read(choice, profile, graph.matches.matchesOf(profile.id), emptyList(), today)
+            }
         }
+        val page = pageOf(read, pending)
         logInfo(STATS_TAG, "stats ready in ${start.elapsedNow().inWholeMilliseconds} ms, ${page.rows.size} Matches")
-        return Read(page, graph.dayOf(graph.clock()))
+        return read to page
     }
 
-    private fun profilePage(profile: Profile): StatsPage.OfProfile {
-        val matches = graph.matches.matchesOf(profile.id)
+    /** The page of [read] without the Match [pending]; runs on [AppGraph.io]. */
+    private fun pageOf(read: Read, pending: String?): StatsPage {
+        val shown = if (pending == null) read else read.without(pending)
+        return when (shown.choice) {
+            StatsChoice.AllMatches -> StatsPage.All(shown.all.map(::rowOfAll))
+            is StatsChoice.OfProfile -> profilePage(shown.profile!!, shown.ofProfile)
+        }
+    }
+
+    private fun profilePage(profile: Profile, matches: List<ProfileMatch>): StatsPage.OfProfile {
         val summary = if (matches.none { it.stored.match.state.phase == Phase.Finished }) {
             null
         } else {
@@ -206,4 +319,16 @@ class StatsViewModel(private val graph: AppGraph) : ViewModel() {
 
         private const val TAG = "ScoreMate"
     }
+}
+
+/**
+ * The snackbar of a deleted Match. The Stats page writes its words from the resources, in the
+ * language shown; [actionLabel] is set so Material lengthens the time for an action and for
+ * accessibility services, from [SnackbarDuration.Short] (design 5).
+ */
+internal object MatchDeleted : SnackbarVisuals {
+    override val message = "Match deleted"
+    override val actionLabel = "Undo"
+    override val withDismissAction = false
+    override val duration = SnackbarDuration.Short
 }

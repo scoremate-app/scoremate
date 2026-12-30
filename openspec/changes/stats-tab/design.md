@@ -116,6 +116,15 @@ It is built from the same `visitsOf(recordDarts(...))` that `MatchFigures` uses,
 
 The details screen shows the head and reuses the summary's table. `FiguresTable` and `Summary.rows` move into `app/.../figures/` and are shared, so the details and the summary cannot drift. Below them come the Legs, with the open Legs kept in `rememberSaveable`; the first Leg is open at the start. Darts are written with the existing `DartText.kt`.
 
+### 6a. Details and deleting in practice (found in tasks 5.2 and 5.3)
+
+- **The kept read.** `StatsViewModel` keeps the Matches it read for the page. A deletion and its Undo leave the pending Match out of that read and compute the page again, without reading the database, so the page changes at once. A deletion the page writes itself does not count as a change that needs a new read.
+- **Every way off Statistik** writes a pending deletion: another tab, back, the gear, an open row and opening details. Tapping Statistik again does not.
+- **The snackbar's words** come from the resources in the Stats page, so they follow the language shown; the view model passes only a marker with an action and `SnackbarDuration.Short`. "Rückgängig" uses the snackbar's action colour (`inversePrimary`); `primary` was hard to read on the snackbar.
+- **The Visits.** Both columns show the points at the left and "Rest" at the right, as in the artboard; the right column puts only its Darts at the right edge.
+- **The abandoned head** shows "Abgebrochen" in `title` before the score in `headline`, on one line while it fits.
+- **The open Legs** are saved by their place in the list, so a rotation keeps them.
+
 ### 7. The remembered choice on Stats
 
 `SettingsStore` gets `statsChoice()` and `setStatsChoice()` with the key `stats_choice` and the values `all` or `profile:<id>`. Any other value, or an id that is not among the Profiles, counts as no choice. Then Stats falls back to the first entry of `ProfileStore.byLastMatch()`, or to "Alle Matches" without Profiles. A failed write behaves like the look: the choice holds until the app ends and is logged (settings, "A choice applies at once").

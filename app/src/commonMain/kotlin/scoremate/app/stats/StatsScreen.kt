@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -30,7 +31,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -79,6 +85,7 @@ import scoremate.app.resources.legs_score
 import scoremate.app.resources.legs_won_of
 import scoremate.app.resources.loading
 import scoremate.app.resources.matches_count
+import scoremate.app.resources.match_deleted
 import scoremate.app.resources.matches_title
 import scoremate.app.resources.moment_checkout
 import scoremate.app.resources.no_finished_match
@@ -90,6 +97,7 @@ import scoremate.app.resources.stats_of
 import scoremate.app.resources.tab_stats
 import scoremate.app.resources.three_dart_average
 import scoremate.app.resources.top_checkouts
+import scoremate.app.resources.undo
 import scoremate.app.resources.versus
 import scoremate.app.resources.wins_label
 import scoremate.app.resources.won_of
@@ -123,33 +131,37 @@ fun StatsScreen(
     bottom: Dp,
     onSettings: () -> Unit,
     onResume: (matchId: String) -> Unit,
+    onDetails: (matchId: String) -> Unit,
 ) {
     val t = tokens
     val state = viewModel.state.collectAsState().value
     LaunchedEffect(Unit) { viewModel.shown() }
     var choosing by rememberSaveable { mutableStateOf(false) }
-    CentredColumn(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .safeDrawingPadding()
-            .padding(start = t.space4, end = t.space4, top = t.space6, bottom = t.space4 + bottom),
-        verticalArrangement = Arrangement.spacedBy(t.space3),
-    ) {
-        TabHeader(stringResource(Res.string.tab_stats), onSettings)
-        state.selected?.let { ChoiceButton(it, state.profiles, onClick = { choosing = true }) }
-        val page = state.shown
-        val today = state.today
-        when {
-            page == null || today == null -> if (state.loading) Loading()
-            page is StatsPage.All ->
-                if (page.rows.isEmpty()) Sentence(stringResource(Res.string.no_matches)) else Matches(page.rows, today, language, onResume)
-            page is StatsPage.OfProfile -> {
-                val summary = page.summary
-                if (summary == null) Sentence(stringResource(Res.string.no_finished_match)) else Summary(summary, today, language)
-                if (page.rows.isNotEmpty()) Matches(page.rows, today, language, onResume)
+    Box(Modifier.fillMaxSize()) {
+        CentredColumn(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .safeDrawingPadding()
+                .padding(start = t.space4, end = t.space4, top = t.space6, bottom = t.space4 + bottom),
+            verticalArrangement = Arrangement.spacedBy(t.space3),
+        ) {
+            TabHeader(stringResource(Res.string.tab_stats), onSettings)
+            state.selected?.let { ChoiceButton(it, state.profiles, onClick = { choosing = true }) }
+            val page = state.shown
+            val today = state.today
+            when {
+                page == null || today == null -> if (state.loading) Loading()
+                page is StatsPage.All ->
+                    if (page.rows.isEmpty()) Sentence(stringResource(Res.string.no_matches)) else Matches(page.rows, today, language, onResume, onDetails)
+                page is StatsPage.OfProfile -> {
+                    val summary = page.summary
+                    if (summary == null) Sentence(stringResource(Res.string.no_finished_match)) else Summary(summary, today, language, onDetails)
+                    if (page.rows.isNotEmpty()) Matches(page.rows, today, language, onResume, onDetails)
+                }
             }
         }
+        DeletedSnackbar(viewModel.snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = bottom))
     }
     val selected = state.selected
     if (choosing && selected != null) {
@@ -162,6 +174,24 @@ fun StatsScreen(
             },
             onDismiss = { choosing = false },
         )
+    }
+}
+
+/**
+ * "Match gelöscht" with "Rückgängig" (match-history, "Deleting a Match"), above the tab bar. Its words
+ * come from the resources, so they follow the language shown.
+ */
+@Composable
+private fun DeletedSnackbar(host: SnackbarHostState, modifier: Modifier) {
+    val message = stringResource(Res.string.match_deleted)
+    val undo = stringResource(Res.string.undo)
+    SnackbarHost(host, modifier) { data ->
+        Snackbar(
+            modifier = Modifier.widthIn(max = 560.dp).padding(tokens.space3),
+            action = {
+                TextButton(onClick = data::performAction, colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor)) { Text(undo) }
+            },
+        ) { Text(message) }
     }
 }
 
@@ -274,10 +304,10 @@ private fun ChoiceSheet(selected: StatsChoice, profiles: List<Profile>, onChoose
 
 /** Everything above a Profile's Matches. */
 @Composable
-private fun Summary(summary: ProfileSummary, today: CalendarDay, language: Language) {
+private fun Summary(summary: ProfileSummary, today: CalendarDay, language: Language, onDetails: (String) -> Unit) {
     KeyFigures(summary, language)
     Counts(summary)
-    Checkout(summary, today, language)
+    Checkout(summary, today, language, onDetails)
     if (summary.doubles.isNotEmpty()) Doubles(summary.doubles, language)
 }
 
@@ -414,7 +444,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 
 /** The Checkout rate, the records and the top Checkouts (stats-screen, "Checkout"). */
 @Composable
-private fun Checkout(summary: ProfileSummary, today: CalendarDay, language: Language) {
+private fun Checkout(summary: ProfileSummary, today: CalendarDay, language: Language, onDetails: (String) -> Unit) {
     val t = tokens
     val colors = MaterialTheme.colorScheme
     val f = summary.figures
@@ -441,9 +471,9 @@ private fun Checkout(summary: ProfileSummary, today: CalendarDay, language: Lang
                 )
             }
             val records = listOfNotNull(
-                summary.highestCheckout?.let { RecordText(stringResource(Res.string.highest_short), formatWhole(it.value), it.day) },
-                summary.bestLeg?.let { RecordText(stringResource(Res.string.best_leg), pluralStringResource(Res.plurals.darts_count, it.value, it.value), it.day) },
-                summary.bestMatchAverage?.let { RecordText(stringResource(Res.string.best_match_average), StatsTexts.figure(it.value, language), it.day) },
+                summary.highestCheckout?.let { RecordText(stringResource(Res.string.highest_short), formatWhole(it.value), it.day, it.matchId) },
+                summary.bestLeg?.let { RecordText(stringResource(Res.string.best_leg), pluralStringResource(Res.plurals.darts_count, it.value, it.value), it.day, it.matchId) },
+                summary.bestMatchAverage?.let { RecordText(stringResource(Res.string.best_match_average), StatsTexts.figure(it.value, language), it.day, it.matchId) },
             )
             if (records.isNotEmpty()) {
                 val least = records.maxOf {
@@ -451,7 +481,7 @@ private fun Checkout(summary: ProfileSummary, today: CalendarDay, language: Lang
                         maxOf(widthOf(it.value, recordStyle), widthOf(StatsTexts.recordDay(it.day, today, language), captionStyle))
                 }
                 Column(Modifier.weight(1f).widthIn(min = least), verticalArrangement = Arrangement.spacedBy(t.space2)) {
-                    for (record in records) Record(record, today, language)
+                    for (record in records) Record(record, today, language, onClick = { onDetails(record.matchId) })
                 }
             }
         }
@@ -459,7 +489,7 @@ private fun Checkout(summary: ProfileSummary, today: CalendarDay, language: Lang
             Text(stringResource(Res.string.top_checkouts), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = t.space2))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(t.space2), verticalArrangement = Arrangement.spacedBy(t.space2)) {
                 for (top in summary.topCheckouts) {
-                    Surface(shape = RoundedCornerShape(t.radiusMd), color = colors.surfaceContainerHighest) {
+                    Surface(onClick = { onDetails(top.matchId) }, shape = RoundedCornerShape(t.radiusMd), color = colors.surfaceContainerHighest) {
                         Row(
                             Modifier.heightIn(min = 32.dp).padding(horizontal = t.space3).semantics(mergeDescendants = true) {},
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -475,15 +505,15 @@ private fun Checkout(summary: ProfileSummary, today: CalendarDay, language: Lang
     }
 }
 
-private class RecordText(val label: String, val value: String, val day: CalendarDay)
+private class RecordText(val label: String, val value: String, val day: CalendarDay, val matchId: String)
 
 private val recordStyle @Composable get() = MaterialTheme.typography.titleLarge.tabular()
 
-/** One record: its name at the left, its value and the day it was set at the right. */
+/** One record: its name at the left, its value and the day it was set at the right; a tap opens its Match. */
 @Composable
-private fun Record(record: RecordText, today: CalendarDay, language: Language) {
+private fun Record(record: RecordText, today: CalendarDay, language: Language, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clickable(onClick = onClick).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Text(record.label, style = captionStyle, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(tokens.space2))
         Column(horizontalAlignment = Alignment.End) {
@@ -524,7 +554,7 @@ private fun Doubles(doubles: List<DoubleTally>, language: Language) {
 
 /** The title "Matches" and the Match history (match-history). */
 @Composable
-private fun Matches(rows: List<HistoryRow>, today: CalendarDay, language: Language, onResume: (String) -> Unit) {
+private fun Matches(rows: List<HistoryRow>, today: CalendarDay, language: Language, onResume: (String) -> Unit, onDetails: (String) -> Unit) {
     val t = tokens
     Column(Modifier.padding(top = t.space2)) {
         Text(
@@ -536,7 +566,7 @@ private fun Matches(rows: List<HistoryRow>, today: CalendarDay, language: Langua
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             when (row) {
                 is HistoryRow.Open -> OpenRow(row, onClick = { onResume(row.matchId) })
-                is HistoryRow.Ended -> EndedRow(row, today, language)
+                is HistoryRow.Ended -> EndedRow(row, today, language, onClick = { onDetails(row.matchId) })
             }
         }
     }
@@ -564,9 +594,9 @@ private fun OpenRow(row: HistoryRow.Open, onClick: () -> Unit) {
     }
 }
 
-/** A finished or abandoned Match: the day, the opponents, the result and the format, and the average. */
+/** A finished or abandoned Match: the day, the opponents, the result and the format, and the average; a tap opens its details. */
 @Composable
-private fun EndedRow(row: HistoryRow.Ended, today: CalendarDay, language: Language) {
+private fun EndedRow(row: HistoryRow.Ended, today: CalendarDay, language: Language, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val title = if (row.onProfilePage) {
         stringResource(Res.string.against, row.names.map { it.text() }.joinToString(", "))
@@ -578,7 +608,7 @@ private fun EndedRow(row: HistoryRow.Ended, today: CalendarDay, language: Langua
         add(StatsTexts.score(row.score))
         addAll(formatLength(row.format))
     }.joinToString(" · ")
-    RowShape(Modifier, average = if (row.onProfilePage) StatsTexts.figure(row.average, language) else null) {
+    RowShape(Modifier.clickable(onClick = onClick), average = if (row.onProfilePage) StatsTexts.figure(row.average, language) else null) {
         Text(StatsTexts.rowDay(row.day, today, language), style = MaterialTheme.typography.bodySmall.tabular(), color = colors.onSurfaceVariant)
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(details, style = MaterialTheme.typography.bodySmall.tabular(), color = colors.onSurfaceVariant)
