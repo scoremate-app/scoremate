@@ -122,6 +122,7 @@ The details screen shows the head and reuses the summary's table. `FiguresTable`
 - **Every way off Statistik** writes a pending deletion: another tab, back, the gear, an open row and opening details. Tapping Statistik again does not.
 - **The snackbar's words** come from the resources in the Stats page, so they follow the language shown; the view model passes only a marker with an action and `SnackbarDuration.Short`. "Rückgängig" uses the snackbar's action colour (`inversePrimary`); `primary` was hard to read on the snackbar.
 - **The Visits.** Both columns show the points at the left and "Rest" at the right, as in the artboard; the right column puts only its Darts at the right edge.
+- **The result in the head** is the score in `headline`, without the `tertiary-container` shape of the summary, as in the artboard MatchDetails (spec corrected with Paul on 2026-12-31).
 - **The abandoned head** shows "Abgebrochen" in `title` before the score in `headline`, on one line while it fits.
 - **The open Legs** are saved by their place in the list, so a rotation keeps them.
 
@@ -167,7 +168,7 @@ The phone's results are written into the tasks. A median above 1 second on the p
 
   > Statistik: Unten wechselst du jetzt zwischen Spielen, Turniere und Statistik. In der Statistik siehst du für jedes Profil Average, First 9, Siege, Checkout-Quote, Rekorde und Top-Checkouts, darunter alle Matches. Tippe ein Match an, um jedes Leg Dart für Dart zu sehen, oder lösche es über ⋯. Nach einem Match zeigt die Zusammenfassung jetzt alle Zahlen als Tabelle. Turniere kommen später.
 
-- The update check follows docs/release.md and adds the points from docs/domain-decisions.md and Paul's wishes (tasks group 9).
+- The update check follows docs/release.md and adds the points of match-storage, "From 0.3.1 to 0.4.0", and Paul's wishes (tasks group 9).
 
 ### 11. New strings
 
@@ -209,7 +210,7 @@ Existing strings are reused: `play_title`, `versus`, `leg_number`, `set_number`,
 - [The Stats page is slow on Paul's phone with many Matches in a year] → The emulator limit holds with a margin. The phone measurement (decision 9) shows the real time. The cache stays the settled fallback.
 - [A tab page's view model lives for the whole activity and holds every Match of a Profile in memory] → 1000 Matches are about 180,000 Darts, a few MB. That is acceptable, and the page reads them only while it is shown.
 - [`HorizontalFloatingToolbar` with tab semantics reads differently from a real tab row in TalkBack] → A task checks TalkBack on Paul's phone, and the semantics follow `TabRow`'s own.
-- [Deleting while the snackbar is shown and the app is killed leaves the Match] → This is wanted (docs/domain-decisions.md): at worst something stays.
+- [Deleting while the snackbar is shown and the app is killed leaves the Match] → This is wanted (match-history, "A deletion is written only after the snackbar"): at worst something stays.
 - [Dates near midnight on a phone that travelled show the device's present time zone] → This was accepted in docs/domain-decisions.md until a schema 3 stores each Match's time zone.
 - [The core's date table differs from what Android itself shows elsewhere on the phone] → It follows the current CLDR exactly, and the same text appears on every phone. Only very old phones show other abbreviations in their own apps.
 

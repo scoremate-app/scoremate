@@ -72,7 +72,7 @@ A tap on a finished or abandoned Match's row SHALL open that Match's details. Th
 
 ### Requirement: The head of the details
 
-The details SHALL start with both Sides' names ("Paul gegen Max"), the result in the same shape as the summary, and one line with the date including the year, the Start score, the format, the In Rule unless it is Straight In, and the Out Rule. An abandoned Match SHALL show "Abgebrochen" with the score at which it was stopped in place of the result.
+The details SHALL start with both Sides' names ("Paul gegen Max"), the result as a large number without a shape behind it, in Legs, or in Sets when the Match has Sets ("3 : 0"), and one line with the date including the year, the Start score, the format, the In Rule unless it is Straight In, and the Out Rule. An abandoned Match SHALL show "Abgebrochen" with the score at which it was stopped in place of the result.
 
 #### Scenario: Head of a finished Match
 

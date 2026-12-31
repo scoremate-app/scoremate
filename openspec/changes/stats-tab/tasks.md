@@ -101,30 +101,60 @@
 
 ## 6. Words
 
-- [ ] 6.1 List the new Spanish texts for Paul (design 11). The task stays open until Paul has reviewed them and any corrections are in `values-es/strings.xml`.
+- [x] 6.1 List the new Spanish texts for Paul (design 11). The task stays open until Paul has reviewed them and any corrections are in `values-es/strings.xml`.
   - 2026-12-30: Paul approved the Spanish of design 11 before implementation, with one change in English: `remaining` is "%1$s left". Done once the strings in the three files match design 11.
+  - Result 2026-12-31: all 26 keys of design 11 match word for word in `values`, `values-de` and `values-es` (checked by a script against the table, plurals with `one` and `other`). Paul confirmed on 2026-12-31 that his approval at the proposal covers this task.
 
 ## 7. Docs
 
-- [ ] 7.1 Remove from docs/domain-decisions.md (Statistics, History, Profiles and data) the points that the specs of this change now hold. Keep what profile-management, export, import, stats-charts and stats-filters still need. Verify each removed point is found in a spec of this change, written down here point by point.
+- [x] 7.1 Remove from docs/domain-decisions.md (Statistics, History, Profiles and data) the points that the specs of this change now hold. Keep what profile-management, export, import, stats-charts and stats-filters still need. Verify each removed point is found in a spec of this change, written down here point by point.
+  - Result 2026-12-31, each removed point and where it is now:
+    - Stats shows "–" for a figure without a value, never 0 → stats-screen, "Figures without a value"
+    - what a Profile's statistics show (Matches played and won, Legs won, both averages, Checkout rate with Checkouts and attempts, Highest Checkout, Best Leg, 100+, 140+, 180, Bed and Breakfast) → stats-screen, "The key figures", "The counts" and "Checkout"; Legs played → profile-statistics, "Matches and Legs"
+    - the win rate as "7 von 12" → stats-screen, "The key figures"
+    - the records, each with its Match and date → stats-screen, "Checkout" (each with its date, a tap opens its Match)
+    - the top Checkouts, each with its date → stats-screen, "Checkout"
+    - the Checkout rate per Double → stats-screen, "Doubles"
+    - figures, records and the Match history come first → done by this change; the sentence now says only that charts and filters follow
+    - a Guest's typed name shows in the Match history, "Gast 1", "Gast 2" without a name → match-history, "Guests in the rows"; no Profile and never suggested again → match-setup (main spec), "Guests"
+    - Statistics and the Match history need no change to the stored data; Matches from before 0.4.0 count at once → match-storage, "Saved data survives app updates" (scenario "From 0.3.1 to 0.4.0"); the load test with 1000 Matches on API 26 → stats-screen, "Ready in time"
+    - a deletion is written only once the snackbar is gone, nothing deleted if the app ends before; deleting the last Match makes "Wie zuletzt" show the one before → match-history, "A deletion is written only after the snackbar"
+    - the Profile last selected on Stats is kept → stats-screen, "Which page Stats opens on"; match-storage, "The choice on Stats is remembered"
+    - the update check for 0.4.0 → match-storage, scenario "From 0.3.1 to 0.4.0" (and tasks 9.2 and 9.3)
+    - every finished Match Dart by Dart, each Leg and Visit → match-history, "The Legs in the details" and "The Visits of a Leg"
+    - the history ordered by last played, newest first → match-history, "Which Matches and in which order"
+    - what a row shows, the average at the right, "Offen" resumes, "Abgebrochen" with its score → match-history, "A finished Match's row", "An open Match's row" and "An abandoned Match's row"
+    - the details: the summary's figures table, the Legs by Set with Starter and winner, the Visits with points, Rest and Darts; an abandoned Match's figures count nowhere → match-history, "The figures in the details", "The Legs in the details", "The Visits of a Leg", "An abandoned Match's row"; profile-statistics (main spec), "Only finished Matches count"
+    - deleting from the ⋯ menu, not an open Match, no question, snackbar with Undo, gone for every Profile → match-history, "Deleting a Match" and "Undo brings the Match back"; match-storage, "Deleting a Match"
+  - Kept, because later changes still need them: Solo Matches, a Side's combined figures, Trebleless Visits, the filters and all time first (stats-filters); the progression, the heatmap, "Entwicklung" and the chart style (stats-charts); Hold and Break not shown for now; every Profile point (profile-management); export, import, the cache fallback and the time zones (export, import). Rewritten to what is left: "Profile management needs no change to the stored data", "Deleting a Profile is written only once its snackbar is gone, as a Match deletion is", and "A finished Match's details also show its Standings, once a Match can have more than two Sides" (Standings need three or more Sides, GLOSSARY).
+  - Kept unchanged on purpose: "Bed and Breakfast is labelled "Idiot" / "Idioten"". The plural is in match-screen and stats-screen, but no spec has the singular yet.
+  - The first paragraph links stats-screen, match-history, tab-navigation and date-formatting in this change; the links move to `openspec/specs/` at archive. design.md now points to match-history and match-storage instead of two removed points.
 
 ## 8. Integration
 
-- [ ] 8.1 Verify from a clean build:
+- [x] 8.1 Verify from a clean build:
   - `./gradlew check :androidApp:assembleDebug` passes
   - `checkReleasePermissions` still allows only the app's own permission
   - `git diff v0.3.1 -- store/src/commonMain/sqldelight` shows only new queries, no table, index or `.sqm` file
   - `checkNoProprietaryDependencies` and the Licences list name the same runtime modules as on `v0.3.1`
-- [ ] 8.2 Run `openspec validate stats-tab --strict` and verify it passes.
-- [ ] 8.3 On Paul's phone, only the debug version is touched; **the Play version stays installed as it is.** Copy the debug database off first. Install the new debug build over the old debug build with `adb install -r`. Verified when Paul confirms:
+  - Result 2026-12-31: after `clean`, `./gradlew check :androidApp:assembleDebug --no-build-cache --rerun-tasks` passes, 188 tasks executed, none from the cache; 1336 tests, none failing or skipped. `checkReleasePermissions` prints "Release manifest requests only de.scoremate.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION." The schema diff is 63 added lines in `Match.sq` and `Profile.sq`, nothing removed: the queries `finishedOf` and `sidesOfFinished` (match-figures), `matchesOfProfile`, `sidesOfProfileMatches`, `allMatches`, `allSides`, `deleteIntentsOf`, `deleteSidesOf`, `deleteMatch` and `byLastMatch`; no table, index or `.sqm` file. `checkNoProprietaryDependencies` prints the same list as `v0.3.1` built in a separate worktree (171 modules of `releaseRuntimeClasspath`, none from `com.google.android.gms`, `com.google.firebase` or `com.google.mlkit`), and Licensee's `artifacts.json`, which the Licences page reads, holds the same 169 artifacts with the same versions and licences.
+- [x] 8.2 Run `openspec validate stats-tab --strict` and verify it passes.
+  - Result 2026-12-31: "Change 'stats-tab' is valid".
+- [x] 8.3 On Paul's phone, only the debug version is touched; **the Play version stays installed as it is.** Copy the debug database off first. Install the new debug build over the old debug build with `adb install -r`. Verified when Paul confirms:
   - Matches from the debug version appear in Stats and in the Match history
   - TalkBack reads the tabs as "Tab, 2 of 3" with their selected state, and each row of the figures table as one item
   - a Match deleted with Undo comes back, and one deleted without Undo is gone after a restart
   - the Play version is still there, unchanged
+  - Result 2026-12-31 on Paul's Pixel 11 Pro: the debug database was copied off first (3 Matches, 1 Profile, 158 intents, `integrity_check` ok) to `~/code/scoremate/phone-backups/2026-12-31-debug-0.3.1/`, outside the repository. `adb install -r` replaced the debug build (0.3.1, code 13, first installed 2026-12-19) with the current one; the first install time stayed, the database stayed. Paul confirmed:
+    - Stats and the Match history show the Matches of the debug version correctly, and the details of 30 Dec. show every Leg; back keeps the scroll position
+    - a Match deleted with Undo came back; one deleted without Undo was gone after a restart of the app, and the other 3 Matches stayed
+    - the Play version is unchanged, 0.3.1, code 13, last updated 2026-12-22 16:44 (also read with `dumpsys package` before and after the install)
+    - TalkBack: the accessibility tree shows "Statistik" as selected. **Not checked:** what TalkBack actually says for the tabs ("Tab, 2 of 3") and for a row of the figures table; nobody listened to the speech. Paul decided to tick the task with this left unchecked.
 
 ## 9. Release 0.4.0
 
-- [ ] 9.1 Set `versionCode = 14` and `versionName = "0.4.0"`, and write the release note of design 10 (approved by Paul on 2026-12-30) into `androidApp/src/main/play/release-notes/de-DE/default.txt`. Verify `./gradlew :androidApp:printVersionName` prints 0.4.0 and the note is at most 500 characters.
+- [x] 9.1 Set `versionCode = 14` and `versionName = "0.4.0"`, and write the release note of design 10 (approved by Paul on 2026-12-30) into `androidApp/src/main/play/release-notes/de-DE/default.txt`. Verify `./gradlew :androidApp:printVersionName` prints 0.4.0 and the note is at most 500 characters.
+  - Result 2026-12-31: `androidApp/build.gradle.kts` has `versionCode = 14` and `versionName = "0.4.0"`; `./gradlew -q :androidApp:printVersionName` prints `0.4.0`. The note in `de-DE/default.txt` is the text of design 10 word for word (checked by a script), 390 characters, 391 with the closing line break (`wc -m`). `./gradlew check` passes. No tag set.
 - [ ] 9.2 Prepare the update check in 0.3.1 from Play, as docs/release.md describes: a setup that differs from the default, and a Match left open in the middle of a Visit. Write here the score, the Darts of the Visit, whose turn it is, and the finished Matches the Profile has. Paul's Play data is never cleared, and the app is never uninstalled.
 - [ ] 9.3 When 0.4.0 is on Play and installed as an update, do the update check (match-storage, "From 0.3.1 to 0.4.0"). Verified when Paul confirms:
   - the open Match is unchanged, is marked "Offen" on Stats, is played to its end, and then counts in the figures
@@ -137,6 +167,6 @@
 
 ## Workflow follow-up
 
-- Archive the change once group 9 is done. `tab-navigation`, `stats-screen`, `match-history` and `date-formatting` then become main specs.
+- Archive the change once group 9 is done. `tab-navigation`, `stats-screen`, `match-history` and `date-formatting` then become main specs. Point their links in the first paragraph of docs/domain-decisions.md to `openspec/specs/`.
 - After archive, bring the canvas in line: StatsB and StatsLandscape without the parts that came later, and the dates in the new format.
 - Next: the proposal for profile-management.

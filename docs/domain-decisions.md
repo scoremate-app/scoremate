@@ -1,6 +1,6 @@
 # Domain decisions
 
-Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes, profile-names, and the Android app's android-app, play-screen, match-setup, match-screen, board-input, match-storage). A Profile's statistics are specified in [profile-statistics](../openspec/specs/profile-statistics/spec.md).
+Working log of rules and behaviour settled while modelling the domain. Terms live in [GLOSSARY.md](../GLOSSARY.md); this file holds the decisions that are not definitions. It is the source for the OpenSpec specs and shrinks as decisions move into them. Rules already specified live in [openspec/specs/](../openspec/specs/) (x01-match, match-statistics, number-formatting, rules-parity, board-geometry, checkout-routes, profile-names, and the Android app's android-app, play-screen, match-setup, match-screen, board-input, match-storage). A Profile's statistics are specified in [profile-statistics](../openspec/specs/profile-statistics/spec.md). The Stats page, the Match history, the tabs and the dates are specified in [stats-screen](../openspec/changes/stats-tab/specs/stats-screen/spec.md), [match-history](../openspec/changes/stats-tab/specs/match-history/spec.md), [tab-navigation](../openspec/changes/stats-tab/specs/tab-navigation/spec.md) and [date-formatting](../openspec/changes/stats-tab/specs/date-formatting/spec.md), part of the stats-tab change until it is archived.
 
 ## Match setup
 
@@ -50,22 +50,17 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 ## Statistics
 
 - Solo Matches must be clearly identifiable and filterable in statistics.
-- Stats shows a figure without a value as "–", never as 0, as the summary does.
 - A Side's combined figures are shown in the Match but are nobody's personal statistics.
 - Bed and Breakfast is labelled "Idiot" / "Idioten" in the German UI.
 - Trebleless Visits are not tracked.
 - Filters: time period, Match kind (Solo / standalone / Tournament, and which Tournament), Start score, Out Rule, opponent (head-to-head).
-- A Profile's statistics show: Matches played and won, Legs won, 3-Dart Average, First 9 Average, Checkout rate (with Checkouts and Checkout attempts), Highest Checkout, Best Leg, 100+, 140+, 180 and Bed and Breakfast. Hold and Break are not shown for now.
-- They also show:
-  - the win rate as Matches won of Matches played ("7 von 12");
-  - records: the best 3-Dart Average of a single Match, the Highest Checkout and Best Leg, each with its Match and date;
-  - the top Checkouts as a list, each with its date;
+- Hold and Break are not shown on a Profile's statistics for now.
+- A Profile's statistics will also show:
   - the progression over time, switchable between 3-Dart Average, First 9 Average and Checkout rate;
-  - the Checkout rate per Double;
   - a heatmap of the Darts on the board, from Darts with a position only (today Board input, later Camera input too).
 - In "Entwicklung", a Match without a Checkout rate has no point on the Checkout-rate line, and the line joins its neighbours. Weeks or months come with the time-period filter.
-- Figures, records and the Match history come first; charts and filters follow in later changes. The charts follow Material 3 Expressive (lines, bars, rings, the board heatmap).
-- They first cover all time only. The filters above come later, in a change of their own.
+- Charts and filters follow in later changes. The charts follow Material 3 Expressive (lines, bars, rings, the board heatmap).
+- Stats first covers all time only. The filters above come later, in a change of their own.
 
 ## Checkout routes
 
@@ -75,7 +70,6 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 
 - A device holds any number of Profiles, with no password; a Profile is picked when setting up a Match.
 - Profile names: [profile-names spec](../openspec/specs/profile-names/spec.md).
-- A Guest's typed name is saved with the Match, so it shows in the Match history. It creates no Profile and is not suggested again. Without a typed name, a Guest is shown as "Guest 1", "Guest 2".
 - Setting up a Match starts from the last Match's setup: Players, Start score, format, In and Out Rule, and draw or Bull-off. The fixed defaults (501, First to 3 Legs, Straight In, Double Out, random draw) apply only to the very first Match.
 - Deleting a Profile deletes its statistics.
 - A Profile is managed from its Stats page: rename, merge and delete. There is no separate "new Profile": Profiles are still created by typing a name in the Setup.
@@ -89,12 +83,10 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 - Every time is written in ISO 8601 with its offset, such as 2026-12-22T17:40:00+01:00.
 - Exporting lives in Settings ("Daten exportieren"), because it covers the whole Space. It saves through the system's "save as" picker, with a suggested name such as `scoremate-2026-12-22.zip`; there is no share sheet for now.
 - Import comes in its own change right after the export, so both halves share one format spec. Its rules for equal Profile names and Matches imported twice are settled there.
-- Statistics, the Match history and Profile management need no change to the stored data (schema 2). Every figure is derived by replaying the saved intents, so Matches from before 0.4.0 count at once. The first statistics change carries a load test with 1000 generated Matches on the slowest supported emulator (API 26) against a fixed time limit.
-- Only if that test fails do the figures get a cache per Match and Player (allowed by ADR-0004, recomputed when the core's version changes). That cache would be schema 3, with a migration test on real version 2 data, and the same migration would also store each Match's time zone, so that from then on the export's offsets are exact.
+- Profile management needs no change to the stored data (schema 2).
+- Only if the load test of the Stats page fails do the figures get a cache per Match and Player (allowed by ADR-0004, recomputed when the core's version changes). That cache would be schema 3, with a migration test on real version 2 data, and the same migration would also store each Match's time zone, so that from then on the export's offsets are exact.
 - Until then the export derives each time's offset from the device's time zone at that instant, summer time included. The instant is always right; only a Match played in another time zone shows the home offset.
-- A deletion that a snackbar can undo is written only once the snackbar is gone. If the app is ended before, nothing is deleted, so at worst something stays and nothing is lost. Deleting the most recently started Match makes "Wie zuletzt" show the Match before it.
-- The Profile last selected on Stats is kept with the device's other settings.
-- The update check for 0.4.0 (docs/release.md) also checks that Matches from 0.1 to 0.3.1 appear in Stats and the Match history with the right figures, and that a Match left open in 0.3.1 shows as "Offen", can be finished and then counts.
+- Deleting a Profile is written only once its snackbar is gone, as a Match deletion is (match-history). If the app is ended before, nothing is deleted, so at worst something stays and nothing is lost.
 
 ## Tournaments
 
@@ -156,9 +148,5 @@ Working log of rules and behaviour settled while modelling the domain. Terms liv
 
 ## History
 
-- Every finished Match can be viewed Dart by Dart: each Leg, each Visit, the Standings.
-- The Match history is sorted like the open Matches on Play: by the time a Match was last played, newest first.
-- A row shows the date, the opponents (Guests by their name), the result such as "3 : 1" and the format. Finished and abandoned rows also show, small at the right, the selected Profile's 3-Dart Average in that Match. An open Match is marked "Offen" and resumes on a tap; an abandoned one is marked "Abgebrochen" with the score it was stopped at.
-- A Match's details show the same figures table as the summary, then each Leg (grouped by Set when the Match has Sets) with its Starter and winner, and its Visits with points, remaining score and the three Darts. An abandoned Match looks the same without a result; its figures are shown there but count nowhere.
-- Finished and abandoned Matches can be deleted from the ⋯ menu of their details; open Matches cannot (they are abandoned on the Match screen). Deleting asks nothing: the Match disappears at once, and a snackbar "Match gelöscht · Rückgängig" brings it back for a few seconds. A deleted Match's figures are gone for every Profile in it.
+- A finished Match's details also show its Standings, once a Match can have more than two Sides.
 - A big-screen display (a TV at the venue) is a Spectator using a different layout, not a separate role.
