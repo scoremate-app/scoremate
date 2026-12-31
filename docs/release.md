@@ -99,6 +99,7 @@ Results so far:
 | 0.1.0 (10) → 0.2.0 (11) | 2026-12-18 | Not checked: the app was uninstalled before the update, so the data was gone. |
 | 0.2.0 (11) → 0.3.0 (12) | 2026-12-20, 20:02 | Passed, on Paul's phone, updated from Play without uninstalling. |
 | 0.3.0 (12) → 0.3.1 (13) | 2026-12-22, 16:44 | Passed, on Paul's phone, updated from Play without uninstalling. Some points not checked, see below. |
+| 0.3.1 (13) → 0.4.0 (14) | 2026-12-31, 16:44 | Passed, on Paul's phone, updated from Play without uninstalling. Some points not checked, see below. |
 
 Details of the update to 0.3.0, as Paul reported them:
 
@@ -125,6 +126,20 @@ Details of the update to 0.3.1, as Paul reported them and as checked with adb an
   - On the release build, a language chosen in the app showing in Android's settings and the other way round. The debug build passed it on the same phone.
   - The format of an average on the summary in German and English. The debug build passed it on the emulators.
   - The total number of Darts thrown, which the screen does not show.
+
+Details of the update to 0.4.0, as Paul reported them ("passt alles: offenes Match, Statistik, Einstellungen") and as read with adb on the phone (Pixel 11 Pro, Android 17, phone language English):
+
+- **Passed:**
+  - Play installed 0.4.0 (versionCode 14) at 16:44:50; the first install is still 2026-12-18, so the app was not reinstalled.
+  - The open Match was unchanged: PartyPaul 241, to throw, with Single 20 and two Darts open; Guest 1 155. On Stats, "Alle Matches" marks it "Open", and the second, older open Match too.
+  - The finished Matches from before the update are on Stats and in the Match history: PartyPaul against Guest 1 on 18 Dec. (0 : 3) and against Amelie on 30 Dec. (1 : 0). Their details show their Legs.
+  - The Profiles, the remembered setup (PartyPaul against Amelie, 501, First to 1 Leg, Double Out, starter by Bull-off), the colour, the brightness, the language and the input method were kept.
+  - Play shows the tab bar, and Tournaments shows "Kommt bald".
+  - The Stats page with Paul's own Matches is ready in 7 ms; the load test with 1000 Matches is written in the stats-tab design, decision 9.
+- **Not checked:**
+  - Playing the open Match to its end, its counting in the figures, and its summary with the figures table. It was still open in the middle of the Visit after the check.
+  - The total number of Darts thrown, which 0.3.1 does not show.
+  - What TalkBack says for the tabs and the figures table (the accessibility tree is right; nobody listened to the speech, task 8.3).
 
 Before pushing the tag, with the previous version installed from Play (not the debug build):
 

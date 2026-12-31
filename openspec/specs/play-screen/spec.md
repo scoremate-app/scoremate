@@ -8,12 +8,12 @@ Defines the Play screen of the offline Space, where the app opens: continuing op
 
 ### Requirement: Play is where the app opens
 
-The app SHALL open on Play, titled "Spielen" (German), "Play" (English) or "Jugar" (Spanish). Until the tab bar and the Space switcher exist, Play SHALL show no tab bar, and its top-right corner SHALL hold only the gear that opens Settings (settings).
+The app SHALL open on Play, titled "Spielen" (German), "Play" (English) or "Jugar" (Spanish), with Spielen selected in the tabs (tab-navigation). Until the Space switcher exists, the top-right corner of Play SHALL hold only the gear that opens Settings (settings).
 
 #### Scenario: Cold start
 
 - **WHEN** the app is started
-- **THEN** it shows Play, without a tab bar and with the gear at the top right
+- **THEN** it shows Play, with the tabs and Spielen selected, and the gear at the top right
 
 #### Scenario: Gear while scrolling
 
@@ -79,4 +79,4 @@ Play SHALL always offer "Neues Match", which opens the Setup.
 #### Scenario: Empty app
 
 - **WHEN** the app has no Profiles and no Matches
-- **THEN** Play shows only the title, the gear and "Neues Match"
+- **THEN** Play shows only the title, the gear, "Neues Match" and the tabs

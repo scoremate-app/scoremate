@@ -161,6 +161,8 @@ Two measurements, neither of which touches the Play app's data:
 
 The phone's results are written into the tasks. A median above 1 second on the phone is not a failure of the spec, which names the emulator. If that happens, the work stops and Paul decides, as the match-figures design says for a cache.
 
+**Ready in time on the phone (task 9.4, 2026-12-31).** Pixel 11 Pro, Android 17. The real pages of the Play build 0.4.0, each opened five times from a cold start: PartyPaul's page with 4 Matches, median 7 ms; "Alle Matches" with 4 Matches, median 6 ms. The load test with 1000 Matches: Paul's page median 1065.2 ms, "Alle Matches" 806.5 ms, the figures alone 1057.1 ms, so two medians over 1 second. On the emulator all three passed (task 2.4). Paul accepted this, because the spec's limit names the emulator. His guess is that the debug test APK, which is not an optimised release build, makes the difference; that is not measured. stats-charts measures Paul's page with 1000 Matches on the phone again. If Stats later becomes noticeably slow, the cache (schema 3) comes as a change of its own.
+
 ### 10. The release
 
 - `versionCode = 14` and `versionName = "0.4.0"` in `androidApp/build.gradle.kts`.

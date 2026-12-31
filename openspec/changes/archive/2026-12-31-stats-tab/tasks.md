@@ -162,17 +162,34 @@
   - A second open Match PartyPaul vs Guest 1, Leg 1, Legs 0 : 0, listed below it on Play, not opened.
   - Look as seen: green and light, Board input, the app in English. The choices behind it (Hell or System, English or System) are not on these screens, so not read.
   - Finished Matches: in 0.3.1 not readable (no list of finished Matches, and the release database cannot be read without touching it); Paul named none for certain. After the update, count them on Stats. The Match against Amelie is no longer open, so it was finished or abandoned.
-- [ ] 9.3 When 0.4.0 is on Play and installed as an update, do the update check (match-storage, "From 0.3.1 to 0.4.0"). Verified when Paul confirms:
+- [x] 9.3 When 0.4.0 is on Play and installed as an update, do the update check (match-storage, "From 0.3.1 to 0.4.0"). Verified when Paul confirms:
   - the open Match is unchanged, is marked "Offen" on Stats, is played to its end, and then counts in the figures
   - the summary of that Match shows the figures table on the phone in portrait and in landscape, with the right figures for its Darts
   - the older finished Matches appear on Stats and in the Match history, and their details show their Legs
   - the Profiles, the remembered setup, the colour, the brightness, the language and the input method are unchanged
   - Play shows the tab bar, and Turniere shows "Kommt bald"
-- [ ] 9.4 Measure the Stats page on Paul's phone (design 9): the `ScoreMate.Stats` log line of the Play build for Paul's page and for "Alle Matches", opened five times each, and the load test with `ANDROID_SERIAL` set to the phone, after asking Paul. Write every time here with the number of Matches. **If a median is over 1 second,** stop and ask Paul.
-- [ ] 9.5 Record the result in the update check table of docs/release.md, with both version numbers, what passed and what was not checked. Add the phone's times to the "Ready in time" note in design 9.
+  - Result 2026-12-31: Play installed 0.4.0 (code 14) as an update at 16:44:50, first install still 2026-12-18 15:29 (`dumpsys package`). Paul reported "bei 9.3 passt alles: offenes Match, Statistik, Einstellungen". Read by Claude with adb only, without changing anything, at 16:50:
+    - the open Match is unchanged: PartyPaul 241, to throw, one Dart Single 20 in the Visit, Guest 1 155, Legs 0 : 0; "Alle Matches" marks it and the second open Match "Open"
+    - **not checked:** playing the open Match to its end, its counting in the figures, and its summary with the figures table in portrait and landscape. At 16:50 it was still open in the middle of the Visit, so it had not been finished.
+    - the finished Matches from before the update are on Stats: PartyPaul vs Guest 1, Fri, Dec 18, 0 : 3, 501, First to 3 Legs, and PartyPaul vs Amelie, Wed, Dec 30, 1 : 0, 501, First to 1 Leg (two finished Matches; 9.2 could not read them in 0.3.1). Amelie is a Profile. Their details with the Legs: confirmed by Paul.
+    - the Profiles, the remembered setup, the colour, the brightness, the language and the input method: confirmed by Paul ("Einstellungen")
+    - the tab bar shows Play, Tournaments and Stats (accessibility tree); "Kommt bald" on Tournaments: confirmed by Paul
+- [x] 9.4 Measure the Stats page on Paul's phone (design 9): the `ScoreMate.Stats` log line of the Play build for Paul's page and for "Alle Matches", opened five times each, and the load test with `ANDROID_SERIAL` set to the phone, after asking Paul. Write every time here with the number of Matches. **If a median is over 1 second,** stop and ask Paul.
+  - Measured 2026-12-31 on Paul's Pixel 11 Pro, Android 17 (API 37), Play build 0.4.0 (code 14). Each page opened from a cold start of the app (`am force-stop`, launch, tap on Stats), read with `adb logcat -s ScoreMate.Stats`:
+    - PartyPaul's page, 4 Matches: 7, 6, 16, 7, 5 ms, **median 7 ms**
+    - "Alle Matches", 4 Matches: 6, 6, 5, 7, 9 ms, **median 6 ms**
+    - To open these pages, the choice in the sheet was changed and then set back to Amelie, on whom Stats had opened before. The remembered choice is therefore now Amelie, stored; before, it was either Amelie or no choice, which cannot be told apart from outside.
+  - Load test, asked and allowed by Paul the same day: `ANDROID_SERIAL=68290DLKX0043N ./gradlew :store:connectedAndroidDeviceTest -Pandroid.testInstrumentationRunnerArguments.class=scoremate.store.LoadTest`. Same data as on the emulator: 1000 Matches, 183,149 Darts (91,588 by Paul), 92,265 with a position. Battery saver off, thermal status 0, battery 21 % and charging, 26.8 °C. The test APK was uninstalled afterwards; `de.scoremate.app` and `.debug` stayed.
+    - Paul's page: 1107.0, 1056.8, 1065.2, 1039.1, 1077.5 ms, **median 1065.2 ms, over 1 second** (test failed)
+    - "Alle Matches": 829.7, 800.0, 804.4, 825.0, 806.5 ms, **median 806.5 ms** (passed)
+    - The figures alone: 1809.5, 1094.9, 1057.1, 1048.1, 1041.3 ms, **median 1057.1 ms, over 1 second** (test failed)
+  - **Stopped here, as the task says: Paul decides.** The spec's limit names the emulator, which passed (2.4); on the phone two medians are 5 to 7 % over.
+  - Paul's decision 2026-12-31: accepted, because the limit of stats-screen, "Ready in time", names the emulator, and it passed there. Paul's guess for the phone: the load test runs in the store's debug test APK, not in an optimised release build, so the real app may be faster; not measured. Follow-up for stats-charts: measure Paul's page with 1000 Matches on the phone again. If Stats later becomes noticeably slow, the cache of each Match's figures (schema 3) comes as a change of its own.
+- [x] 9.5 Record the result in the update check table of docs/release.md, with both version numbers, what passed and what was not checked. Add the phone's times to the "Ready in time" note in design 9.
+  - Result 2026-12-31: docs/release.md has the row "0.3.1 (13) → 0.4.0 (14)" and its details, with the points not checked (the open Match played to its end, its counting and its summary; the total number of Darts; what TalkBack says). Design 9 has the paragraph "Ready in time on the phone" with every time of 9.4 and Paul's decision.
 
 ## Workflow follow-up
 
 - Archive the change once group 9 is done. `tab-navigation`, `stats-screen`, `match-history` and `date-formatting` then become main specs. Point their links in the first paragraph of docs/domain-decisions.md to `openspec/specs/`.
 - After archive, bring the canvas in line: StatsB and StatsLandscape without the parts that came later, and the dates in the new format.
-- Next: the proposal for profile-management.
+- Next (Paul's new order, 2026-12-31): the proposal for stats-charts, the charts and their animations, as release 0.4.1. After it come profile-management with export, then import.

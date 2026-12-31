@@ -82,5 +82,5 @@ A tap on a colour, a brightness or a language applies at once, so there is no sa
 
 - **Step 2:** Play only, so there is no tab bar and no Space switcher yet. The top right of Play stays empty.
 - **Step 3:** the gear at the top right of Play, which opens Settings with colour, brightness, licences and version. Version 0.3.1 adds the language.
-- **Step 4:** the tab bar with all three tabs: Play, Tournaments with only its "Kommt bald" notice, and Stats (statistics, Match history, Profile management, export). Version 0.4.0 brings the tabs, the gear on every tab page, and Stats with its figures and the Match history.
+- **Step 4:** the tab bar with all three tabs: Play, Tournaments with only its "Kommt bald" notice, and Stats (statistics, Match history, Profile management, export). Version 0.4.0 brings the tabs, the gear on every tab page, and Stats with its figures and the Match history. Version 0.4.1 brings the charts on Stats and their animations. Profile management with the export comes after it, then the import.
 - **Later:** Tournaments, Practice games, and the Space switcher with the first online change. It takes the gear's place, and Settings moves into its menu.
